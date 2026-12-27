@@ -1,0 +1,7 @@
+# 학습 기록 백업과 개인 파일
+youngki-writing-backup-*.json
+*백업.html
+.env*
+*.pem
+*.key
+.DS_Store

@@ -1,0 +1,44 @@
+name: 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 개인정보 검사
+        run: ./scripts/check-private.sh
+      - name: 파일 확인
+        run: test -s site/index.html && test -s site/pron/af_heart.js && test "$(ls site/exam/*.json | wc -l)" -eq 4
+
+  deploy:
+    needs: check
+    # GitHub Free에서는 공개 저장소만 Pages를 쓸 수 있어, 비공개일 때는 검사만 합니다.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
