@@ -114,6 +114,7 @@
     .ic-talk { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 5h16v11h-8l-5 4v-4H4zM8.500 10.500h7%27/%3E%3C/svg%3E"); }
     .ic-play { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Cpath d=%27M7 4.500v15l12-7.500z%27/%3E%3C/svg%3E"); }
     .ic-pause { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Crect x=%276%27 y=%275%27 width=%274.500%27 height=%2714%27 rx=%271.500%27/%3E%3Crect x=%2713.500%27 y=%275%27 width=%274.500%27 height=%2714%27 rx=%271.500%27/%3E%3C/svg%3E"); }
+    .ic-close { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5 5l14 14M19 5 5 19%27/%3E%3C/svg%3E"); }
     .ic-stop { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Crect x=%276%27 y=%276%27 width=%2712%27 height=%2712%27 rx=%272%27/%3E%3C/svg%3E"); }
 
     /* 상단 바와 메뉴 */
@@ -519,6 +520,36 @@
       .day-cell .mini { font-size: 0.8rem; }
     }
 
+    /* 휴대폰: 고르는 화면(.app)과 연습 화면(.app.drill)을 나눕니다. 넓은 화면은 한 화면에 모두 보여 줍니다. */
+    .drill-bar, .pick-start, .sub-tab-btn small { display: none; }
+    @media (max-width: 760px) {
+      .app:not(.drill) :is(#problemsContainer, #mockContainer, #pronContainer, #examContainer, .day-nav-footer),
+      .app:not(.drill) #reviewContainer:has(.problem-card),
+      .app.drill :is(.topbar, #writeSeg, .page-head, .gauge-row, .tools, .sub-tabs, .pick-start, .day-more, .voice-row, .pron-sets, #pronLevels, .exam-voices, #examMock, .exam-sub) { display: none; }
+
+      .page-head p { display: none; }
+      .view-panel .sub-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+      #panelWrong .sub-tabs { flex-wrap: nowrap; }
+      .pick-start { display: flex; width: 100%; margin-bottom: 16px; }
+      #subTabs, #mockTabs { flex-direction: column; flex-wrap: nowrap; }
+      #subTabs button, #mockTabs button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 13px 18px; border-radius: 18px; text-align: left; white-space: normal; }
+      #subTabs small, #mockTabs small { display: block; flex: 1; font-size: 0.94rem; font-weight: 500; }
+      #subTabs span, #mockTabs span { flex: none; }
+
+      .app.drill { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .drill .drill-bar { position: sticky; z-index: 9; top: 0; display: flex; align-items: center; gap: 12px; margin-inline: -14px; padding: 8px 14px; background: var(--bg); }
+      .drill-bar button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; border: 0; border-radius: 50%; background: none; font-size: 1.35rem; }
+      .drill-bar strong { flex: none; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+      .drill .day-nav-footer { position: fixed; z-index: 9; inset: auto 0 0; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--bg); }
+      .drill .day-nav-footer .btn { flex: 1; min-height: 52px; }
+      .drill :is(#pronContainer, #examContainer) { margin-top: 0; }
+      /* 문제가 먼저 보이도록 표시 버튼을 카드 아래로 내립니다. */
+      .drill :is(#problemsContainer, #pronContainer) .problem-card, .drill #mockContainer .memo-card { display: flex; flex-direction: column; }
+      .drill :is(#problemsContainer, #pronContainer, #mockContainer) .problem-top { display: contents; }
+      .drill :is(#problemsContainer, #pronContainer, #mockContainer) .problem-num { margin-bottom: 8px; }
+      .drill :is(#problemsContainer, #pronContainer, #mockContainer) .problem-top > :not(.problem-num) { order: 1; margin-top: 18px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -560,6 +591,12 @@
       <button id="btnTheme"></button>
     </header>
 
+    <div class="drill-bar">
+      <button id="btnDrillClose" aria-label="연습 닫기"><i class="ic ic-close"></i></button>
+      <span class="gauge" id="gDrill"></span>
+      <strong id="drillStat"></strong>
+    </div>
+
     <main>
     <div id="panelHome" class="view-panel">
       <section class="hero">
@@ -568,7 +605,7 @@
         <div class="btn-row">
           <button class="btn btn-primary btn-lg" id="btnContinue"></button>
           <button class="btn btn-lg" id="btnHomeToday"></button>
-          <button class="btn btn-lg" id="btnHomeReview" data-view="review"></button>
+          <button class="btn btn-lg" id="btnHomeReview"></button>
         </div>
       </section>
 
@@ -638,6 +675,7 @@
         <p id="dayDesc"></p>
       </div>
       <div class="gauge-row"><span>푼 문제</span><strong id="dayDoneStat"></strong><span class="gauge" id="gDay"></span></div>
+      <button class="btn btn-primary btn-lg pick-start" id="startPractice"></button>
       <div class="tools">
         <div class="mode-switch">
           <button class="mode-btn active" data-mode="chunk">덩어리로 쓰기</button>
@@ -674,6 +712,7 @@
         <p>완료한 문장이 1일, 3일, 7일 간격으로 다시 나옵니다. 틀리면 다음 날 또 나와요.</p>
       </div>
       <div class="gauge-row" id="reviewGauge"><span>오늘 복습한 문장</span><strong id="reviewDoneStat"></strong><span class="gauge" id="gReview"></span></div>
+      <button class="btn btn-primary btn-lg pick-start" id="startReview">복습 시작하기</button>
       <div class="sub-tabs" id="reviewTabs"></div>
       <div id="reviewContainer"></div>
       <div class="day-nav-footer" id="reviewNav">
@@ -725,6 +764,7 @@
         <p>먼저 듣고, 말해서 확인하고, 녹음해서 비교해 보세요.</p>
       </div>
       <div class="gauge-row"><span id="pronGaugeLabel">전체 단어</span><strong id="pronDoneStat"></strong><span class="gauge" id="gPron"></span></div>
+      <button class="btn btn-primary btn-lg pick-start" id="startPron"></button>
       <div class="btn-row pron-sets">
         <button class="btn" id="btnPronToday"></button>
         <button class="btn" id="btnPronWrong"></button>
@@ -3705,7 +3745,66 @@ bitsperframe:             %d
       if (!el.firstChild) el.innerHTML = '<b></b>';
       el.firstChild.style.width = `${total ? (done / total) * 100 : 0}%`;
       el.firstChild.classList.toggle('some', done > 0);
+      if (drilling && id !== 'gDrill') paintDrillBar();
     }
+
+    // ==================== 휴대폰의 연습 화면 ====================
+    const phone = matchMedia('(max-width: 760px)');
+    let drilling = false;
+    let drillFrom = 'home';
+
+    // 휴대폰에서는 연습 화면을 따로 열고, 넓은 화면에서는 그 메뉴로 갑니다.
+    function openDrill(view) {
+      if (phone.matches && !drilling) {
+        drilling = true;
+        drillFrom = activeView;
+        // 휴대폰의 뒤로 가기로 연습 화면만 닫을 수 있게 합니다.
+        try { history.pushState({ drill: true }, ''); } catch (e) {}
+      }
+      showView(view);
+    }
+
+    function leaveDrill(view) {
+      if (!drilling) return;
+      drilling = false;
+      try { if (history.state && history.state.drill) history.back(); } catch (e) {}
+      cancelVoice();
+      stopSpeaking();
+      stopParts();
+      stopAi();
+      showView(view);
+    }
+
+    function closeDrill() {
+      if (activeView === 'exam') {
+        // 모의고사를 닫으면 '그만하기'처럼 그때까지의 결과를 보여 줍니다.
+        if (exam.mock) { finishMock(MOCK_STOPPED); return; }
+        stopExam();
+      }
+      leaveDrill(drillFrom);
+    }
+
+    function paintDrillBar() {
+      const count = (list, isDone) => [list.filter(isDone).length, list.length];
+      const counts = {
+        practice: () => count(PROBLEMS.filter(p => p.day === currentDay), p => state.completed[p.id]),
+        review: () => count(dailyReview(), p => state.reviewDaily.done[p.id]),
+        mock: () => count(MOCK_EXAMS, m => state.mockCompleted[m.id]),
+        pron: () => count(pronSet ? pronList : PRON_WORDS.filter(w => w.group === PRON_WORDS[pronIdx].group), isWordDone),
+        exam: () => (exam.mock ? [exam.mock.pos, exam.mock.plan.length] : [exam.item + (exam.phase === 'review' ? 1 : 0), examSet().items.length])
+      }[activeView];
+      if (!counts) return;
+      const [done, total] = counts();
+      setGauge('gDrill', done, total);
+      document.getElementById('drillStat').textContent = `${done} / ${total}`;
+    }
+
+    document.getElementById('btnDrillClose').onclick = closeDrill;
+    addEventListener('popstate', () => { if (drilling && !(history.state && history.state.drill)) closeDrill(); });
+    document.querySelectorAll('.day-nav-footer .btn').forEach(btn => {
+      btn.addEventListener('click', () => { if (drilling) window.scrollTo(0, 0); });
+    });
+    phone.addEventListener('change', () => { if (activeView === 'pron' && !drilling) renderPron(); });
 
     // ==================== 완료 효과음 ====================
     let audioContext = null;
@@ -3804,15 +3903,12 @@ bitsperframe:             %d
         cell.innerHTML = `D${d}<span class="mini">${solvedInDay}/${dayProblems.length}</span><span class="gauge"><b class="${solvedInDay ? 'some' : ''}" style="width:${(solvedInDay / dayProblems.length) * 100}%"></b></span>`;
         cell.onclick = () => {
           currentDay = d;
-          activeView = 'practice';
           activeSubTab = 0;
           const firstProb = dayProblems[0];
           if (currentCat !== 'all' && firstProb && firstProb.cat !== currentCat) {
             currentCat = 'all';
           }
-          saveState();
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          openDrill('practice');
         };
         grid.appendChild(cell);
       }
@@ -3906,13 +4002,21 @@ bitsperframe:             %d
         btn.className = 'sub-tab-btn'
           + (isWrong ? ' wrong-tab' : (isDone ? ' done-tab' : ''))
           + (activeSubTab === idx ? ' active' : '');
-        btn.innerHTML = `${isWrong ? '' : (isDone ? '✓ ' : '')}문제 ${idx + 1}`;
+        btn.innerHTML = `<span>${isWrong ? '' : (isDone ? '✓ ' : '')}문제 ${idx + 1}</span><small>${escapeHtml(p.ko)}</small>`;
         btn.onclick = () => {
           activeSubTab = idx;
-          renderProblems();
+          if (phone.matches) openDrill('practice');
+          else renderProblems();
         };
         subTabsEl.appendChild(btn);
       });
+      const nextIdx = dayProblems.findIndex(p => !state.completed[p.id]);
+      const start = document.getElementById('startPractice');
+      start.textContent = nextIdx < 0 ? '처음부터 다시 풀기' : nextIdx ? `문제 ${nextIdx + 1}부터 이어서 풀기` : '문제 풀기 시작';
+      start.onclick = () => {
+        activeSubTab = Math.max(0, nextIdx);
+        openDrill('practice');
+      };
       // Update footer nav
       const prevBtn = document.getElementById('btnPrevStep');
       const nextBtn = document.getElementById('btnNextStep');
@@ -4177,7 +4281,7 @@ bitsperframe:             %d
         btn.className = 'sub-tab-btn'
           + (isWrong ? ' wrong-tab' : (isDone ? ' done-tab' : ''))
           + (activeSubTab === idx ? ' active' : '');
-        btn.innerHTML = `${isWrong ? '' : (isDone ? '✓ ' : '')}문제 ${idx + 1}`;
+        btn.innerHTML = `<span>${isWrong ? '' : (isDone ? '✓ ' : '')}문제 ${idx + 1}</span><small>${escapeHtml(p.ko)}</small>`;
       });
     }
 
@@ -4365,11 +4469,8 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       row.querySelector('[data-row="goto"]').onclick = () => {
         currentDay = p.day;
         currentCat = 'all';
-        activeView = 'practice';
         activeSubTab = PROBLEMS.filter(x => x.day === p.day).indexOf(p);
-        saveState();
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        openDrill('practice');
       };
     }
 
@@ -4587,10 +4688,11 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         const isDone = !!(state.mockCompleted && state.mockCompleted[m.id]);
         const btn = document.createElement('button');
         btn.className = 'sub-tab-btn' + (isDone ? ' done-tab' : '') + (activeMockId === m.id ? ' active' : '');
-        btn.textContent = `${isDone ? '✓ ' : ''}모의고사 ${m.id}`;
+        btn.innerHTML = `<span>${isDone ? '✓ ' : ''}모의고사 ${m.id}</span><small>${escapeHtml(m.title.replace(/^모의고사 \d+ · /, ''))}</small>`;
         btn.onclick = () => {
           activeMockId = m.id;
-          renderMockExam();
+          if (phone.matches) openDrill('mock');
+          else renderMockExam();
         };
         tabsEl.appendChild(btn);
       });
@@ -4978,7 +5080,8 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     function goToReview(pid) {
       reviewPid = pid;
       reviewBefore = null;
-      renderReview();
+      if (phone.matches && !drilling) openDrill('review');
+      else renderReview();
     }
 
     function modelHtml(p) {
@@ -4995,6 +5098,10 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       count.hidden = doneCount === list.length;
       document.getElementById('reviewDoneStat').textContent = `${doneCount} / ${list.length}`;
       setGauge('gReview', doneCount, list.length);
+      const start = document.getElementById('startReview');
+      start.hidden = !list.length;
+      start.textContent = doneCount && doneCount < list.length ? '이어서 복습하기' : doneCount ? '다시 보기' : '복습 시작하기';
+      start.onclick = () => goToReview((list.find(x => !done[x.id]) || list[0]).id);
       document.getElementById('reviewGauge').hidden = document.getElementById('reviewNav').hidden = !list.length;
       const tabs = document.getElementById('reviewTabs');
       const box = document.getElementById('reviewContainer');
@@ -6108,11 +6215,14 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const chips = (id, items) => {
         const el = document.getElementById(id);
         el.innerHTML = '';
-        items.forEach(({ label, isDone, active, idx }) => {
+        items.forEach(({ label, isDone, active, idx, opens }) => {
           const btn = document.createElement('button');
           btn.className = 'sub-tab-btn' + (isDone ? ' done-tab' : '') + (active ? ' active' : '');
           btn.textContent = `${isDone ? '✓ ' : ''}${label}`;
-          btn.onclick = () => goToWord(idx);
+          btn.onclick = () => {
+            goToWord(idx);
+            if (opens && phone.matches) openDrill('pron');
+          };
           el.appendChild(btn);
           if (active) el.scrollLeft = btn.offsetLeft - el.offsetLeft - 40;
         });
@@ -6127,11 +6237,12 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         const btn = document.getElementById(id);
         btn.textContent = label;
         btn.classList.toggle('active', pronSet === name);
-        btn.disabled = name === 'wrong' && !wrongCount && pronSet !== 'wrong';
+        btn.disabled = name === 'wrong' && !wrongCount && (pronSet !== 'wrong' || phone.matches);
         btn.onclick = () => {
-          if (pronSet === name) { openPronSet(''); renderPron(); return; }
+          if (pronSet === name && !phone.matches) { openPronSet(''); renderPron(); return; }
           openPronSet(name);
           goToWord(PRON_WORDS.indexOf(pronList.find(x => !isWordDone(x)) || pronList[0]));
+          if (phone.matches) openDrill('pron');
         };
       });
 
@@ -6157,7 +6268,16 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         }));
       }
       chips('pronWords', (pronSet ? pronList : PRON_WORDS.filter(x => x.group === w.group))
-        .map(x => ({ label: x.word, isDone: isWordDone(x), active: x === w, idx: PRON_WORDS.indexOf(x) })));
+        .map(x => ({ label: x.word, isDone: isWordDone(x), active: x === w, idx: PRON_WORDS.indexOf(x), opens: true })));
+
+      const pickList = pronSet ? pronList : PRON_WORDS.filter(x => x.group === w.group);
+      const nextWord = pickList.find(x => !isWordDone(x)) || pickList[0];
+      const start = document.getElementById('startPron');
+      start.textContent = `${nextWord.word}부터 연습하기`;
+      start.onclick = () => {
+        goToWord(PRON_WORDS.indexOf(nextWord));
+        openDrill('pron');
+      };
 
       const realPair = w.vs[0] !== '~';
       const byExample = pronSpeak === 'example';
@@ -6199,7 +6319,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
           ${voicePanelHtml(key)}
           ${byExample ? '' : '<div id="pronCompare"></div>'}
         </div>`;
-      if (!byExample && activeView === 'pron') openCompare(w.word);
+      if (!byExample && activeView === 'pron' && (drilling || !phone.matches)) openCompare(w.word);
       box.querySelectorAll('[data-say]').forEach(b => { bindListen(b, b.dataset.say); });
       box.querySelectorAll('[data-speak]').forEach(b => { b.onclick = () => { pronSpeak = b.dataset.speak; renderPron(); }; });
       document.getElementById('btnPronDone').onclick = () => {
@@ -6730,6 +6850,7 @@ ${items.join('\n\n')}`;
       goToExam(plan[0].part, plan[0].set, plan[0].item);
       exam.mock = { n, plan, pos: 0, answers: [], done: false, overall: '', score: null, status: '', saved: '', dim: false };
       const mock = exam.mock;
+      if (phone.matches) openDrill('exam');
       startExamItem();
       keepAwake(true).then(ok => { mock.dim = !ok; });
     }
@@ -6744,6 +6865,7 @@ ${items.join('\n\n')}`;
       startExamItem(true);
     }
 
+    const MOCK_STOPPED = '중간에 멈췄어요. 답한 문항만 채점할 수 있어요.';
     function finishMock(note) {
       const { mock } = exam;
       stopExam();
@@ -6752,6 +6874,7 @@ ${items.join('\n\n')}`;
       mock.done = true;
       mock.status = note || '';
       if (mock.answers.length === mock.plan.length) playDone(true);
+      leaveDrill('exam');
       renderExam();
       window.scrollTo(0, 0);
     }
@@ -7011,7 +7134,7 @@ ${items.join('\n\n')}`;
         label: p.name, done: p.sets.every((_, si) => isDone(pi, si)), active: pi === exam.part, go: () => goToExam(pi, 0, 0)
       })));
       chips('examSets', part.sets.map((s, si) => ({
-        label: s.title, done: isDone(exam.part, si), active: si === exam.set, go: () => goToExam(exam.part, si, 0)
+        label: s.title, done: isDone(exam.part, si), active: si === exam.set, go: () => { goToExam(exam.part, si, 0); if (phone.matches) openDrill('exam'); }
       })));
 
       const { mock } = exam;
@@ -7072,7 +7195,7 @@ ${items.join('\n\n')}`;
       const actions = {
         start: () => startExamItem(),
         skip: () => exam.skip(),
-        stop: () => { if (mock) finishMock('중간에 멈췄어요. 답한 문항만 채점할 수 있어요.'); else goToExam(exam.part, exam.set, exam.item); },
+        stop: () => { if (mock) finishMock(MOCK_STOPPED); else goToExam(exam.part, exam.set, exam.item); },
         next: () => { goToExam(exam.part, exam.set, exam.item + 1); startExamItem(); },
         model: () => { exam.showModel = !exam.showModel; renderExam(); }
       };
@@ -7182,20 +7305,21 @@ ${items.join('\n\n')}`;
         currentDay = next ? next.day : 1;
         currentCat = 'all';
         activeSubTab = next ? PROBLEMS.filter(p => p.day === currentDay).indexOf(next) : 0;
-        showView('practice');
+        openDrill('practice');
       };
       const reviews = dailyReview();
       const reviewLeft = reviews.filter(p => !state.reviewDaily.done[p.id]).length;
       const review = document.getElementById('btnHomeReview');
       review.hidden = !reviews.length;
       review.textContent = reviewLeft ? `오늘의 복습 ${reviewLeft}문장` : '✓ 오늘의 복습 끝';
+      review.onclick = () => { reviewPid = null; openDrill('review'); };
       const today = document.getElementById('btnHomeToday');
       const words = dailyWords();
       today.textContent = `오늘의 10단어 ${words.filter(w => state.pronDaily.done[w.word]).length}/${words.length}`;
       today.onclick = () => {
         openPronSet('today');
         pronIdx = PRON_WORDS.indexOf(pronList.find(w => !isWordDone(w)) || pronList[0]);
-        showView('pron');
+        openDrill('pron');
       };
       if (!document.getElementById('demo').firstChild) renderDemo();
     }
@@ -7211,6 +7335,7 @@ ${items.join('\n\n')}`;
     paintSoundButton();
 
     function renderAll() {
+      document.querySelector('.app').classList.toggle('drill', drilling);
       const writing = ['practice', 'calendar', 'mock', 'review'].includes(activeView);
       document.querySelectorAll('.nav button, #writeSeg button').forEach(b => {
         const on = b.id === 'navWrite' ? writing : b.dataset.view === activeView;
@@ -7240,6 +7365,7 @@ ${items.join('\n\n')}`;
       renderPron();
       renderExam();
       renderHome();
+      if (drilling) paintDrillBar();
     }
 
     document.getElementById('btnWrongGcal').addEventListener('click', () => {
