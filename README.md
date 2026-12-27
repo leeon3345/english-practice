@@ -4,7 +4,7 @@
 
 - `site/index.html`: 앱
 - `site/exam/`: 실전 문제 음성과 사진
-- `site/pron/`: 단어 400개의 원어민 음성(합성)과 소리 비교 자료
+- `site/pron/`: 단어 400개와 문단 12개의 원어민 음성(합성), 소리 비교 자료, 발음 사전
 
 ## 배포
 
@@ -20,6 +20,7 @@
 ## 출처
 
 - 음성: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0)으로 만든 합성 음성
+- 발음 사전: [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict)에서 자주 쓰는 단어만 추림
 - 사진: Flickr, CC BY 2.0. 원본 링크: [1](https://www.flickr.com/photo.gne?id=8447669102), [2](https://www.flickr.com/photo.gne?id=8180668665), [3](https://www.flickr.com/photo.gne?id=3665756775), [4](https://www.flickr.com/photo.gne?id=8907019312), [5](https://www.flickr.com/photo.gne?id=8160462608), [6](https://www.flickr.com/photo.gne?id=7193024742)
 - mp3 변환: [@breezystack/lamejs](https://www.npmjs.com/package/@breezystack/lamejs) (LGPL-3.0)
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (OFL-1.1)

@@ -20,7 +20,7 @@ jobs:
       - name: 개인정보 검사
         run: ./scripts/check-private.sh
       - name: 파일 확인
-        run: test -s site/index.html && test -s site/pron/af_heart.js && test "$(ls site/exam/*.json | wc -l)" -eq 4
+        run: test -s site/index.html && test -s site/pron/af_heart.js && test -s site/pron/passages.js && test -s site/pron/dict.js && test "$(ls site/exam/*.json | wc -l)" -eq 4
 
   deploy:
     needs: check

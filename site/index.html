@@ -15,6 +15,7 @@
       --field: #ffffff;
       --hover: #d8e0ea;
       --border: #d3dbe6;
+      --mine: #c2410c;
       --text: #101828;
       --text-soft: #414c5e;
       --text-muted: #5a6578;
@@ -69,6 +70,7 @@
       --wrong-text: #ffaaa4;
       --warn-soft: #3c3012;
       --warn-text: #f7d479;
+      --mine: #ffb060;
       color-scheme: dark !important;
     }
 
@@ -419,12 +421,42 @@
     .wave-label { margin: 12px 0 6px; font-size: 0.9rem; font-weight: 700; }
     .wave { display: block; width: 100%; max-width: 640px; height: auto; overflow: visible; }
     .wave-cell { fill: var(--surface-2); }
-    .wave-cell.main { fill: color-mix(in srgb, var(--accent) 24%, var(--field)); }
+    .wave-cell.main { fill: color-mix(in srgb, var(--tail-text) 18%, var(--field)); }
     .wave [data-syl] { cursor: pointer; }
     .wave [data-syl]:focus-visible .wave-cell { stroke: var(--accent); stroke-width: 2; }
     .wave text { fill: var(--text); font-size: 12px; font-weight: 700; text-anchor: middle; }
     .wave-bars { stroke: var(--accent); stroke-linecap: round; pointer-events: none; }
-    .wave.mine .wave-bars { stroke: var(--tail-text); }
+    .wave-bars.strong { stroke: var(--tail-text); }
+    .wave-bars.middle { stroke: color-mix(in srgb, var(--tail-text) 50%, var(--accent)); }
+    .wave text.wave-beat { font-size: 13px; font-weight: 800; }
+    .wave text.wave-beat.strong { fill: var(--tail-text); }
+    .wave text.wave-beat.weak { fill: var(--primary-text); }
+
+    /* 강약 물결: 단어마다 봉우리 하나. 줄이 바뀌어도 이어집니다. */
+    .beats { display: flex; flex-wrap: wrap; row-gap: 10px; margin: 10px 0 14px; }
+    .beat { display: flex; flex-direction: column; align-items: stretch; flex: 0 1 auto; min-width: 36px; padding: 0; border: 0; border-radius: 10px; background: none; font-size: 1.12rem; line-height: 1.3; text-align: center; }
+    .beat svg { display: block; width: 0; min-width: 100%; height: 46px; overflow: visible; }
+    .beat path { stroke-width: 3.5; vector-effect: non-scaling-stroke; }
+    .beat-goal { fill: color-mix(in srgb, currentColor 14%, transparent); stroke: currentColor; }
+    .beat.strong { color: var(--tail-text); }
+    .beat.weak { color: var(--primary-text); }
+    .beat-mine { fill: none; stroke: var(--mine); }
+    .beat span { padding: 2px 5px 3px; color: var(--text); white-space: nowrap; }
+    .beat.strong span { font-weight: 800; }
+    .beat.weak span { font-weight: 500; color: var(--text-soft); }
+    .beat small { margin: 0 3px; border-top: 3px solid currentColor; font-size: 0.8rem; font-weight: 700; }
+    .beat.now { background: var(--core-bg); }
+    .beat-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 0.9rem; font-weight: 700; }
+    .beat-legend .strong { color: var(--tail-text); }
+    .beat-legend .weak { color: var(--primary-text); }
+    .beat-legend .mine { color: var(--mine); }
+    .beat-gap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 12px 0 4px; font-weight: 700; }
+    .beat-gap .gauge { grid-column: 1 / -1; }
+    .beat-box { margin: 14px 0; padding: 16px; border-radius: 22px; background: var(--field); }
+    #pronMode { display: flex; margin-bottom: 16px; }
+    #pronMode button { flex: 1; }
+    #passageTabs { flex-wrap: wrap; }
+    #passageContainer { margin-top: 16px; }
     .wave-pitch { fill: none; stroke: var(--wrong-text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
     .wave-head { stroke: var(--text); stroke-width: 2; pointer-events: none; }
     .compare-notes { display: grid; gap: 8px; margin: 14px 0; padding-left: 20px; font-weight: 600; }
@@ -523,18 +555,18 @@
     /* 휴대폰: 고르는 화면(.app)과 연습 화면(.app.drill)을 나눕니다. 넓은 화면은 한 화면에 모두 보여 줍니다. */
     .drill-bar, .pick-start, .sub-tab-btn small { display: none; }
     @media (max-width: 760px) {
-      .app:not(.drill) :is(#problemsContainer, #mockContainer, #pronContainer, #examContainer, .day-nav-footer),
+      .app:not(.drill) :is(#problemsContainer, #mockContainer, #pronContainer, #passageContainer, #examContainer, .day-nav-footer),
       .app:not(.drill) #reviewContainer:has(.problem-card),
-      .app.drill :is(.topbar, #writeSeg, .page-head, .gauge-row, .tools, .sub-tabs, .pick-start, .day-more, .voice-row, .pron-sets, #pronLevels, .exam-voices, #examMock, .exam-sub) { display: none; }
+      .app.drill :is(.topbar, #writeSeg, .page-head, .gauge-row, .tools, .sub-tabs, .pick-start, .day-more, .voice-row, .pron-sets, #pronLevels, #pronMode, .exam-voices, #examMock, .exam-sub) { display: none; }
 
       .page-head p { display: none; }
       .view-panel .sub-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
       #panelWrong .sub-tabs { flex-wrap: nowrap; }
       .pick-start { display: flex; width: 100%; margin-bottom: 16px; }
-      #subTabs, #mockTabs { flex-direction: column; flex-wrap: nowrap; }
-      #subTabs button, #mockTabs button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 13px 18px; border-radius: 18px; text-align: left; white-space: normal; }
-      #subTabs small, #mockTabs small { display: block; flex: 1; font-size: 0.94rem; font-weight: 500; }
-      #subTabs span, #mockTabs span { flex: none; }
+      #subTabs, #mockTabs, #passageTabs { flex-direction: column; flex-wrap: nowrap; }
+      #subTabs button, #mockTabs button, #passageTabs button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 13px 18px; border-radius: 18px; text-align: left; white-space: normal; }
+      #subTabs small, #mockTabs small, #passageTabs small { display: block; flex: 1; font-size: 0.94rem; font-weight: 500; }
+      #subTabs span, #mockTabs span, #passageTabs span { flex: none; }
 
       .app.drill { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .drill .drill-bar { position: sticky; z-index: 9; top: 0; display: flex; align-items: center; gap: 12px; margin-inline: -14px; padding: 8px 14px; background: var(--bg); }
@@ -542,7 +574,7 @@
       .drill-bar strong { flex: none; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
       .drill .day-nav-footer { position: fixed; z-index: 9; inset: auto 0 0; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--bg); }
       .drill .day-nav-footer .btn { flex: 1; min-height: 52px; }
-      .drill :is(#pronContainer, #examContainer) { margin-top: 0; }
+      .drill :is(#pronContainer, #passageContainer, #examContainer) { margin-top: 0; }
       /* 문제가 먼저 보이도록 표시 버튼을 카드 아래로 내립니다. */
       .drill :is(#problemsContainer, #pronContainer) .problem-card, .drill #mockContainer .memo-card { display: flex; flex-direction: column; }
       .drill :is(#problemsContainer, #pronContainer, #mockContainer) .problem-top { display: contents; }
@@ -763,6 +795,11 @@
         <h2>발음 연습</h2>
         <p>먼저 듣고, 말해서 확인하고, 녹음해서 비교해 보세요.</p>
       </div>
+      <div class="mode-switch" id="pronMode">
+        <button data-pron="word" class="active">단어</button>
+        <button data-pron="passage">문단</button>
+      </div>
+      <div id="wordPane">
       <div class="gauge-row"><span id="pronGaugeLabel">전체 단어</span><strong id="pronDoneStat"></strong><span class="gauge" id="gPron"></span></div>
       <button class="btn btn-primary btn-lg pick-start" id="startPron"></button>
       <div class="btn-row pron-sets">
@@ -783,6 +820,17 @@
       <div class="day-nav-footer">
         <button class="btn" id="btnPronPrev">← 이전 단어</button>
         <button class="btn btn-primary" id="btnPronNext">다음 단어 →</button>
+      </div>
+      </div>
+      <div id="passagePane" hidden>
+        <div class="gauge-row"><span>완료한 문단</span><strong id="passageDoneStat"></strong><span class="gauge" id="gPassage"></span></div>
+        <button class="btn btn-primary btn-lg pick-start" id="startPassage"></button>
+        <div class="sub-tabs" id="passageTabs"></div>
+        <div id="passageContainer"></div>
+        <div class="day-nav-footer">
+          <button class="btn" id="btnPassagePrev">← 이전 문장</button>
+          <button class="btn btn-primary" id="btnPassageNext"></button>
+        </div>
       </div>
     </div>
 
@@ -3073,10 +3121,11 @@ bitsperframe:             %d
           if (!parsed.pronDone) parsed.pronDone = {};
           if (!parsed.pronWrong) parsed.pronWrong = {};
           if (!parsed.examDone) parsed.examDone = {};
+          if (!parsed.passageDone) parsed.passageDone = {};
           return parsed;
         }
       } catch (e) {}
-      return { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'practice', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {} };
+      return { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'practice', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {}, passageDone: {} };
     }
 
     function saveState() {
@@ -3101,7 +3150,7 @@ bitsperframe:             %d
     // ==================== 기기 간 동기화 ====================
     // 기록을 "항목/번호"마다 [바꾼 시각, 값]으로 나눠 두고, 항목별로 더 늦게 바꾼 쪽을 남깁니다.
     // 그래서 두 기기에서 서로 다른 문제를 풀어도 한쪽이 지워지지 않습니다. 비운 값은 null로 남겨 삭제도 전달합니다.
-    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused'];
+    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused'];
     const SYNC_SHARDS = { aiNotes: 8, examScores: 8, answers: 2, notes: 4 };
     const DAILY = [['pronDaily', 'words'], ['reviewDaily', 'ids']];
     // 하루 목록은 먼저 만든 것이 이겨야 하므로 시각을 뒤집어 씁니다.
@@ -3790,7 +3839,7 @@ bitsperframe:             %d
         practice: () => count(PROBLEMS.filter(p => p.day === currentDay), p => state.completed[p.id]),
         review: () => count(dailyReview(), p => state.reviewDaily.done[p.id]),
         mock: () => count(MOCK_EXAMS, m => state.mockCompleted[m.id]),
-        pron: () => count(pronSet ? pronList : PRON_WORDS.filter(w => w.group === PRON_WORDS[pronIdx].group), isWordDone),
+        pron: () => (pronMode === 'passage' ? [passage.step + (passage.mine ? 1 : 0), PASSAGES[passage.at].lines.length + 1] : count(pronSet ? pronList : PRON_WORDS.filter(w => w.group === PRON_WORDS[pronIdx].group), isWordDone)),
         exam: () => (exam.mock ? [exam.mock.pos, exam.mock.plan.length] : [exam.item + (exam.phase === 'review' ? 1 : 0), examSet().items.length])
       }[activeView];
       if (!counts) return;
@@ -5242,6 +5291,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       if (activeView === 'practice') return `p-${currentDay}-${activeSubTab}`;
       if (activeView === 'review') return state.reviewDaily && state.reviewDaily.ids.includes(reviewPid) ? `r-${reviewPid}` : '';
       if (activeView === 'mock') return `m-${activeMockId}`;
+      if (activeView === 'pron' && pronMode === 'passage') return `t-${PASSAGES[passage.at].id}-${passage.step}`;
       if (activeView === 'pron') return `w-${pronIdx}${pronSpeak === 'example' ? '-ex' : ''}`;
       if (activeView === 'exam') return `x-${exam.part}-${exam.set}-${exam.item}`;
       return '';
@@ -5300,10 +5350,11 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const busy = phase === 'starting' || phase === 'finishing';
       const hint = voice.key[0] === 'm'
         ? '한 문장씩 말하면 아래로 이어서 입력됩니다. 녹음은 다른 문제로 가면 지워집니다.'
+        : voice.key[0] === 't' ? '녹음하면 바로 들려드리고 강약을 재요. 다음 문장으로 가면 녹음은 지워집니다.'
         : '녹음하면 바로 들려드려요. 다음 문제로 가면 녹음은 지워집니다.';
       el.innerHTML = `
         <div class="btn-row">
-          ${voice.key[0] === 'x' ? '' : `<button class="btn ${listening ? 'live' : ''}" data-act="listen" ${busy || recording || !(SpeechRec || dictation) ? 'disabled' : ''}>${listening ? '<i class="ic ic-stop"></i>말하기 끝' : (voice.key[0] === 'w' ? '<i class="ic ic-talk"></i>말해서 확인' : '<i class="ic ic-talk"></i>말해서 풀기')}</button>`}
+          ${'xt'.includes(voice.key[0]) ? '' : `<button class="btn ${listening ? 'live' : ''}" data-act="listen" ${busy || recording || !(SpeechRec || dictation) ? 'disabled' : ''}>${listening ? '<i class="ic ic-stop"></i>말하기 끝' : (voice.key[0] === 'w' ? '<i class="ic ic-talk"></i>말해서 확인' : '<i class="ic ic-talk"></i>말해서 풀기')}</button>`}
           <button class="btn ${recording ? 'live' : ''}" data-act="record" ${busy || listening ? 'disabled' : ''}>${recording ? '<i class="ic ic-stop"></i>녹음 끝' : (url ? '<i class="ic ic-mic"></i>다시 녹음' : '<i class="ic ic-mic"></i>녹음')}</button>
           ${url ? `<button class="btn" data-act="play" ${busy || recording || listening ? 'disabled' : ''}>${phase === 'playing' ? '<i class="ic ic-stop"></i>멈춤' : '<i class="ic ic-play"></i>내 녹음 듣기'}</button>` : ''}
         </div>
@@ -5380,6 +5431,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         player.src = voice.url;
         const give = voice.onBlob;
         voice.onBlob = null;
+        if (voice.key[0] === 't') comparePassage(new Blob(parts, { type: recorder.mimeType }));
         if (voice.key[0] === 'w' && pronSpeak === 'word') compareRecording(new Blob(parts, { type: recorder.mimeType }));
         if (give && give(new Blob(parts, { type: recorder.mimeType }))) { setVoice('idle'); return; }
         playRecording();
@@ -5702,19 +5754,22 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     const FRAME = 400;
     const FFT = 512;
 
-    let nativePack = null;
     // 파일로 직접 열면 fetch가 막혀 스크립트로 불러옵니다.
-    function loadNativePack() {
-      nativePack = nativePack || fetch('pron/af_heart.js').then(res => { if (!res.ok) throw new Error('missing'); return res.text(); })
+    function loadData(file, name) {
+      return fetch(file).then(res => { if (!res.ok) throw new Error('missing'); return res.text(); })
         .then(text => JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)))
         .catch(() => new Promise((resolve, reject) => {
           const script = document.createElement('script');
-          script.src = 'pron/af_heart.js';
-          script.onload = () => (window.PRON_NATIVE ? resolve(window.PRON_NATIVE) : reject(new Error('empty')));
+          script.src = file;
+          script.onload = () => (window[name] ? resolve(window[name]) : reject(new Error('empty')));
           script.onerror = reject;
           document.head.appendChild(script);
-        }))
-        .catch(e => { nativePack = null; throw e; });
+        }));
+    }
+
+    let nativePack = null;
+    function loadNativePack() {
+      nativePack = nativePack || loadData('pron/af_heart.js', 'PRON_NATIVE').catch(e => { nativePack = null; throw e; });
       return nativePack;
     }
 
@@ -5853,8 +5908,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     }
 
     // 프레임마다 소리별 로그 확률을 구합니다.
-    function soundScores(model, tone, db) {
-      const top = Math.max(...db);
+    function soundScores(model, tone, db, top = Math.max(...db)) {
       const rows = tone.map((t, i) => [...t, (db[i] - top) / 15]);
       return rows.map((_, i) => {
         let v = SOUND_CONTEXT.flatMap(c => rows[Math.max(0, Math.min(rows.length - 1, i + c))]).map((x, k) => (x - model.mean[k]) / model.std[k]);
@@ -6038,22 +6092,27 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       step();
     }
 
-    const WAVE = { width: 320, height: 118 };
+    const WAVE = { width: 320, height: 136 };
 
-    // 위쪽 선은 높낮이, 가운데 물결은 세기, 칸의 너비는 길이입니다.
+    const beatOf = mark => ({ 'ˈ': ['strong', '강'], 'ˌ': ['middle', '중'] }[mark] || ['weak', '약']);
+
+    // 위쪽 선은 높낮이, 가운데 물결은 세기, 칸의 너비는 길이입니다. 색과 글자는 그 음절을 어떻게 말해야 하는지입니다.
     function waveSvg(who, sound, main, long) {
       const { stats, frames, offset } = sound;
+      const beats = comparing.native.marks.map(beatOf);
       const { start } = stats[0];
       const x = f => (f / long * WAVE.width);
       const end = stats[stats.length - 1].end;
       const top = Math.max(...frames.db.slice(offset, offset + end));
       const cells = stats.map((s, i) => `<g data-syl="${i}" role="button" tabindex="0" aria-label="${who === 'native' ? '원어민' : '내 발음'} ${i + 1}번째 음절 듣기">
         <rect class="wave-cell${i === main ? ' main' : ''}" x="${(x(s.start - start) + 1).toFixed(1)}" y="0" width="${Math.max(3, x(s.end - s.start) - 2).toFixed(1)}" height="${WAVE.height}" rx="9"/>
-        <text x="${x((s.start + s.end) / 2 - start).toFixed(1)}" y="${WAVE.height - 8}">${escapeHtml(`${i === main && stats.length > 1 ? 'ˈ' : ''}${s.text}`)}</text></g>`).join('');
-      const bars = [];
+        <text x="${x((s.start + s.end) / 2 - start).toFixed(1)}" y="${WAVE.height - 26}">${escapeHtml(s.text)}</text>
+        ${stats.length > 1 ? `<text class="wave-beat ${beats[i][0]}" x="${x((s.start + s.end) / 2 - start).toFixed(1)}" y="${WAVE.height - 9}">${beats[i][1]}</text>` : ''}</g>`).join('');
+      const bars = stats.map(() => '');
       for (let f = stats[0].start; f < end; f++) {
         const h = Math.max(1, 25 * 10 ** ((frames.db[offset + f] - top) / 26));
-        bars.push(`M${x(f - start + 0.5).toFixed(1)} ${(67 - h).toFixed(1)}V${(67 + h).toFixed(1)}`);
+        const i = Math.max(0, stats.findIndex(s => f < s.end));
+        bars[i] += `M${x(f - start + 0.5).toFixed(1)} ${(67 - h).toFixed(1)}V${(67 + h).toFixed(1)}`;
       }
       const base = median(frames.pitch.slice(offset, offset + end).filter(Boolean));
       let line = '';
@@ -6068,7 +6127,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         pen = true;
       }
       return `<svg class="wave ${who}" data-who="${who}" viewBox="0 0 ${WAVE.width} ${WAVE.height}" role="group" aria-label="${who === 'native' ? '원어민' : '내 발음'} 파형">${cells}
-        <path class="wave-bars" d="${bars.join('')}" stroke-width="${Math.max(1, x(1) * 0.62).toFixed(2)}"/><path class="wave-pitch" d="${line}"/></svg>`;
+        ${bars.map((d, i) => `<path class="wave-bars ${beats[i][0]}" d="${d}" stroke-width="${Math.max(1, x(1) * 0.62).toFixed(2)}"/>`).join('')}<path class="wave-pitch" d="${line}"/></svg>`;
     }
 
     // 잰 값을 그대로 말해 줍니다. 강세가 맞았는지 합격/불합격으로 판정하지는 않습니다.
@@ -6096,14 +6155,14 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const end = s => s.stats[s.stats.length - 1].end;
       const length = s => end(s) - s.stats[0].start;
       const long = comparing.long = Math.max(length(native), mine ? length(mine) : 0);
-      box.innerHTML = `<div class="compare-head"><strong>소리 비교</strong><span>칸 너비는 길이, 물결은 세기, 선은 높낮이예요.</span></div>
+      box.innerHTML = `<div class="compare-head"><strong>강세 그림</strong><span>칸 너비는 길이, 물결은 세기, 선은 높낮이예요.</span></div>
         <div class="wave-label">원어민</div>${waveSvg('native', native, main, long)}
         ${mine ? `<div class="wave-label">내 발음</div>${waveSvg('mine', mine, main, long)}` : ''}
         ${note ? `<div class="voice-status" role="status">${escapeHtml(note)}</div>` : ''}
         ${mine ? `<ul class="compare-notes">${compareNotes(comparing, main).map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : ''}
         <div class="btn-row"><button class="btn btn-sm" data-play="native"><i class="ic ic-sound"></i>원어민</button>
           ${mine ? '<button class="btn btn-sm" data-play="mine"><i class="ic ic-play"></i>내 발음</button><button class="btn btn-sm" data-play="both">번갈아 듣기</button>' : ''}</div>
-        <div class="tip-box">${mine ? '음절 칸을 누르면 그 부분만 원어민과 내 소리로 번갈아 들려줘요. 판단은 자동이라 틀리거나 놓칠 수 있으니 귀로도 확인해 주세요.' : '진한 칸이 강세 음절이에요. 녹음하면 내 소리가 아래에 나란히 나와요.'}</div>`;
+        <div class="tip-box">${mine ? '음절 칸을 누르면 그 부분만 원어민과 내 소리로 번갈아 들려줘요. 판단은 자동이라 틀리거나 놓칠 수 있으니 귀로도 확인해 주세요.' : '초록 "강" 음절은 길고 크게, 파란 "약" 음절은 짧고 약하게 말해요. 녹음하면 내 소리가 아래에 나란히 나와요. 모든 음절의 크기가 비슷하면 평평한 한국식 발음이에요.'}</div>`;
       const whole = who => [who, comparing[who].stats[0].start, end(comparing[who])];
       box.querySelectorAll('[data-play]').forEach(b => { b.onclick = () => playParts(b.dataset.play === 'both' ? [whole('native'), whole('mine')] : [whole(b.dataset.play)]); });
       box.querySelectorAll('[data-syl]').forEach(g => {
@@ -6152,7 +6211,190 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       renderCompare();
     }
 
+    // ==================== 문장의 강약 ====================
+    // 영어 문장은 뜻을 나르는 단어(명사, 동사, 형용사, 부사, 부정어)를 세게, 나머지를 짧고 약하게 말합니다.
+    const WEAK_WORDS = new Set(`a an the this that these those i you he she it we they me him her us them my your his its our their
+      am is are was were be been being do does did have has had having will would can could shall should may might must
+      to of in on at by for from with as into onto about than until near over per
+      and or but nor so if because when while since although though after before unless
+      who which that's there some any
+      i'm you're he's she's it's we're they're i've you've we've they've i'd you'd he'd she'd we'd they'd i'll you'll he'll she'll it'll we'll they'll there's
+      ms mr mrs dr`.trim().split(/\s+/));
+    // 문장 속에서 약하게 말할 때의 소리
+    const WEAK_SOUNDS = { a: 'V', an: 'Vn', the: 'DV', to: 'tV', of: 'Vv', and: 'Vnd', for: 'fR', from: 'frVm', at: 'at', as: 'Vz', than: 'DVn', or: 'R', are: 'r', your: 'yR', can: 'kVn', was: 'wVz', but: 'bVt', some: 'sVm', them: 'DVm', that: 'Dat', have: 'hVv', has: 'hVz', had: 'hVd', am: 'Vm' };
+    const LETTER_SOUNDS = { a: 'E1', b: 'bY1', c: 'sY1', d: 'dY1', e: 'Y1', f: 'e1f', g: 'JY1', h: 'E1C', i: 'I1', j: 'JE1', k: 'kE1', l: 'e1l', m: 'e1m', n: 'e1n', o: 'o1', p: 'pY1', q: 'kyu1', r: 'A1r', s: 'e1s', t: 'tY1', u: 'yu1', v: 'vY1', w: 'dV1bVlyu', x: 'e1ks', y: 'wI1', z: 'zY1' };
+    const UNDER_TWENTY = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    // 사전의 한 글자를 판별기의 소리로
+    const SOUND_CODES = { A: 'ɑː', a: 'æ', O: 'ɔː', W: 'aʊ', I: 'aɪ', b: 'b', C: 'tʃ', d: 'd', D: 'ð', e: 'e', E: 'eɪ', f: 'f', g: 'ɡ', h: 'h', i: 'ɪ', Y: 'i', J: 'dʒ', k: 'k', l: 'l', m: 'm', n: 'n', N: 'ŋ', o: 'oʊ', X: 'ɔɪ', p: 'p', r: 'r', s: 's', S: 'ʃ', t: 't', T: 'θ', U: 'ʊ', u: 'u', v: 'v', w: 'w', y: 'j', z: 'z', Z: 'ʒ' };
+
+    function spellNumber(n) {
+      if (n < 20) return [UNDER_TWENTY[n]];
+      if (n < 100) return [TENS[Math.floor(n / 10)], ...(n % 10 ? [UNDER_TWENTY[n % 10]] : [])];
+      if (n < 1000) return [UNDER_TWENTY[Math.floor(n / 100)], 'hundred', ...(n % 100 ? spellNumber(n % 100) : [])];
+      if (n >= 1100 && n < 2100 && n % 1000 > 9) return [...spellNumber(Math.floor(n / 100)), ...spellNumber(n % 100)];
+      if (n < 1000000) return [...spellNumber(Math.floor(n / 1000)), 'thousand', ...(n % 1000 ? spellNumber(n % 1000) : [])];
+      return String(n).split('').map(d => UNDER_TWENTY[d]);
+    }
+
+    // 사전에 없는 단어는 글자로 어림합니다.
+    function guessSounds(word) {
+      const rules = [['tion', 'SVn'], ['ch', 'C'], ['sh', 'S'], ['th', 'T'], ['ph', 'f'], ['ck', 'k'], ['ng', 'N'], ['qu', 'kw'], ['ee', 'Y'], ['ea', 'Y'], ['oo', 'u'], ['ou', 'W'], ['ai', 'E'], ['ay', 'E'], ['er', 'R'], ['a', 'a'], ['b', 'b'], ['c', 'k'], ['d', 'd'], ['e', 'e'], ['f', 'f'], ['g', 'g'], ['h', 'h'], ['i', 'i'], ['j', 'J'], ['k', 'k'], ['l', 'l'], ['m', 'm'], ['n', 'n'], ['o', 'o'], ['p', 'p'], ['r', 'r'], ['s', 's'], ['t', 't'], ['u', 'V'], ['v', 'v'], ['w', 'w'], ['x', 'ks'], ['y', 'Y'], ['z', 'z']];
+      let rest = word.length > 3 ? word.replace(/e$/, '') : word;
+      let out = '';
+      while (rest) {
+        const rule = rules.find(([from]) => rest.startsWith(from));
+        const code = rule ? rule[1] : '';
+        if (out.at(-1) !== code) out += code;
+        rest = rest.slice(rule ? rule[0].length : 1);
+      }
+      const vowel = out.search(/[AaOWIeEiYoXUuVR]/);
+      return vowel < 0 ? `${out}V1` : `${out.slice(0, vowel + 1)}1${out.slice(vowel + 1)}`;
+    }
+
+    function wordSounds(dict, word) {
+      if (dict.has(word)) return dict.get(word);
+      const base = word.replace(/'s$/, '');
+      if (base !== word) { const code = wordSounds(dict, base); return code + (/[ptkfT]\d?$/.test(code) ? 's' : /[szSZCJ]$/.test(code) ? 'Vz' : 'z'); }
+      return guessSounds(word.replace(/'/g, ''));
+    }
+
+    // "vaccination." 같은 한 낱말을 소리로 바꿉니다. 숫자와 A.M. 같은 약자는 풀어 읽습니다.
+    function readToken(dict, token) {
+      const bare = token.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9é$]+|[^a-z0-9é]+$/g, '');
+      if (!bare) return null;
+      if (/^([a-z]\.)+[a-z]$/.test(bare)) return { codes: bare.replace(/\./g, '').split('').map(c => LETTER_SOUNDS[c]), weak: false };
+      const parts = bare.replace(/,(?=\d)/g, '').split(/[^a-zé0-9']+/).filter(Boolean)
+        .flatMap(p => p.split(/(\d+)/).filter(Boolean)).flatMap(p => (/^\d+$/.test(p) ? spellNumber(Number(p)) : [p]));
+      if (parts.length === 1 && WEAK_WORDS.has(parts[0])) return { codes: [WEAK_SOUNDS[parts[0]] || wordSounds(dict, parts[0]).replace(/[12]/g, '')], weak: true };
+      return { codes: parts.map(p => wordSounds(dict, p)), weak: false };
+    }
+
+    // 글을 단어로 나누고 단어마다 소리와 강세 위치를 붙입니다.
+    function readWords(dict, text) {
+      return text.split(/\s+/).map(token => {
+        const read = readToken(dict, token);
+        if (!read) return null;
+        const units = [];
+        let main = -1;
+        read.codes.join('').replace(/([A-Za-z])([12]?)/g, (_, c, stress) => {
+          if (c === 'V' || c === 'R') {
+            if (stress) units.push(c === 'V' ? 'ʌ' : 'ɜːr');
+            else units.push('ə', ...(c === 'R' ? ['r'] : []));
+          } else units.push(SOUND_CODES[c]);
+          if (stress === '1' && main < 0) main = units.length - 1;
+        });
+        if (main < 0) main = units.findIndex(isVowel);
+        return { text: token, units, main: Math.max(0, main), weak: read.weak };
+      }).filter(Boolean);
+    }
+
+    // 문장 단위로 나눕니다. A.M.이나 Ms. 뒤에서는 끊지 않습니다.
+    function sentencesOf(text) {
+      return text.trim().split(/\s+/).reduce((list, token) => {
+        list[list.length - 1].push(token);
+        if (/[.!?]["')]*$/.test(token) && !/^(([A-Za-z]\.)+|Ms\.|Mr\.|Mrs\.|Dr\.)$/.test(token)) list.push([]);
+        return list;
+      }, [[]]).filter(s => s.length).map(s => s.join(' '));
+    }
+
+    // 긴 녹음을 조금씩 나눠 살펴봅니다. 휴대폰 화면이 멈추지 않게 사이사이 쉽니다.
+    async function longFrames(data) {
+      const all = { db: [], tone: [], pitch: [] };
+      const size = 100;
+      const pad = 8;
+      const count = Math.max(1, Math.floor((data.length - FRAME) / HOP) + 1);
+      for (let at = 0; at < count; at += size) {
+        const from = Math.max(0, at - pad);
+        const until = Math.min(count, at + size);
+        const part = soundFrames(data.subarray(from * HOP, Math.min(data.length, (until + pad) * HOP + FRAME)));
+        Object.keys(all).forEach(key => { for (let i = at; i < until; i++) all[key].push(part[key][i - from]); });
+        await new Promise(resolve => setTimeout(resolve));
+      }
+      return all;
+    }
+
+    // 여러 단어의 소리를 순서대로 놓습니다. 단어 사이에는 쉬는 곳이 있어도 되고 없어도 됩니다.
+    function placeWords(scores, words, quiet) {
+      const states = [[quiet, -1, 0]];
+      words.forEach((ids, w) => {
+        ids.forEach((id, k) => states.push([id, w, k], [id, w, k]));
+        states.push([quiet, -1, 0]);
+      });
+      const size = states.length;
+      const isPause = s => states[s][1] < 0;
+      if (scores.length < size) return null;
+      // 단어의 첫 칸은 앞의 쉬는 칸을 건너뛰어 올 수 있고, 소리마다 두 칸 이상 머물러야 합니다.
+      const canStay = states.map((st, s) => isPause(s) || isPause(s + 1) || states[s + 1][1] !== st[1] || states[s + 1][2] !== st[2]);
+      const canSkip = states.map((_, s) => s > 2 && isPause(s - 1));
+      let now = new Float64Array(size).fill(-Infinity);
+      now[0] = scores[0][quiet];
+      now[1] = scores[0][words[0][0]];
+      const back = [];
+      for (let t = 1; t < scores.length; t++) {
+        const next = new Float64Array(size).fill(-Infinity);
+        const from = new Uint8Array(size);
+        const row = scores[t];
+        for (let s = 0; s < size && s <= t * 2 + 2; s++) {
+          let best = canStay[s] ? now[s] : -Infinity;
+          let step = 0;
+          if (s && now[s - 1] > best) { best = now[s - 1]; step = 1; }
+          if (canSkip[s] && now[s - 2] > best) { best = now[s - 2]; step = 2; }
+          next[s] = best + row[states[s][0]];
+          from[s] = step;
+        }
+        back.push(from);
+        now = next;
+      }
+      let s = now[size - 1] > now[size - 2] ? size - 1 : size - 2;
+      const bounds = words.map(ids => ids.map(() => null));
+      for (let t = scores.length - 1; t >= 0; t--) {
+        const [, w, k] = states[s];
+        if (w >= 0) {
+          if (bounds[w][k]) bounds[w][k][0] = t;
+          else bounds[w][k] = [t, t + 1];
+        }
+        if (t) s -= back[t - 1][s];
+      }
+      return bounds.every(b => b.every(Boolean)) ? bounds : null;
+    }
+
+    // 녹음에서 단어마다의 자리를 찾습니다. 찾지 못하면 null
+    async function findWords(model, words, data) {
+      const frames = await longFrames(data);
+      const { db } = frames;
+      const sorted = [...db].sort((a, b) => a - b);
+      const top = sorted[Math.floor(sorted.length * 0.98)];
+      const limit = Math.max(top - 32, sorted[Math.floor(sorted.length * 0.05)] + 6);
+      if (top < -50) return null;
+      const first = Math.max(0, db.findIndex(v => v > limit) - 5);
+      const last = Math.min(db.length - 1, db.length - 1 - [...db].reverse().findIndex(v => v > limit) + 5);
+      const part = { tone: frames.tone.slice(first, last + 1), db: db.slice(first, last + 1) };
+      const tone = normalTone(part);
+      const scores = [];
+      for (let at = 0; at < tone.length; at += 200) {
+        const from = Math.max(0, at - 8);
+        const until = Math.min(tone.length, at + 200);
+        const loudest = Math.max(...part.db);
+        const rows = soundScores(model, tone.slice(from, until + 8), part.db.slice(from, until + 8), loudest);
+        for (let i = at; i < until; i++) scores.push(rows[i - from]);
+        await new Promise(resolve => setTimeout(resolve));
+      }
+      const at = Object.fromEntries(model.sounds.map((s, i) => [s, i]));
+      const ids = words.map(w => w.units.map(u => at[sameSound(u)]));
+      const bounds = placeWords(scores, ids, at._);
+      if (!bounds) return null;
+      const list = bounds.map((b, w) => {
+        let sum = 0;
+        let count = 0;
+        b.forEach(([from, to], k) => { for (let t = from; t < to; t++) { sum += scores[t][ids[w][k]] - Math.max(...scores[t]); count++; } });
+        return { seg: b.map(([from, to]) => [from + first, to + first]), fit: sum / count };
+      });
+      return { frames, list };
+    }
+
     let pronList = PRON_WORDS;
+    let pronMode = 'word';
     let exampleResult = null;
 
     function localDate(d = new Date()) {
@@ -6192,6 +6434,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
 
     function openPronSet(name) {
       pronSet = name;
+      pronMode = 'word';
       if (name === 'today') pronList = dailyWords();
       else if (name === 'wrong') pronList = PRON_WORDS.filter(w => state.pronWrong[w.word]);
       else pronList = PRON_WORDS;
@@ -6203,6 +6446,18 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     }
 
     function renderPron() {
+      const byWord = pronMode === 'word';
+      document.querySelectorAll('#pronMode button').forEach(b => { b.classList.toggle('active', b.dataset.pron === pronMode); });
+      document.getElementById('wordPane').hidden = !byWord;
+      document.getElementById('passagePane').hidden = byWord;
+      if (!byWord) {
+        document.getElementById('pronContainer').innerHTML = '';
+        // 원어민 음성은 문단을 볼 때만 불러옵니다.
+        if (activeView === 'pron' && !passage.native && !passage.note) goToPassage(passage.at, passage.step);
+        else renderPassage();
+        return;
+      }
+      document.getElementById('passageContainer').innerHTML = '';
       if (pronSet && !pronList.includes(PRON_WORDS[pronIdx])) openPronSet('');
       const w = PRON_WORDS[pronIdx];
       const done = x => !!state.pronDone[x.word];
@@ -6954,6 +7209,7 @@ ${items.join('\n\n')}`;
             ${a.url ? `<audio controls preload="metadata" src="${a.url}"></audio>` : ''}
             ${statsText(a) ? `<div class="tip-box">${statsText(a)}</div>` : ''}
             <label class="said">내가 말한 내용<textarea class="input-field" data-said="${i}" rows="3" ${mock.old ? 'readonly' : ''} placeholder="글로 바꾸지 못했어요. 녹음을 듣고 말한 대로 적어 주세요.">${escapeHtml(a.text)}</textarea></label>
+            ${a.blob ? `<div data-answer-beats="${i}"></div>` : ''}
             ${a.result ? resultHtml(a) : ''}
             <details><summary>${item.text ? '지문' : '모범 답안'} 보기</summary><p data-script="${i}"></p>
               <div class="btn-row"><button class="btn" data-model="${i}"><i class="ic ic-sound"></i>${item.text ? '원어민처럼 듣기' : '모범 답안 듣기'}</button></div></details>
@@ -6969,6 +7225,7 @@ ${items.join('\n\n')}`;
         window.scrollTo(0, 0);
       };
       box.querySelectorAll('[data-said]').forEach(t => { t.oninput = () => { mock.answers[t.dataset.said].text = t.value; }; });
+      box.querySelectorAll('[data-answer-beats]').forEach(el => renderAnswerBeats(el, mock.answers[el.dataset.answerBeats]));
       const gemini = document.getElementById('mockGemini');
       if (gemini) renderGemini(gemini, mock.answers);
       box.querySelectorAll('[data-script]').forEach(el => {
@@ -6989,7 +7246,9 @@ ${items.join('\n\n')}`;
         <div class="btn-row"><button class="btn btn-primary" ${a.busy ? 'disabled' : ''}>${a.busy && !a.status ? '채점하는 중...' : a.result ? '다시 채점' : 'AI 채점 받기'}</button></div>
         <div class="voice-status" role="status">${escapeHtml(a.status || '')}</div>
         ${a.result ? `${resultHtml(a)}<div class="tip-box">${AI_SCORE_NOTE}</div>` : ''}
+        ${a.blob ? '<div data-answer-beats></div>' : ''}
         <div data-gemini></div>`;
+      if (a.blob) renderAnswerBeats(box.querySelector('[data-answer-beats]'), a);
       renderGemini(box.querySelector('[data-gemini]'), [a]);
       const draw = () => { if (box.isConnected) renderPracticeGrade(box, a); };
       const field = box.querySelector('textarea');
@@ -7214,6 +7473,318 @@ ${items.join('\n\n')}`;
       if (phase === 'review' && exam.answer) renderPracticeGrade(document.getElementById('examGrade'), exam.answer);
       syncVoice();
     }
+
+    // ---- 강약 그림 ----
+    // 봉우리의 높이는 강세 모음의 길이, 주변 단어와 견준 크기, 높이를 합친 값입니다.
+    // 비중은 합성 목소리 5개로 읽은 글에서 강한 단어와 약한 단어를 나누도록 정했습니다. 모든 단어를 똑같이 세게 읽으면 차이가 0에 가깝습니다.
+    const NATURAL_GAP = 0.87;
+
+    function wordBeats(found, words, groups) {
+      const { frames, list } = found;
+      const vowels = list.map((x, i) => x.seg[words[i].main]);
+      const loud = vowels.map(([from, to]) => Math.max(...frames.db.slice(from, to)));
+      const pitch = vowels.map(([from, to]) => { const p = frames.pitch.slice(from, to).filter(Boolean); return p.length > 1 ? median(p) : 0; });
+      const middle = values => { const s = [...values].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
+      return words.map((_, i) => {
+        const [first, end] = groups.find(([a, b]) => i >= a && i < b);
+        const length = middle(vowels.slice(first, end).map(([a, b]) => b - a));
+        const tones = pitch.slice(first, end).filter(Boolean);
+        const near = Math.max(...loud.slice(Math.max(first, i - 3), Math.min(end, i + 4)));
+        const tone = pitch[i] ? Math.max(-8, Math.min(8, 12 * Math.log2(pitch[i] / middle(tones)))) : 0;
+        return 0.056 * (loud[i] - near) + 1.09 * Math.log((vowels[i][1] - vowels[i][0]) / length) + 0.038 * tone + 0.474;
+      });
+    }
+
+    // 강한 단어와 약한 단어의 평균 차이. 단어가 적으면 재지 않습니다.
+    function beatGap(words, beats) {
+      const mean = weak => { const part = beats.filter((_, i) => words[i].weak === weak); return part.length < 2 ? NaN : part.reduce((n, v) => n + v, 0) / part.length; };
+      return mean(false) - mean(true);
+    }
+
+    // words: 단어 목록, groups: 문장마다 [처음, 끝] 번호
+    async function hearBeats(blob, words, groups) {
+      const [pack, data] = await Promise.all([loadNativePack(), blob.arrayBuffer().then(decodeSound)]);
+      pack.reader = pack.reader || readModel(pack.model);
+      const found = await findWords(pack.reader, words, data);
+      if (!found) return { empty: true };
+      const beats = wordBeats(found, words, groups);
+      const at = found.list.map(({ seg }) => [seg[0][0] * HOP / SOUND_RATE, (seg[seg.length - 1][1] * HOP + FRAME) / SOUND_RATE]);
+      return { data, rate: SOUND_RATE, beats, at, other: median(found.list.map(x => x.fit)) < -2.2 };
+    }
+
+    // 같은 크기로 이어 그린 봉우리라서 줄이 바뀌어도 물결이 이어집니다.
+    const hump = h => { const y = (56 - h * 50).toFixed(1); return `M0 56C25 56 25 ${y} 50 ${y}S75 56 100 56`; };
+
+    function beatsHtml(words, first, mine) {
+      return `<div class="beats">${words.map((w, i) => `<button class="beat ${w.weak ? 'weak' : 'strong'}" data-beat="${first + i}">
+        <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="beat-goal" d="${hump(w.weak ? 0.34 : 0.9)}"/>${mine ? `<path class="beat-mine" d="${hump(0.5 + 0.42 * Math.tanh(1.2 * mine.beats[first + i]))}"/>` : ''}</svg>
+        <span>${escapeHtml(w.text)}</span><small>${w.weak ? '약' : '강'}</small></button>`).join('')}</div>`;
+    }
+
+    // 문장이나 문단에 붙일 설명. 단어 하나하나의 값은 흔들릴 수 있어 가장 크게 다른 곳만 말합니다.
+    function beatNotes(words, mine) {
+      if (mine.other) return ['적힌 글과 다르게 들린 곳이 많아요. 글이 말한 내용과 같은지, 주변이 조용한지 확인하고 다시 해 보세요.'];
+      const notes = [];
+      const gap = beatGap(words, mine.beats);
+      const bare = i => words[i].text.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
+      // 차이가 충분하면 한두 단어가 길어도 자연스러운 말투라서 짚지 않습니다.
+      const heavy = gap >= 0.6 ? [] : words.map((_, i) => i).filter(i => words[i].weak && mine.beats[i] > 0.8).sort((a, b) => mine.beats[b] - mine.beats[a]);
+      const names = [...new Set(heavy.map(i => bare(i).toLowerCase()).map(w => w.replace(/^i\b/, 'I')))].slice(0, 3);
+      if (gap < 0.15) notes.push('강한 단어와 약한 단어의 차이가 작아 평평하게 들려요. 초록 단어의 모음을 더 길고 크게 끌어 보세요.');
+      if (names.length) notes.push(`더 짧고 약하게 지나갈 단어: ${names.join(', ')}`);
+      return notes.length ? notes : [Number.isNaN(gap) ? '주황 선을 색칠한 봉우리와 비교해 보세요.' : '강한 단어와 약한 단어의 차이가 잘 드러나요.'];
+    }
+
+    // 문단처럼 단어가 많을 때만 강약 차이를 숫자로 보여 줍니다.
+    function gapHtml(words, mine) {
+      if (!mine || mine.other || words.length < 20) return '';
+      const percent = Math.round(Math.max(0, Math.min(1, beatGap(words, mine.beats) / NATURAL_GAP)) * 100);
+      return Number.isNaN(percent) ? '' : `<div class="beat-gap"><span>강약 차이</span><strong>${percent}%</strong><span class="gauge"><b class="some" style="width:${percent}%"></b></span></div>`;
+    }
+
+    const beatLegend = mine => `<div class="beat-legend"><span class="strong">강: 길고 크게</span><span class="weak">약: 짧고 약하게</span>${mine ? '<span class="mine">내 녹음</span>' : ''}</div>`;
+
+    // 소리의 일부를 차례로 들려주고, 지금 읽는 단어에 표시합니다.
+    // parts: { data 또는 buffer, rate, from, to(초), at: 단어마다 [시작, 끝], first: 첫 단어 번호, box }
+    async function playSlices(parts) {
+      stopSpeaking();
+      if (voice.phase !== 'idle') { cancelVoice(); setVoice('idle'); }
+      stopParts();
+      const run = comparing.at;
+      const context = openAudio();
+      if (!context) return;
+      for (const part of parts) {
+        let { buffer } = part;
+        if (!buffer) {
+          const peak = part.data.reduce((n, v) => Math.max(n, Math.abs(v)), 0.01);
+          buffer = part.buffer = context.createBuffer(1, part.data.length, part.rate);
+          buffer.copyToChannel(part.data.map(v => v / peak * 0.8), 0);
+        }
+        const from = Math.max(0, part.from);
+        const length = Math.min(buffer.duration, part.to) - from;
+        if (length <= 0) continue;
+        const source = comparing.playing = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        source.start(0, from, length);
+        const began = performance.now();
+        const mark = () => {
+          if (run !== comparing.at || source !== comparing.playing) return;
+          const now = from + (performance.now() - began) / 1000;
+          const i = part.at.findIndex(([a, b]) => now >= a - 0.03 && now < b);
+          part.box.querySelectorAll('.beat.now').forEach(b => { if (Number(b.dataset.beat) !== part.first + i) b.classList.remove('now'); });
+          const el = i >= 0 && part.box.querySelector(`[data-beat="${part.first + i}"]`);
+          if (el) el.classList.add('now');
+          requestAnimationFrame(mark);
+        };
+        mark();
+        await Promise.race([new Promise(resolve => { source.onended = resolve; }), wait(length * 1000 + 600)]);
+        part.box.querySelectorAll('.beat.now').forEach(b => b.classList.remove('now'));
+        if (run !== comparing.at) return;
+        await wait(180);
+        if (run !== comparing.at) return;
+      }
+      stopParts();
+    }
+
+    const mineSlice = (mine, box, first = 0, last = mine.at.length - 1) => ({ ...mine, from: mine.at[first][0] - 0.05, to: mine.at[last][1] + 0.05, first: 0, box });
+
+    // ---- 모의고사와 실전 답변의 강약 ----
+    let dictionary = null;
+    function loadDictionary() {
+      dictionary = dictionary || loadData('pron/dict.js', 'PRON_DICT').then(({ words }) => new Map(words.split('\n').map(line => line.split(' '))))
+        .catch(e => { dictionary = null; throw e; });
+      return dictionary;
+    }
+
+    // 받아쓴 글에는 마침표가 없을 수 있어 긴 문장은 열두 단어쯤에서 나눠 봅니다.
+    function groupWords(dict, text) {
+      const words = [];
+      const groups = [];
+      sentencesOf(text).forEach(sentence => {
+        const list = readWords(dict, sentence);
+        const pieces = Math.max(1, Math.round(list.length / (list.length > 24 ? 12 : 24)));
+        for (let k = 0; k < pieces; k++) {
+          const part = list.slice(Math.round(k * list.length / pieces), Math.round((k + 1) * list.length / pieces));
+          if (part.length) groups.push([words.length, words.length + part.length]);
+          words.push(...part);
+        }
+      });
+      return { words, groups };
+    }
+
+    function renderAnswerBeats(box, a) {
+      if (!a.blob) return;
+      const { beat } = a;
+      const draw = () => { if (box.isConnected) renderAnswerBeats(box, a); };
+      const source = () => (answerItem(a).text || a.text).trim();
+      box.className = 'beat-box';
+      box.innerHTML = `${beat && beat.mine ? `<strong>강약 그림</strong>${beatLegend(true)}${gapHtml(beat.words, beat.mine)}${beat.groups.map(([from, to]) => beatsHtml(beat.words.slice(from, to), from, beat.mine)).join('')}
+          <ul class="compare-notes">${beatNotes(beat.words, beat.mine).map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+          <div class="tip-box">단어를 누르면 그 부분의 내 녹음이 들려요. 자동으로 잰 값이라 틀릴 수 있어요.</div>` : ''}
+        <div class="btn-row"><button class="btn" data-beats ${beat && beat.busy ? 'disabled' : ''}>${beat && beat.busy ? '살펴보는 중...' : beat && beat.mine ? '다시 재기' : '<i class="ic ic-wave"></i>강약 그림 보기'}</button>
+          ${beat && beat.mine ? '<button class="btn" data-mine><i class="ic ic-play"></i>따라가며 듣기</button>' : ''}</div>
+        <div class="voice-status" role="status">${escapeHtml((beat && beat.note) || '')}</div>`;
+      box.querySelector('[data-beats]').onclick = async () => {
+        const text = source();
+        if (!text) { a.beat = { note: '말한 내용이 비어 있어요. 녹음을 듣고 위 칸에 적은 뒤 눌러 주세요.' }; draw(); return; }
+        const now = a.beat = { busy: true };
+        draw();
+        try {
+          const { words, groups } = groupWords(await loadDictionary(), text);
+          const mine = words.length ? await hearBeats(a.blob, words, groups) : { empty: true };
+          Object.assign(now, mine.empty ? { note: '녹음에서 이 글을 찾지 못했어요. 적힌 글이 말한 내용과 같은지 확인해 주세요.' } : { words, groups, mine });
+        } catch (e) {
+          now.note = '강약을 재지 못했어요. 녹음이 들리는지, 인터넷이 연결됐는지 확인하고 다시 눌러 주세요.';
+        }
+        now.busy = false;
+        document.querySelectorAll('[data-answer-beats]').forEach(el => { if (el.beatAnswer === a) renderAnswerBeats(el, a); });
+      };
+      box.beatAnswer = a;
+      if (!beat || !beat.mine) return;
+      box.querySelector('[data-mine]').onclick = () => playSlices([mineSlice(beat.mine, box)]);
+      box.querySelectorAll('[data-beat]').forEach(b => { b.onclick = () => playSlices([mineSlice(beat.mine, box, Number(b.dataset.beat), Number(b.dataset.beat))]); });
+    }
+
+    // ---- 문단 발음 ----
+    const PASSAGES = [
+      ...EXAM_PARTS[0].sets.map((s, i) => ({ id: `r${i}`, title: s.title, kind: '토익 지문', lines: sentencesOf(s.items[0].text) })),
+      ...MOCK_EXAMS.map(m => ({ id: `m${m.id}`, title: m.title.replace(/^.*\((.*)\)$/, '$1'), kind: '일상 문단', lines: m.sentences.map(s => s.en), ko: m.sentences.map(s => s.ko) }))
+    ];
+    // step이 문장 수와 같으면 문단 전체입니다. mine은 녹음을 잰 결과로, 다른 문장으로 가면 지웁니다.
+    const passage = { at: 0, step: 0, native: null, mine: null, note: '', run: 0 };
+
+    let passagePack = null;
+    function loadPassages() {
+      passagePack = passagePack || loadData('pron/passages.js', 'PASSAGE_NATIVE').catch(e => { passagePack = null; throw e; });
+      return passagePack;
+    }
+
+    async function goToPassage(at, step) {
+      const run = ++passage.run;
+      stopParts();
+      const same = passage.native && passage.at === at;
+      Object.assign(passage, { at, step, mine: null, note: '', native: same ? passage.native : null });
+      renderPassage();
+      if (same) return;
+      try {
+        const pack = await loadPassages();
+        if (run !== passage.run) return;
+        passage.native = pack[PASSAGES[at].id];
+      } catch (e) {
+        if (run !== passage.run) return;
+        passage.note = '원어민 음성을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';
+      }
+      renderPassage();
+    }
+
+    // 지금 연습하는 문장들의 단어와, 문장마다의 [처음, 끝] 번호
+    function passageWords() {
+      const { native, step } = passage;
+      const lines = step < native.length ? [native[step]] : native;
+      const groups = [];
+      const words = [];
+      lines.forEach(line => { groups.push([words.length, words.length + line.words.length]); words.push(...line.words); });
+      return { lines, words, groups };
+    }
+
+    async function nativeSlices(box, only) {
+      const { lines, groups } = passageWords();
+      const context = openAudio();
+      const parts = [];
+      for (const [i, line] of lines.entries()) {
+        const [first, end] = groups[i];
+        if (only !== undefined && (only < first || only >= end)) continue;
+        line.buffer = line.buffer || await context.decodeAudioData(Uint8Array.from(atob(line.mp3), c => c.charCodeAt(0)).buffer);
+        const at = line.words.map(w => w.at);
+        const word = only === undefined ? null : at[only - first];
+        parts.push({ buffer: line.buffer, at, first, box, from: word ? word[0] - 0.03 : 0, to: word ? word[1] + 0.05 : line.buffer.duration });
+      }
+      return parts;
+    }
+
+    async function comparePassage(blob) {
+      const { run } = passage;
+      if (!passage.native) return;
+      passage.mine = null;
+      passage.note = passage.step < passage.native.length ? '녹음을 살펴보는 중...' : '녹음을 살펴보는 중... 문단은 몇 초 걸려요.';
+      renderPassage();
+      const { words, groups } = passageWords();
+      let mine = null;
+      try { mine = await hearBeats(blob, words, groups); } catch (e) {}
+      if (run !== passage.run) return;
+      passage.mine = mine && !mine.empty ? mine : null;
+      passage.note = !mine ? '녹음을 읽지 못했어요. 다시 녹음해 주세요.' : mine.empty ? '말소리를 찾지 못했어요. 끝까지 읽었는지 확인하고 다시 녹음해 주세요.' : '';
+      const { id } = PASSAGES[passage.at];
+      if (passage.mine && !mine.other && passage.step === passage.native.length && !state.passageDone[id]) {
+        state.passageDone[id] = true;
+        saveState();
+        if (voice.phase === 'playing') player.addEventListener('ended', () => { if (run === passage.run) playDone(true); }, { once: true });
+        else playDone(true);
+      }
+      renderPassage();
+    }
+
+    function renderPassage() {
+      const isDone = p => !!state.passageDone[p.id];
+      const done = PASSAGES.filter(isDone).length;
+      document.getElementById('passageDoneStat').textContent = `${done} / ${PASSAGES.length}`;
+      setGauge('gPassage', done, PASSAGES.length);
+      const { at, step, native, mine, note } = passage;
+      const p = PASSAGES[at];
+      const total = p.lines.length;
+      const tabs = document.getElementById('passageTabs');
+      tabs.innerHTML = PASSAGES.map((x, i) => `<button class="sub-tab-btn${isDone(x) ? ' done-tab' : ''}${i === at ? ' active' : ''}"><span>${isDone(x) ? '✓ ' : ''}${escapeHtml(x.title)}</span><small>${x.kind} · ${x.lines.length}문장</small></button>`).join('');
+      [...tabs.children].forEach((b, i) => { b.onclick = () => { goToPassage(i, 0); if (phone.matches) openDrill('pron'); }; });
+
+      const box = document.getElementById('passageContainer');
+      const whole = step === total;
+      const ready = native && passageWords();
+      box.innerHTML = `<div class="problem-card">
+        <div class="problem-top"><span class="problem-num">${escapeHtml(p.title)} · ${whole ? '문단 전체' : `문장 ${step + 1} / ${total}`}</span></div>
+        ${ready ? `${beatLegend(!!mine)}${mine ? gapHtml(ready.words, mine) : ''}${ready.groups.map(([from, to]) => beatsHtml(ready.words.slice(from, to), from, mine)).join('')}`
+          : `<div class="exam-text">${escapeHtml(whole ? p.lines.join(' ') : p.lines[step])}</div>`}
+        ${p.ko ? `<div class="pron-ex">${escapeHtml(whole ? p.ko.join(' ') : p.ko[step])}</div>` : ''}
+        ${note ? `<div class="voice-status" role="status">${escapeHtml(note)}</div>` : ''}
+        ${mine ? `<ul class="compare-notes">${beatNotes(ready.words, mine).map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : ''}
+        <div class="btn-row"><button class="btn btn-primary" data-play="native" ${ready ? '' : 'disabled'}><i class="ic ic-sound"></i>원어민</button>
+          ${mine ? '<button class="btn" data-play="mine"><i class="ic ic-play"></i>내 발음</button>' : ''}${mine && !whole ? '<button class="btn" data-play="both">번갈아 듣기</button>' : ''}<button class="btn" data-play="stop">멈춤</button></div>
+        ${voicePanelHtml(`t-${p.id}-${step}`)}
+        <div class="tip-box" style="margin-top:14px;">${mine ? '단어를 누르면 원어민과 내 소리를 번갈아 들려줘요. 자동으로 잰 값이라 틀릴 수 있으니 귀로도 확인해 주세요.' : whole ? '원어민을 듣고 문단 전체를 이어서 읽어 보세요. 끝까지 읽으면 완료로 표시돼요.' : '초록 단어는 길고 크게, 파란 단어는 짧고 약하게 읽어 보세요. 녹음하면 내 강약이 주황 선으로 겹쳐져요.'}</div>
+      </div>`;
+      const play = {
+        native: async () => playSlices(await nativeSlices(box)),
+        mine: () => playSlices([mineSlice(mine, box)]),
+        both: async () => playSlices([...await nativeSlices(box), mineSlice(mine, box)]),
+        stop: () => { stopParts(); cancelVoice(); setVoice('idle'); }
+      };
+      box.querySelectorAll('[data-play]').forEach(b => { b.onclick = play[b.dataset.play]; });
+      box.querySelectorAll('[data-beat]').forEach(b => {
+        const i = Number(b.dataset.beat);
+        b.onclick = async () => playSlices([...await nativeSlices(box, i), ...(mine ? [mineSlice(mine, box, i, i)] : [])]);
+      });
+      const prev = document.getElementById('btnPassagePrev');
+      const next = document.getElementById('btnPassageNext');
+      prev.disabled = !step;
+      prev.onclick = () => goToPassage(at, step - 1);
+      next.disabled = whole && at === PASSAGES.length - 1;
+      next.textContent = step < total - 1 ? '다음 문장 →' : whole ? '다음 문단 →' : '문단 전체 →';
+      next.onclick = () => (whole ? goToPassage(at + 1, 0) : goToPassage(at, step + 1));
+      const todo = PASSAGES.findIndex(x => !isDone(x));
+      const start = document.getElementById('startPassage');
+      start.textContent = `${PASSAGES[Math.max(0, todo)].title}부터 연습하기`;
+      start.onclick = () => { goToPassage(Math.max(0, todo), 0); openDrill('pron'); };
+      syncVoice();
+    }
+
+    document.querySelectorAll('#pronMode button').forEach(btn => {
+      btn.onclick = () => {
+        if (pronMode === btn.dataset.pron) return;
+        stopParts();
+        pronMode = btn.dataset.pron;
+        renderPron();
+      };
+    });
 
     // ==================== 화면 안 알림창 / 외부 링크 ====================
     function showDialog(message, withCancel) {
@@ -7471,6 +8042,7 @@ ${items.join('\n\n')}`;
             pronWrong: nextState.pronWrong || {},
             pronDaily: nextState.pronDaily || null,
             examDone: nextState.examDone || {},
+            passageDone: nextState.passageDone || {},
             examScores: nextState.examScores || {},
             review: nextState.review || {},
             reviewDaily: nextState.reviewDaily || null,
@@ -7499,7 +8071,7 @@ ${items.join('\n\n')}`;
 
     document.getElementById('btnReset').addEventListener('click', async () => {
       if (await showDialog('모든 영작 입력 내용, 메모, 오답노트, 모의고사, 발음 연습, 토스 실전, 완료 기록을 초기화할까요? 동기화 중이면 다른 기기의 기록도 함께 지워집니다.', true)) {
-        state = { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'calendar', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {}, examScores: {}, sync: state.sync };
+        state = { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'calendar', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {}, passageDone: {}, examScores: {}, sync: state.sync };
         currentDay = 1;
         currentCat = 'all';
         mode = 'chunk';
