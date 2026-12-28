@@ -16,6 +16,7 @@
       --hover: #d8e0ea;
       --border: #d3dbe6;
       --mine: #c2410c;
+      --focus-tone: #be123c;
       --text: #101828;
       --text-soft: #414c5e;
       --text-muted: #5a6578;
@@ -71,6 +72,7 @@
       --warn-soft: #3c3012;
       --warn-text: #f7d479;
       --mine: #ffb060;
+      --focus-tone: #ff8fa3;
       color-scheme: dark !important;
     }
 
@@ -446,6 +448,42 @@
     .beat.weak span { font-weight: 500; color: var(--text-soft); }
     .beat small { margin: 0 3px; border-top: 3px solid currentColor; font-size: 0.8rem; font-weight: 700; }
     .beat.now { background: var(--core-bg); }
+    .beat-switch { display: flex; margin: 6px 0 12px; }
+    .beat-switch button { flex: 1; }
+
+    /* 억양 계단: 음절마다 한 칸, 한 줄은 이어 말하는 덩어리 */
+    .phrases { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 14px; }
+    .phrase { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 8px; }
+    .tone-flow .phrases { flex-flow: row wrap; gap: 12px 14px; }
+    .tone { flex-direction: row; min-width: 0; border-radius: 8px; }
+    .syl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 20px; color: var(--primary-text); }
+    .tone .syl { flex: 1 1 auto; padding: 0; color: var(--primary-text); }
+    .phrase-tail { display: flex; }
+    .tone svg { height: 68px; }
+    .syl:is(.strong, .middle), .tone .syl:is(.strong, .middle) { color: var(--tail-text); }
+    .syl.focus, .tone .syl.focus { color: var(--focus-tone); }
+    .tone path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+    .tone .tone-link { stroke-width: 1.5; opacity: 0.55; }
+    .tone .tone-goal { stroke-width: 4; }
+    .tone .syl:is(.strong, .focus) .tone-goal { stroke-width: 9; }
+    .tone .syl.middle .tone-goal { stroke-width: 6; }
+    .tone .tone-goal.guess { stroke-dasharray: 1 11; }
+    .tone .tone-mine { stroke: var(--mine); stroke-width: 3; }
+    .tone .syl > span { padding: 2px 1px 3px; color: var(--text-soft); font-weight: 500; }
+    .tone .syl:first-child > span { padding-left: 4px; }
+    .tone .syl:last-child > span { padding-right: 4px; }
+    .tone .syl.middle > span { color: var(--text); font-weight: 600; }
+    .tone .syl:is(.strong, .focus) > span { color: inherit; font-weight: 800; }
+    .tone .syl.focus > span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .syl i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .syl.middle i { width: 8px; height: 8px; }
+    .syl.strong i { width: 12px; height: 12px; }
+    .syl.focus i { width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px currentColor; }
+    .tone { height: 118px; }
+    .phrase-end { align-self: flex-start; min-width: 26px; height: 68px; display: grid; place-items: center; color: var(--text-soft); font-size: 1.3rem; font-weight: 700; }
+    .tone-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9rem; font-weight: 700; }
+    .tone-legend .syl { flex-direction: row; justify-content: flex-start; gap: 7px; }
+    .tone-legend .mine { color: var(--mine); }
     .beat-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 0.9rem; font-weight: 700; }
     .beat-legend .strong { color: var(--tail-text); }
     .beat-legend .weak { color: var(--primary-text); }
@@ -6259,6 +6297,9 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       return guessSounds(word.replace(/'/g, ''));
     }
 
+    // 한 음절이면 강세를 빼고, because나 about처럼 여러 음절이면 강세 위치를 남깁니다.
+    const weakSounds = code => (code.match(/[AaOWIeEiYoXUuVR]/g).length < 2 ? code.replace(/[12]/g, '') : code);
+
     // "vaccination." 같은 한 낱말을 소리로 바꿉니다. 숫자와 A.M. 같은 약자는 풀어 읽습니다.
     function readToken(dict, token) {
       const bare = token.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9é$]+|[^a-z0-9é]+$/g, '');
@@ -6266,8 +6307,72 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       if (/^([a-z]\.)+[a-z]$/.test(bare)) return { codes: bare.replace(/\./g, '').split('').map(c => LETTER_SOUNDS[c]), weak: false };
       const parts = bare.replace(/,(?=\d)/g, '').split(/[^a-zé0-9']+/).filter(Boolean)
         .flatMap(p => p.split(/(\d+)/).filter(Boolean)).flatMap(p => (/^\d+$/.test(p) ? spellNumber(Number(p)) : [p]));
-      if (parts.length === 1 && WEAK_WORDS.has(parts[0])) return { codes: [WEAK_SOUNDS[parts[0]] || wordSounds(dict, parts[0]).replace(/[12]/g, '')], weak: true };
+      if (parts.length === 1 && WEAK_WORDS.has(parts[0])) return { codes: [WEAK_SOUNDS[parts[0]] || weakSounds(wordSounds(dict, parts[0]))], weak: true };
       return { codes: parts.map(p => wordSounds(dict, p)), weak: false };
+    }
+
+    const ONSETS = new Set('pr br tr dr kr ɡr fr θr ʃr pl bl kl ɡl fl sl sp st sk sm sn sw tw kw ɡw θw hw pj bj kj fj vj mj hj spr str skr spl skw'.split(' '));
+
+    // 소리를 음절로 나눕니다. 자음은 단어 첫머리에 올 수 있는 만큼 뒤 음절로 넘깁니다.
+    function splitSyllables(units, stress) {
+      const vowels = units.map((u, i) => i).filter(i => isVowel(units[i]));
+      if (!vowels.length) return [{ from: 0, to: units.length, vowel: 0, stress: 1 }];
+      const starts = vowels.map((v, k) => {
+        if (!k) return 0;
+        let at = v;
+        while (at > vowels[k - 1] + 1 && units[at - 1] !== 'ŋ' && (at === v || ONSETS.has(units.slice(at - 1, v).join('')))) at--;
+        return at;
+      });
+      return vowels.map((v, k) => ({ from: starts[k], to: k + 1 < starts.length ? starts[k + 1] : units.length, vowel: v, stress: stress[v] || 0 }));
+    }
+
+    // 소리마다 자주 쓰는 철자. 글자를 음절에 맞춰 나눌 때만 씁니다.
+    const SPELLINGS = {
+      'ɑː': 'o a ah au', æ: 'a au', 'ɔː': 'o a au aw oa ou augh ough', aʊ: 'ou ow', aɪ: 'i y igh ie uy ei', b: 'b bb', 'tʃ': 'ch tch t c', d: 'd dd ed ld', ð: 'th the', e: 'e ea ai a ie u', eɪ: 'a ai ay ei ey ea é eigh', f: 'f ff ph gh', ɡ: 'g gg gu gh x',
+      h: 'h wh', ɪ: 'i y e a ee ui u ie ai', i: 'e ee ea y i ie ey ei eo', 'dʒ': 'j g dg ge dge d', k: 'k c ck ch q cc x', l: 'l ll le', m: 'm mm mb me', n: 'n nn kn ne gn', ŋ: 'ng n', oʊ: 'o ow oa ou oe ough', ɔɪ: 'oi oy', p: 'p pp pe', r: 'r rr wr re', s: 's ss c ce sc se st x',
+      ʃ: 'sh t ti ci ss ssi ch s si', t: 't tt ed te bt', θ: 'th', ʊ: 'oo u ou o oul', u: 'u oo ew ue o ou ui', v: 'v ve f', w: 'w u wh o', j: 'y i u e', z: 'z s zz se es x', ʒ: 's si ge g z', ə: 'a e i o u ou ai ia io eo y iou', ʌ: 'u o ou oo a', 'ɜːr': 'er ir ur or ear our', };
+    const spellings = Object.fromEntries(Object.entries(SPELLINGS).map(([u, list]) => [u, list.split(' ')]));
+
+    const SPLIT_BY_HAND = Object.fromEntries('u-su-al u-su-al-ly ho-urs ex-hib-it feb-ru-a-ry a-ward-win-ning ev-ery'.split(' ').map(x => [x.replaceAll('-', ''), x.split('-')]));
+
+    // "environment"를 en-vi-ron-ment처럼 나눕니다. 맞추지 못하면 나누지 않고 돌려줍니다.
+    function splitSpelling(token, units, syllables) {
+      const letters = token.toLowerCase();
+      if (syllables.length < 2) return [token];
+      const hand = SPLIT_BY_HAND[letters.replace(/[^a-z]/g, '')];
+      if (hand && hand.length === syllables.length) {
+        let at = 0;
+        return hand.map((part, i) => {
+          const from = at;
+          for (let k = part.length; k && at < token.length; at++) if (/[a-z]/.test(letters[at])) k--;
+          return i === hand.length - 1 ? token.slice(from) : token.slice(from, at);
+        });
+      }
+      const n = letters.length;
+      const best = Array.from({ length: units.length + 1 }, () => new Array(n + 1).fill(null));
+      best[0][0] = [0, null];
+      const reach = (u, at, cost, from) => { if (at <= n && (!best[u][at] || best[u][at][0] > cost)) best[u][at] = [cost, from]; };
+      for (let u = 0; u <= units.length; u++) {
+        for (let at = 0; at <= n; at++) {
+          if (!best[u][at]) continue;
+          const [cost] = best[u][at];
+          // 소리 나지 않는 글자와 기호
+          if (at < n) reach(u, at + 1, cost + (/[a-zé]/.test(letters[at]) ? (letters[at] === 'e' ? 1 : 1.6) : 0), [u, at]);
+          if (u === units.length) continue;
+          (spellings[units[u]] || []).forEach(s => { if (letters.startsWith(s, at)) reach(u + 1, at + s.length, cost + 0.1, [u, at]); });
+          reach(u + 1, at, cost + (units[u] === 'j' ? 0.3 : 1.5), [u, at]);
+        }
+      }
+      const at = new Array(units.length + 1).fill(n);
+      for (let u = units.length, k = n; u || k;) {
+        const [, from] = best[u][k];
+        if (from[0] < u) at[from[0]] = from[1];
+        [u, k] = from;
+      }
+      // 겹친 자음은 shop-pers처럼 앞뒤로 나눕니다.
+      const between = c => (letters[c] === letters[c + 1] && /[b-df-hj-np-tv-z]/.test(letters[c]) ? c + 1 : c);
+      const cuts = [0, ...syllables.slice(1).map(x => between(at[x.from])), n];
+      return cuts.slice(1).some((c, i) => c <= cuts[i]) ? [token] : cuts.slice(1).map((c, i) => token.slice(cuts[i], c));
     }
 
     // 글을 단어로 나누고 단어마다 소리와 강세 위치를 붙입니다.
@@ -6276,16 +6381,22 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         const read = readToken(dict, token);
         if (!read) return null;
         const units = [];
-        let main = -1;
-        read.codes.join('').replace(/([A-Za-z])([12]?)/g, (_, c, stress) => {
+        const stress = [];
+        read.codes.join('').replace(/([A-Za-z])([12]?)/g, (_, c, mark) => {
+          const first = units.length;
           if (c === 'V' || c === 'R') {
-            if (stress) units.push(c === 'V' ? 'ʌ' : 'ɜːr');
+            if (mark) units.push(c === 'V' ? 'ʌ' : 'ɜːr');
             else units.push('ə', ...(c === 'R' ? ['r'] : []));
           } else units.push(SOUND_CODES[c]);
-          if (stress === '1' && main < 0) main = units.length - 1;
+          stress[first] = Number(mark);
         });
-        if (main < 0) main = units.findIndex(isVowel);
-        return { text: token, units, main: Math.max(0, main), weak: read.weak };
+        let syllables = splitSyllables(units, stress);
+        let strongest = Math.max(0, syllables.findIndex(x => x.stress === 1));
+        const main = syllables[strongest].vowel;
+        const parts = splitSpelling(token, units, syllables);
+        // our나 숫자 30처럼 글자를 나눌 수 없으면 한 칸으로 봅니다.
+        if (parts.length < syllables.length) { syllables = [{ from: 0, to: units.length, vowel: main, stress: 1 }]; strongest = 0; }
+        return { text: token, units, main, weak: read.weak, syllables, strongest, parts };
       }).filter(Boolean);
     }
 
@@ -6311,6 +6422,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         Object.keys(all).forEach(key => { for (let i = at; i < until; i++) all[key].push(part[key][i - from]); });
         await new Promise(resolve => setTimeout(resolve));
       }
+      all.pitch = trackPitch(data, count);
       return all;
     }
 
@@ -7474,6 +7586,267 @@ ${items.join('\n\n')}`;
       syncVoice();
     }
 
+    // ---- 음절마다의 높낮이 ----
+    // 한 문장의 가운데 높이를 0으로 두고 반음 단위로 잽니다. 목소리가 높거나 낮은 사람끼리도 견줄 수 있습니다.
+    function toneOf(frames, from, to) {
+      const list = frames.pitch.slice(from, to).filter(Boolean);
+      return list.length > 1 ? median(list) : 0;
+    }
+
+    // 음절에서 목소리가 마지막으로 울린 곳의 높이
+    function lastTone(frames, from, to) {
+      const list = frames.pitch.slice(from, to).filter(Boolean);
+      return list.length > 3 ? median(list.slice(-3)) : 0;
+    }
+
+    // 앞뒤와 이어지지 않는 짧은 값은 숨소리나 잡음이라서 지웁니다.
+    function cleanPitch(pitch, shortest = 4) {
+      const out = new Array(pitch.length).fill(0);
+      for (let i = 0; i < pitch.length;) {
+        let j = i + 1;
+        while (pitch[i] && pitch[j] && Math.abs(12 * Math.log2(pitch[j] / pitch[j - 1])) < 2.5) j++;
+        if (pitch[i] && j - i >= shortest) for (let k = i; k < j; k++) out[k] = pitch[k];
+        i = j;
+      }
+      return out;
+    }
+
+    // 돌려주는 값: 단어마다 음절 목록 [{ from, to(프레임), tone, end }]. tone은 음절, end는 음절 끝의 높이
+    function syllableTones(found, words, groups) {
+      const { frames, list } = found;
+      const all = words.map((w, i) => w.syllables.map(x => {
+        const seg = list[i].seg.slice(x.from, x.to);
+        const [a, b] = list[i].seg[x.vowel];
+        const from = seg[0][0];
+        const to = seg[seg.length - 1][1];
+        return { from, to, hz: toneOf(frames, a, b) || toneOf(frames, from, to), endHz: lastTone(frames, a, to) };
+      }));
+      groups.forEach(([first, end]) => {
+        const row = all.slice(first, end).flat();
+        const base = median(row.map(s => s.hz).filter(Boolean));
+        if (!base) { row.forEach(s => { s.tone = s.end = 0; s.guess = true; }); return; }
+        const semitone = hz => Math.max(-14, Math.min(14, 12 * Math.log2(hz / base)));
+        row.forEach(s => {
+          s.guess = !s.hz;
+          if (s.hz) s.tone = semitone(s.hz);
+        });
+        // 목소리가 울리지 않은 음절은 앞뒤 음절 사이로 잇습니다.
+        row.forEach((s, i) => {
+          if (!s.guess) return;
+          const before = row.slice(0, i).reverse().find(x => !x.guess);
+          const after = row.slice(i + 1).find(x => !x.guess);
+          s.tone = ((before || after).tone + (after || before).tone) / 2;
+        });
+        row.forEach(s => { s.end = s.endHz ? Math.max(s.tone - 6, Math.min(s.tone + 6, semitone(s.endHz))) : s.tone; });
+      });
+      return all;
+    }
+
+    // 문장의 첫 강한 음절에서 마지막 강한 음절까지 얼마나 내려가는지, 전체 폭은 얼마인지(반음)
+    function toneShape(tones, words, [first, end]) {
+      const strong = words.map((w, i) => i).filter(i => i >= first && i < end && !words[i].weak).map(i => tones[i][words[i].strongest].tone);
+      const row = tones.slice(first, end).flat().map(s => s.tone).sort((a, b) => a - b);
+      return {
+        drop: strong.length > 1 ? strong[0] - strong[strong.length - 1] : NaN,
+        range: row.length > 4 ? row[Math.floor(row.length * 0.9)] - row[Math.floor(row.length * 0.1)] : NaN
+      };
+    }
+
+    // 긴 녹음의 높이. 후보를 여러 개 두고 앞뒤가 매끄럽게 이어지는 길을 골라, 한 옥타브 틀리는 일을 줄입니다.
+    function trackPitch(data, count) {
+      const step = 4;
+      const rate = SOUND_RATE / step;
+      const low = new Float32Array(Math.floor(data.length / step));
+      // 모음의 울림(포먼트)에 속지 않게 높은 소리를 줄입니다.
+      let sum = 0;
+      const smooth = new Float32Array(data.length);
+      const width = 16;
+      for (let i = 0; i < data.length; i++) { sum += data[i] - (i >= width ? data[i - width] : 0); smooth[i] = sum / width; }
+      for (let i = 0; i < low.length; i++) low[i] = smooth[Math.min(data.length - 1, i * step + width / 2)];
+      const size = 140;
+      const min = Math.floor(rate / 420);
+      const max = Math.ceil(rate / 65);
+      const rows = [];
+      for (let f = 0; f < count; f++) {
+        const at = Math.round((f * HOP + FRAME / 2) / step) - ((size + 30) >> 1);
+        const found = [];
+        if (at >= 0 && at + size + max + 1 < low.length) {
+          const score = [];
+          let xx = 0;
+          let yy = 0;
+          for (let i = at; i < at + size; i++) { xx += low[i] * low[i]; yy += low[i + min - 1] * low[i + min - 1]; }
+          for (let lag = min - 1; lag <= max + 1; lag++) {
+            let xy = 0;
+            for (let i = at; i < at + size; i++) xy += low[i] * low[i + lag];
+            score[lag] = xy / Math.sqrt(xx * yy + 1e-9);
+            yy += low[at + size + lag] ** 2 - low[at + lag] ** 2;
+          }
+          for (let lag = min; lag <= max; lag++) {
+            const [a, b, c] = [score[lag - 1], score[lag], score[lag + 1]];
+            if (b > 0.5 && b >= a && b > c) found.push({ hz: rate / (lag + (a - c) / (2 * (a - 2 * b + c) || 1)), score: b });
+          }
+          found.sort((p, q) => q.score - p.score).splice(6);
+        }
+        rows.push(found);
+      }
+      const sure = rows.filter(r => r.length && r[0].score > 0.85).map(r => (r.find(x => x.score > r[0].score * 0.94 && x.hz > r[0].hz * 1.5) || r[0]).hz);
+      const usual = median(sure) || 160;
+      // 소리가 끊긴 곳(후보 없음)은 건너뛰되, 앞뒤 높이는 계속 견줍니다.
+      let last = null;
+      rows.forEach((row, f) => {
+        if (!row.length) return;
+        row.forEach(x => {
+          const own = 1 - x.score + 0.22 * Math.max(0, Math.abs(Math.log2(x.hz / usual)) - 0.35) + 0.03 * Math.log2(usual / x.hz);
+          x.cost = own;
+          if (!last) return;
+          const gap = f - last.f;
+          let best = Infinity;
+          last.row.forEach(p => { const c = p.cost + Math.min(1.2, 1.6 * Math.abs(Math.log2(x.hz / p.hz)) / Math.sqrt(gap)); if (c < best) { best = c; x.from = p; } });
+          x.cost += best;
+        });
+        last = { row, f };
+      });
+      const pitch = new Array(count).fill(0);
+      if (!last) return pitch;
+      const chosen = new Set();
+      for (let x = last.row.reduce((p, q) => (q.cost < p.cost ? q : p)); x; x = x.from) chosen.add(x);
+      rows.forEach((row, f) => { const x = row.find(c => chosen.has(c)); if (x && x.score > 0.62) pitch[f] = x.hz; });
+      return cleanPitch(pitch);
+    }
+
+    // 음절의 강세 네 단계. 핵심은 한 덩어리에서 가장 또렷해야 하는 음절입니다.
+    const STRESS_NAMES = { focus: '핵심', strong: '강', middle: '중', weak: '약' };
+    function stressLevels(words) {
+      let focus = -1;
+      const levels = words.map(w => w.syllables.map((x, k) => {
+        if (k === w.strongest && !w.weak) return 'strong';
+        return x.stress && w.syllables.length > 1 ? 'middle' : 'weak';
+      }));
+      words.forEach((w, i) => {
+        if (!w.weak) focus = i;
+        if (!w.cut && i < words.length - 1) return;
+        if (focus >= 0) levels[focus][words[focus].strongest] = 'focus';
+        focus = -1;
+      });
+      return levels;
+    }
+
+    // [처음, 끝] 안에서 한 번에 이어 말할 덩어리의 [처음, 끝]
+    function phrasesOf(words, [first, end]) {
+      const list = [];
+      for (let i = first, from = first; i < end; i++) if (words[i].cut || i === end - 1) { list.push([from, i + 1]); from = i + 1; }
+      return list;
+    }
+
+    const PHRASE_STARTS = new Set('and but or so because when while if that which who where before after until although though since then in on at for with from by about during near without into through over between around'.split(' '));
+    // 원어민 음성이 없는 글에 끊어 읽는 곳과 계단 모양의 본보기를 넣습니다.
+    function addToneGoals(words, groups) {
+      const bare = w => w.text.toLowerCase().replace(/[^a-z']/g, '');
+      groups.forEach(([first, end]) => {
+        let from = first;
+        for (let i = first; i < end; i++) {
+          const rest = end - i - 1;
+          const here = i - from + 1;
+          const next = rest && bare(words[i + 1]);
+          const natural = rest > 1 && here >= 4 && !words[i].weak && PHRASE_STARTS.has(next);
+          words[i].cut = !rest || /[,;:.?!]$/.test(words[i].text) || natural || (here >= 8 && rest > 2 && !words[i].weak && words[i + 1].weak);
+          if (words[i].cut) from = i + 1;
+        }
+        const question = /\?$/.test(words[end - 1].text) && !/^(what|when|where|who|why|how|which)/.test(bare(words[first]));
+        const phrases = phrasesOf(words, [first, end]);
+        phrases.forEach(([a, b], p) => {
+          const strong = words.slice(a, b).filter(w => !w.weak).length;
+          const top = p ? 3 : 4.5;
+          const final = p === phrases.length - 1;
+          let step = 0;
+          let level = top - 2;
+          for (let i = a; i < b; i++) {
+            const w = words[i];
+            w.tones = w.syllables.map((_, k) => {
+              if (k === w.strongest && !w.weak) { level = strong > 1 ? top - (top + 1) * step / (strong - 1) : 1.5; step++; return { tone: level, end: level - 0.8 }; }
+              const tone = (step ? level : top - 1) - 1.8;
+              return { tone, end: tone };
+            });
+          }
+          const last = words[b - 1].tones[words[b - 1].tones.length - 1];
+          last.end = last.tone + (!final ? 1.2 : question ? 5 : -3);
+          words[b - 1].move = !final || question ? 'up' : 'down';
+        });
+      });
+    }
+
+    // 녹음 전체의 억양. 문장이 여럿이면 가운데 값으로 봅니다.
+    function toneSummary(tones, words, groups) {
+      const shapes = groups.map(g => toneShape(tones, words, g));
+      const middle = key => { const list = shapes.map(s => s[key]).filter(Number.isFinite); return list.length ? median(list) : NaN; };
+      return { drop: middle('drop'), range: middle('range') };
+    }
+
+    const bareWord = w => w.text.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
+
+    function toneNotes(words, groups, mine) {
+      if (mine.other) return [];
+      const notes = [];
+      // 받아쓴 글에 마침표가 없으면 어디가 문장의 끝인지 몰라서, 높낮이의 폭만 봅니다.
+      const closed = groups.filter(([, e]) => /[.?!]["')\]]*$/.test(words[e - 1].text));
+      const my = { ...toneSummary(mine.tones, words, closed), range: toneSummary(mine.tones, words, groups).range };
+      const goal = toneSummary(words.map(w => w.tones), words, closed);
+      const [first, end] = groups[0];
+      const start = words.slice(first, end).find(w => !w.weak);
+      if (my.range < 3.2) notes.push(`높낮이가 거의 일정해요. ${start ? `첫 핵심어 "${bareWord(start)}"에서 눈에 띄게 높이고` : '처음을 높게 시작하고'} 뒤로 갈수록 한 계단씩 내려 보세요.`);
+      else if (goal.drop > 2 && my.drop < 0.5) notes.push(`뒤로 갈수록 내려가지 않아요. ${start ? `"${bareWord(start)}"에서 더 높게 시작하고` : '더 높게 시작하고'} 끝으로 갈수록 낮춰 보세요.`);
+      else if (my.drop > 2) notes.push('높게 시작해서 계단처럼 잘 내려왔어요.');
+      const rising = closed.filter(([, e]) => {
+        const w = words[e - 1];
+        const t = mine.tones[e - 1];
+        return w.move === 'down' && t[t.length - 1].end - t[w.strongest].tone > 3.5 && t[t.length - 1].end > 1;
+      }).map(([, e]) => bareWord(words[e - 1]));
+      if (rising.length) notes.push(`문장 끝이 올라가서 질문처럼 들릴 수 있어요. 내려야 할 곳: ${rising.slice(0, 3).join(', ')}`);
+      const stops = [];
+      closed.forEach(([a, b]) => { for (let i = a; i < b - 1; i++) if (!words[i].cut && mine.at[i + 1][0] - mine.at[i][1] > 0.3) stops.push(`${bareWord(words[i])} ${bareWord(words[i + 1])}`); });
+      if (stops.length) notes.push(`끊지 말고 이어 말할 곳: ${stops.slice(0, 3).join(', ')}`);
+      if (!closed.length) notes.push('적힌 글에 마침표를 넣고 다시 재면 문장마다 억양이 내려가는지도 볼 수 있어요.');
+      return notes;
+    }
+
+    const toneY = v => (34 - Math.max(-9, Math.min(9, v)) * 3.1).toFixed(1);
+
+    // 음절마다 한 칸입니다. 굵은 선은 본보기, 주황 선은 내 녹음이고 이웃한 칸과 이어집니다.
+    function tonesHtml(words, [first, end], mine) {
+      const levels = stressLevels(words.slice(first, end));
+      return `<div class="phrases">${phrasesOf(words, [first, end]).map(([a, b]) => {
+        const cells = [];
+        for (let i = a; i < b; i++) words[i].tones.forEach((t, k) => cells.push({ i, k, t, my: mine && mine.tones[i][k], level: levels[i - first][k] }));
+        const join = (n, key) => {
+          const [p, q] = [cells[n - 1], cells[n]];
+          if (!p) return q[key].tone;
+          return q ? ((key === 't' ? p.t.end : p[key].tone) + q[key].tone) / 2 : p[key].end;
+        };
+        const html = cells.map((c, n) => ({ ...c, html: `<span class="syl ${c.level}">
+            <svg viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true"><path class="tone-link" d="M0 ${toneY(join(n, 't'))}L14 ${toneY(c.t.tone)}M86 ${toneY(c.t.end)}L100 ${toneY(join(n + 1, 't'))}"/><path class="tone-goal${c.t.guess ? ' guess' : ''}" d="M14 ${toneY(c.t.tone)}L86 ${toneY(c.t.end)}"/>${c.my ? `<path class="tone-mine" d="M0 ${toneY(join(n, 'my'))}L50 ${toneY(c.my.tone)}L100 ${toneY(join(n + 1, 'my'))}"/>` : ''}</svg>
+            <span>${escapeHtml(words[c.i].parts[c.k])}</span><i></i></span>` }));
+        const { move } = words[b - 1];
+        const arrow = { down: ['↘', '끝을 내려요'], up: ['↗', '끝을 올려요'] }[move] || ['→', '끝을 그대로 이어요'];
+        const buttons = words.slice(a, b).map((w, n) => `<button class="beat tone" data-beat="${a + n}">${html.filter(c => c.i === a + n).map(c => c.html).join('')}</button>`);
+        // 화살표가 혼자 다음 줄로 가지 않게 마지막 단어와 묶습니다.
+        return `<div class="phrase">${buttons.slice(0, -1).join('')}<span class="phrase-tail">${buttons[buttons.length - 1]}<span class="phrase-end" role="img" aria-label="${arrow[1]}" title="${arrow[1]}">${arrow[0]}</span></span></div>`;
+      }).join('')}</div>`;
+    }
+
+    const toneLegend = mine => `<div class="tone-legend">${Object.entries(STRESS_NAMES).map(([key, name]) => `<span class="syl ${key}"><i></i>${name}</span>`).join('')}${mine ? '<span class="mine">내 녹음</span>' : ''}</div>`;
+
+    // 억양 그림과 강약 그림 가운데 고른 것을 그립니다.
+    let beatView = 'tone';
+    const beatSwitch = () => `<div class="mode-switch beat-switch">${[['tone', '억양 계단'], ['beat', '강약 물결']].map(([key, name]) => `<button data-beat-view="${key}" class="${beatView === key ? 'active' : ''}">${name}</button>`).join('')}</div>`;
+    function beatPicture(words, groups, mine) {
+      if (beatView === 'beat') return `${beatSwitch()}${beatLegend(!!mine)}${gapHtml(words, mine)}${groups.map(([from, to]) => beatsHtml(words.slice(from, to), from, mine)).join('')}`;
+      return `${beatSwitch()}${toneLegend(!!mine)}<div class="${groups.length > 1 ? 'tone-flow' : ''}">${groups.map(g => tonesHtml(words, g, mine)).join('')}</div>`;
+    }
+    const pictureNotes = (words, groups, mine) => (mine.other ? beatNotes(words, mine) : [...toneNotes(words, groups, mine), ...beatNotes(words, mine)]).map(n => `<li>${escapeHtml(n)}</li>`).join('');
+    function watchBeatSwitch(box, redraw) {
+      box.querySelectorAll('[data-beat-view]').forEach(b => { b.onclick = () => { stopParts(); beatView = b.dataset.beatView; redraw(); }; });
+    }
+
     // ---- 강약 그림 ----
     // 봉우리의 높이는 강세 모음의 길이, 주변 단어와 견준 크기, 높이를 합친 값입니다.
     // 비중은 합성 목소리 5개로 읽은 글에서 강한 단어와 약한 단어를 나누도록 정했습니다. 모든 단어를 똑같이 세게 읽으면 차이가 0에 가깝습니다.
@@ -7509,7 +7882,7 @@ ${items.join('\n\n')}`;
       if (!found) return { empty: true };
       const beats = wordBeats(found, words, groups);
       const at = found.list.map(({ seg }) => [seg[0][0] * HOP / SOUND_RATE, (seg[seg.length - 1][1] * HOP + FRAME) / SOUND_RATE]);
-      return { data, rate: SOUND_RATE, beats, at, other: median(found.list.map(x => x.fit)) < -2.2 };
+      return { data, rate: SOUND_RATE, beats, at, tones: syllableTones(found, words, groups), other: median(found.list.map(x => x.fit)) < -2.2 };
     }
 
     // 같은 크기로 이어 그린 봉우리라서 줄이 바뀌어도 물결이 이어집니다.
@@ -7526,7 +7899,7 @@ ${items.join('\n\n')}`;
       if (mine.other) return ['적힌 글과 다르게 들린 곳이 많아요. 글이 말한 내용과 같은지, 주변이 조용한지 확인하고 다시 해 보세요.'];
       const notes = [];
       const gap = beatGap(words, mine.beats);
-      const bare = i => words[i].text.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
+      const bare = i => bareWord(words[i]);
       // 차이가 충분하면 한두 단어가 길어도 자연스러운 말투라서 짚지 않습니다.
       const heavy = gap >= 0.6 ? [] : words.map((_, i) => i).filter(i => words[i].weak && mine.beats[i] > 0.8).sort((a, b) => mine.beats[b] - mine.beats[a]);
       const names = [...new Set(heavy.map(i => bare(i).toLowerCase()).map(w => w.replace(/^i\b/, 'I')))].slice(0, 3);
@@ -7619,10 +7992,10 @@ ${items.join('\n\n')}`;
       const draw = () => { if (box.isConnected) renderAnswerBeats(box, a); };
       const source = () => (answerItem(a).text || a.text).trim();
       box.className = 'beat-box';
-      box.innerHTML = `${beat && beat.mine ? `<strong>강약 그림</strong>${beatLegend(true)}${gapHtml(beat.words, beat.mine)}${beat.groups.map(([from, to]) => beatsHtml(beat.words.slice(from, to), from, beat.mine)).join('')}
-          <ul class="compare-notes">${beatNotes(beat.words, beat.mine).map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
-          <div class="tip-box">단어를 누르면 그 부분의 내 녹음이 들려요. 자동으로 잰 값이라 틀릴 수 있어요.</div>` : ''}
-        <div class="btn-row"><button class="btn" data-beats ${beat && beat.busy ? 'disabled' : ''}>${beat && beat.busy ? '살펴보는 중...' : beat && beat.mine ? '다시 재기' : '<i class="ic ic-wave"></i>강약 그림 보기'}</button>
+      box.innerHTML = `${beat && beat.mine ? `<strong>억양과 강세</strong>${beatPicture(beat.words, beat.groups, beat.mine)}
+          <ul class="compare-notes">${pictureNotes(beat.words, beat.groups, beat.mine)}</ul>
+          <div class="tip-box">${beatView === 'tone' ? '굵은 선은 원어민 녹음이 아니라 억양 규칙으로 그린 본보기예요. ' : ''}단어를 누르면 그 부분의 내 녹음이 들려요. 자동으로 잰 값이라 틀릴 수 있어요.</div>` : ''}
+        <div class="btn-row"><button class="btn" data-beats ${beat && beat.busy ? 'disabled' : ''}>${beat && beat.busy ? '살펴보는 중...' : beat && beat.mine ? '다시 재기' : '<i class="ic ic-wave"></i>억양과 강세 보기'}</button>
           ${beat && beat.mine ? '<button class="btn" data-mine><i class="ic ic-play"></i>따라가며 듣기</button>' : ''}</div>
         <div class="voice-status" role="status">${escapeHtml((beat && beat.note) || '')}</div>`;
       box.querySelector('[data-beats]').onclick = async () => {
@@ -7632,6 +8005,7 @@ ${items.join('\n\n')}`;
         draw();
         try {
           const { words, groups } = groupWords(await loadDictionary(), text);
+          addToneGoals(words, groups);
           const mine = words.length ? await hearBeats(a.blob, words, groups) : { empty: true };
           Object.assign(now, mine.empty ? { note: '녹음에서 이 글을 찾지 못했어요. 적힌 글이 말한 내용과 같은지 확인해 주세요.' } : { words, groups, mine });
         } catch (e) {
@@ -7642,6 +8016,7 @@ ${items.join('\n\n')}`;
       };
       box.beatAnswer = a;
       if (!beat || !beat.mine) return;
+      watchBeatSwitch(box, draw);
       box.querySelector('[data-mine]').onclick = () => playSlices([mineSlice(beat.mine, box)]);
       box.querySelectorAll('[data-beat]').forEach(b => { b.onclick = () => playSlices([mineSlice(beat.mine, box, Number(b.dataset.beat), Number(b.dataset.beat))]); });
     }
@@ -7742,15 +8117,15 @@ ${items.join('\n\n')}`;
       const ready = native && passageWords();
       box.innerHTML = `<div class="problem-card">
         <div class="problem-top"><span class="problem-num">${escapeHtml(p.title)} · ${whole ? '문단 전체' : `문장 ${step + 1} / ${total}`}</span></div>
-        ${ready ? `${beatLegend(!!mine)}${mine ? gapHtml(ready.words, mine) : ''}${ready.groups.map(([from, to]) => beatsHtml(ready.words.slice(from, to), from, mine)).join('')}`
+        ${ready ? `${beatPicture(ready.words, ready.groups, mine)}`
           : `<div class="exam-text">${escapeHtml(whole ? p.lines.join(' ') : p.lines[step])}</div>`}
         ${p.ko ? `<div class="pron-ex">${escapeHtml(whole ? p.ko.join(' ') : p.ko[step])}</div>` : ''}
         ${note ? `<div class="voice-status" role="status">${escapeHtml(note)}</div>` : ''}
-        ${mine ? `<ul class="compare-notes">${beatNotes(ready.words, mine).map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : ''}
+        ${mine ? `<ul class="compare-notes">${pictureNotes(ready.words, ready.groups, mine)}</ul>` : ''}
         <div class="btn-row"><button class="btn btn-primary" data-play="native" ${ready ? '' : 'disabled'}><i class="ic ic-sound"></i>원어민</button>
           ${mine ? '<button class="btn" data-play="mine"><i class="ic ic-play"></i>내 발음</button>' : ''}${mine && !whole ? '<button class="btn" data-play="both">번갈아 듣기</button>' : ''}<button class="btn" data-play="stop">멈춤</button></div>
         ${voicePanelHtml(`t-${p.id}-${step}`)}
-        <div class="tip-box" style="margin-top:14px;">${mine ? '단어를 누르면 원어민과 내 소리를 번갈아 들려줘요. 자동으로 잰 값이라 틀릴 수 있으니 귀로도 확인해 주세요.' : whole ? '원어민을 듣고 문단 전체를 이어서 읽어 보세요. 끝까지 읽으면 완료로 표시돼요.' : '초록 단어는 길고 크게, 파란 단어는 짧고 약하게 읽어 보세요. 녹음하면 내 강약이 주황 선으로 겹쳐져요.'}</div>
+        <div class="tip-box" style="margin-top:14px;">${mine ? '단어를 누르면 원어민과 내 소리를 번갈아 들려줘요. 자동으로 잰 값이라 틀릴 수 있으니 귀로도 확인해 주세요.' : whole ? '원어민을 듣고 문단 전체를 이어서 읽어 보세요. 끝까지 읽으면 완료로 표시돼요.' : beatView === 'tone' ? '선이 높으면 높은 소리예요. 처음을 높게 시작해 계단처럼 내려오는 것을 계단식 억양이라고 해요. 한 줄은 쉬지 말고 이어 읽으세요. 점선은 목소리가 잠겨 높이를 어림한 끝이에요. 녹음하면 내 억양이 주황 선으로 겹쳐져요.' : '초록 단어는 길고 크게, 파란 단어는 짧고 약하게 읽어 보세요. 녹음하면 내 강약이 주황 선으로 겹쳐져요.'}</div>
       </div>`;
       const play = {
         native: async () => playSlices(await nativeSlices(box)),
@@ -7758,6 +8133,7 @@ ${items.join('\n\n')}`;
         both: async () => playSlices([...await nativeSlices(box), mineSlice(mine, box)]),
         stop: () => { stopParts(); cancelVoice(); setVoice('idle'); }
       };
+      watchBeatSwitch(box, renderPassage);
       box.querySelectorAll('[data-play]').forEach(b => { b.onclick = play[b.dataset.play]; });
       box.querySelectorAll('[data-beat]').forEach(b => {
         const i = Number(b.dataset.beat);
