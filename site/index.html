@@ -927,9 +927,10 @@
     <h2 id="aiTitle">AI 연결</h2>
     <h3>Claude</h3>
     <p id="aiStatus" role="status"></p>
+    <div class="btn-row" style="margin-bottom:20px;"><button class="btn btn-primary" id="btnConnectAi" hidden></button></div>
     <h3>제미나이</h3>
     <p>앱에서 제미나이를 바로 부를 수는 없어요. 실전에서 답을 녹음한 뒤 "제미나이에게 녹음 채점받기"를 누르면 보낼 녹음 파일과 문구를 만들어 드려요.</p>
-    <div class="btn-row"><button class="btn" id="btnOpenGemini">제미나이 열기</button><button class="btn btn-primary" data-close>닫기</button></div>
+    <div class="btn-row"><button class="btn" id="btnOpenGemini">제미나이 열기</button><button class="btn" data-close>닫기</button></div>
   </dialog>
   <dialog class="app-dialog top-dialog" id="backupDialog" aria-labelledby="backupTitle">
     <h2 id="backupTitle">기록 백업</h2>
@@ -4992,11 +4993,47 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
     const aiReady = window.claude && window.claude.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
     let aiBlocked = '';
     let aiRequest = null;
-    aiReady.then(sample => {
-      document.getElementById('btnAi').classList.toggle('on', !!sample);
-      document.getElementById('aiStatus').textContent = sample
-        ? 'AI 연결됨: 첨삭과 채점을 쓸 수 있어요.'
-        : 'AI 연결 안 됨: 모범 문장과 비교, 녹음, 시험 연습은 되고 AI 첨삭과 채점은 Claude 링크에서만 돼요.';
+    let aiState = 'wait'; // wait: 확인 중, none: 이 주소에서는 안 됨, ask: 연결 전, busy: 연결 중, on: 연결됨, fail: 실패
+    function setAiState(next, message = '') {
+      aiState = next;
+      const connect = document.getElementById('btnConnectAi');
+      const canOpenLink = next === 'none' && APP_LINK.startsWith('https://claude.ai/');
+      document.getElementById('btnAi').classList.toggle('on', next === 'on');
+      document.getElementById('btnAi').setAttribute('aria-label', next === 'on' ? 'AI 연결됨' : 'AI 연결');
+      document.getElementById('aiStatus').textContent = message || {
+        wait: '연결할 수 있는지 확인하고 있어요.',
+        none: '이 주소에서는 Claude를 연결할 수 없어요. 모범 문장과 비교, 녹음, 시험 연습은 그대로 돼요. AI 첨삭과 채점은 Claude 링크에서만 돼요.',
+        ask: '연결하면 AI 첨삭과 채점을 쓸 수 있어요. 지금 로그인한 Claude 계정의 사용량을 써요.',
+        busy: 'Claude에 연결하고 있어요. 허용할지 묻는 창이 뜨면 허용을 눌러 주세요.',
+        on: '연결됐어요. AI 첨삭과 채점은 지금 로그인한 Claude 계정의 사용량을 써요.'
+      }[next];
+      connect.hidden = !['ask', 'busy', 'fail'].includes(next) && !canOpenLink;
+      connect.disabled = next === 'busy';
+      connect.textContent = canOpenLink ? 'Claude 링크로 열기' : next === 'busy' ? '연결하는 중' : next === 'fail' ? '다시 연결하기' : 'Claude 연결하기';
+    }
+
+    // 짧은 질문을 한 번 보내서 허용 창을 띄우고, 실제로 답이 오는지 확인합니다.
+    async function connectAi() {
+      const sample = await aiReady;
+      if (!sample || aiState === 'busy' || aiState === 'on') return;
+      setAiState('busy');
+      try {
+        await sample('"네"라고만 답해.', { modelTier: 'quick', cache: false });
+        aiBlocked = '';
+        setAiState('on');
+      } catch (e) {
+        setAiState('fail', AI_OFF_CODES.includes(e.code) ? 'Claude 사용이 허용되지 않았어요. 새로고침한 뒤 다시 연결하고 허용을 눌러 주세요.'
+          : e.code === 'rate_limited' ? 'Claude 사용량을 다 썼어요. 잠시 뒤에 다시 연결해 주세요.'
+          : e.code === 'session_expired' ? 'Claude 로그인이 풀렸어요. 다시 로그인한 뒤 연결해 주세요.'
+          : '연결하지 못했어요. 다시 눌러 주세요.');
+      }
+    }
+
+    // 다른 상수들이 준비된 뒤 상태를 그립니다.
+    queueMicrotask(() => {
+      setAiState('wait');
+      aiReady.then(sample => { if (aiState === 'wait') setAiState(sample ? 'ask' : 'none'); });
+      document.getElementById('btnConnectAi').onclick = () => (aiState === 'none' ? openExternal(APP_LINK) : connectAi());
     });
 
     function stopAi() {
@@ -5016,6 +5053,7 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
       if (!sample || aiBlocked) return { off: aiBlocked || AI_MISSING };
       try {
         const data = await sample.json(prompt, { signal: request.signal, effort });
+        setAiState('on');
         if (request.signal.aborted) return null;
         if (isValid(data)) return { data };
       } catch (e) {
@@ -8538,7 +8576,11 @@ ${items.join('\n\n')}`;
     });
     [['btnAi', 'aiDialog'], ['btnBackup', 'backupDialog']].forEach(([id, dialog]) => {
       const d = document.getElementById(dialog);
-      document.getElementById(id).onclick = () => d.showModal();
+      document.getElementById(id).onclick = () => {
+        d.showModal();
+        // 아직 연결 전이면 아이콘을 누른 것만으로 연결을 시작합니다.
+        if (id === 'btnAi' && aiState === 'ask') connectAi();
+      };
       d.querySelector('[data-close]').onclick = () => d.close();
       // 바깥의 어두운 곳을 눌러도 닫힙니다.
       d.onclick = e => { if (e.target === d) d.close(); };
