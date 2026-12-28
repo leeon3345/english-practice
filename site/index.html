@@ -267,7 +267,8 @@
     .sub-tab-btn:hover, .cat-btn:hover { background: var(--surface-2); }
     .sub-tab-btn.done-tab { background: var(--tail-bg); color: var(--done-text); }
     .sub-tab-btn.wrong-tab { background: var(--wrong-bg); color: var(--wrong-text); }
-    .sub-tab-btn.active, .cat-btn.active { background: var(--primary); color: var(--on-primary); }
+    /* 진한 단색은 실행 버튼(.btn-primary)만 씁니다. 선택된 항목은 연한 파랑과 테두리로 구분합니다. */
+    .sub-tab-btn.active, .cat-btn.active { background: var(--core-bg); color: var(--core-text); box-shadow: inset 0 0 0 2px var(--accent); }
     .cat-btn .count { margin-left: 8px; font-weight: 500; opacity: 0.75; }
     .cat-pills-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 
@@ -289,8 +290,8 @@
     }
     .btn:hover { background: var(--hover); }
     .btn:disabled { opacity: 0.4; cursor: default; }
-    .btn-primary, .pron-sets .btn.active { background: var(--primary); color: var(--on-primary); }
-    .btn-primary:hover, .pron-sets .btn.active:hover { background: var(--primary); opacity: 0.86; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary); opacity: 0.86; }
     .btn-success, .btn-success:hover { background: var(--tail-bg); color: var(--done-text); }
     .btn-wrong, .btn-wrong:hover { background: var(--wrong-bg); color: var(--wrong-text); }
     .btn-sm { min-height: 40px; padding: 6px 15px; font-size: 0.9rem; }
@@ -404,7 +405,37 @@
     .mic-help .input-field { margin-bottom: 8px; font-size: 0.86rem; }
 
     /* 발음 연습 */
-    .pron-sets { margin-bottom: 12px; }
+    /* 발음 고르기: 주제가 늘어도 같은 목록에 한 줄씩 더해집니다. */
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .quick-row button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 18px; border: 0; border-radius: 20px; background: var(--surface); font-size: 1rem; font-weight: 700; text-align: left; }
+    .quick-row small { color: var(--text-soft); font-size: 0.9rem; font-weight: 500; }
+    .quick-row button:not(:disabled):hover { background: var(--surface-2); }
+    .quick-row button:disabled { cursor: default; opacity: 0.55; }
+    .quick-row button.active { background: var(--core-bg); color: var(--core-text); box-shadow: inset 0 0 0 2px var(--accent); }
+    .topic-list { overflow: hidden; margin-bottom: 18px; border-radius: 24px; background: var(--surface); }
+    .topic-head { padding: 16px 18px 6px; color: var(--text-soft); font-size: 0.9rem; font-weight: 700; }
+    .topic-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 10px 18px; border: 0; background: none; font-size: 1rem; font-weight: 600; text-align: left; }
+    .topic-row + .topic-row, .topic-body + .topic-row { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+    .topic-row:hover { background: var(--surface-2); }
+    .topic-row > span:first-child { flex: 1; min-width: 0; }
+    .topic-row small { color: var(--text-soft); font-size: 0.9rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .topic-row.done small { color: var(--done-text); font-weight: 700; }
+    .topic-row.active { background: var(--core-bg); color: var(--core-text); font-weight: 700; }
+    .topic-row.active small { color: inherit; }
+    .topic-row[aria-expanded]::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 2px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0.6; }
+    .topic-row[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+    .topic-body { padding: 14px 18px 18px; }
+    .topic-body .sub-tabs { flex-wrap: wrap; margin: 0; padding: 0; }
+    .topic-body .sub-tab-btn:not(.active):not(.done-tab) { background: var(--surface-2); }
+    #pronSetSlot .topic-body { margin-bottom: 18px; border-radius: 24px; background: var(--surface); }
+    .pron-pick .voice-row { justify-content: space-between; margin-top: 0; }
+    @media (min-width: 761px) {
+      #wordPane, #passagePane { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
+      .pron-pick { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
+      #wordPane #pronContainer, #passagePane #passageContainer { margin-top: 0; }
+      .pron-pick #pronLevels { display: flex; }
+      .pron-pick #pronLevels button { flex: 1; padding: 0 8px; }
+    }
     #pronLevels { margin-bottom: 14px; }
     #pronContainer, #examContainer { margin-top: 16px; }
     .pron-word { font-size: clamp(2.5rem, 10vw, 4.6rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
@@ -482,7 +513,6 @@
     .beat-box { margin: 14px 0; padding: 16px; border-radius: 22px; background: var(--field); }
     #pronMode { display: flex; margin-bottom: 16px; }
     #pronMode button { flex: 1; }
-    #passageTabs { flex-wrap: wrap; }
     #passageContainer { margin-top: 16px; }
     .compare-notes { display: grid; gap: 8px; margin: 14px 0; padding-left: 20px; font-weight: 600; }
     #pronCompare .btn-row { margin: 14px 0 10px; }
@@ -578,7 +608,7 @@
       .add-confused .input-field { grid-column: 1 / -1; }
       .add-confused select.btn { width: 100%; }
       select.btn { max-width: 100%; width: 100%; }
-      .problem-card .btn-row .btn, .memo-card .btn-row .btn, .pron-sets .btn { flex: 1 1 auto; }
+      .problem-card .btn-row .btn, .memo-card .btn-row .btn { flex: 1 1 auto; }
       .btn-row .btn { padding-inline: 14px; }
       .day-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
       .day-cell { min-height: 70px; border-radius: 18px; font-size: 1.05rem; }
@@ -590,16 +620,19 @@
     @media (max-width: 760px) {
       .app:not(.drill) :is(#problemsContainer, #mockContainer, #pronContainer, #passageContainer, #examContainer, .day-nav-footer),
       .app:not(.drill) #reviewContainer:has(.problem-card),
-      .app.drill :is(.topbar, #writeSeg, .page-head, .gauge-row, .tools, .sub-tabs, .pick-start, .day-more, .voice-row, .pron-sets, #pronLevels, #pronMode, .exam-voices, #examMock, .exam-sub) { display: none; }
+      .app.drill :is(.topbar, #writeSeg, .page-head, .gauge-row, .tools, .sub-tabs, .pick-start, .day-more, .voice-row, .pron-pick, #pronMode, .exam-voices, #examMock, .exam-sub) { display: none; }
 
       .page-head p { display: none; }
       .view-panel .sub-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
       #panelWrong .sub-tabs { flex-wrap: nowrap; }
       .pick-start { display: flex; width: 100%; margin-bottom: 16px; }
-      #subTabs, #mockTabs, #passageTabs { flex-direction: column; flex-wrap: nowrap; }
-      #subTabs button, #mockTabs button, #passageTabs button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 13px 18px; border-radius: 18px; text-align: left; white-space: normal; }
-      #subTabs small, #mockTabs small, #passageTabs small { display: block; flex: 1; font-size: 0.94rem; font-weight: 500; }
-      #subTabs span, #mockTabs span, #passageTabs span { flex: none; }
+      /* 휴대폰의 문단 목록은 누르면 바로 연습으로 가므로 선택 표시가 필요 없습니다. */
+      #passageTabs .topic-row.active { background: none; color: inherit; font-weight: 600; }
+      .topic-body .pick-start { margin-bottom: 14px; }
+      #subTabs, #mockTabs { flex-direction: column; flex-wrap: nowrap; }
+      #subTabs button, #mockTabs button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 13px 18px; border-radius: 18px; text-align: left; white-space: normal; }
+      #subTabs small, #mockTabs small { display: block; flex: 1; font-size: 0.94rem; font-weight: 500; }
+      #subTabs span, #mockTabs span { flex: none; }
 
       .app.drill { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .drill .drill-bar { position: sticky; z-index: 9; top: 0; display: flex; align-items: center; gap: 12px; margin-inline: -14px; padding: 8px 14px; background: var(--bg); }
@@ -827,36 +860,41 @@
         <button data-pron="passage">문단</button>
       </div>
       <div id="wordPane">
-      <div class="gauge-row"><span id="pronGaugeLabel">전체 단어</span><strong id="pronDoneStat"></strong><span class="gauge" id="gPron"></span></div>
-      <button class="btn btn-primary btn-lg pick-start" id="startPron"></button>
-      <div class="btn-row pron-sets">
-        <button class="btn" id="btnPronToday"></button>
-        <button class="btn" id="btnPronWrong"></button>
-        <select id="pronVoiceSelect" class="btn voice-select" aria-label="영어 발음 목소리 선택">
-          <option value="">음성 로딩 중...</option>
-        </select>
+      <div class="pron-pick">
+        <div class="gauge-row"><span id="pronGaugeLabel"></span><strong id="pronDoneStat"></strong><span class="gauge" id="gPron"></span></div>
+        <div class="quick-row">
+          <button id="btnPronToday"></button>
+          <button id="btnPronWrong"></button>
+        </div>
+        <div id="pronSetSlot"></div>
+        <div class="mode-switch" id="pronLevels"></div>
+        <div class="topic-list" id="pronGroups"></div>
+        <label class="voice-row">발음 목소리
+          <select id="pronVoiceSelect" class="btn voice-select" aria-label="영어 발음 목소리 선택">
+            <option value="">음성 로딩 중...</option>
+          </select>
+        </label>
       </div>
-      <div class="mode-switch" id="pronLevels">
-        <button class="mode-btn active">기본</button>
-        <button class="mode-btn">고급</button>
-        <button class="mode-btn">토익 스피킹</button>
-      </div>
-      <div class="sub-tabs" id="pronGroups"></div>
-      <div class="sub-tabs" id="pronWords"></div>
+      <div class="pron-work">
       <div id="pronContainer"></div>
       <div class="day-nav-footer">
         <button class="btn" id="btnPronPrev">← 이전 단어</button>
         <button class="btn btn-primary" id="btnPronNext">다음 단어 →</button>
       </div>
       </div>
+      </div>
       <div id="passagePane" hidden>
+        <div class="pron-pick">
         <div class="gauge-row"><span>완료한 문단</span><strong id="passageDoneStat"></strong><span class="gauge" id="gPassage"></span></div>
         <button class="btn btn-primary btn-lg pick-start" id="startPassage"></button>
-        <div class="sub-tabs" id="passageTabs"></div>
+        <div class="topic-list" id="passageTabs"></div>
+        </div>
+        <div class="pron-work">
         <div id="passageContainer"></div>
         <div class="day-nav-footer">
           <button class="btn" id="btnPassagePrev">← 이전 문장</button>
           <button class="btn btn-primary" id="btnPassageNext"></button>
+        </div>
         </div>
       </div>
     </div>
@@ -6511,6 +6549,8 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
 
     let pronList = PRON_WORDS;
     let pronMode = 'word';
+    const PRON_LEVELS = ['기본', '고급', '토익 스피킹'];
+    let topicShut = false; // 펼친 주제를 다시 눌러 접었는지
     let exampleResult = null;
 
     function localDate(d = new Date()) {
@@ -6577,36 +6617,23 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       if (pronSet && !pronList.includes(PRON_WORDS[pronIdx])) openPronSet('');
       const w = PRON_WORDS[pronIdx];
       const done = x => !!state.pronDone[x.word];
-      const gaugeList = pronSet === 'today' ? pronList : PRON_WORDS;
+      const levelOf = x => PRON_GROUPS[x.group].level || 0;
+      const level = levelOf(w);
+      const levelWords = PRON_WORDS.filter(x => levelOf(x) === level);
+      const gaugeList = pronSet === 'today' ? pronList : levelWords;
       const gaugeDone = gaugeList.filter(pronSet === 'today' ? isWordDone : done).length;
-      document.getElementById('pronGaugeLabel').textContent = pronSet === 'today' ? '오늘의 10단어' : '전체 단어';
+      document.getElementById('pronGaugeLabel').textContent = pronSet === 'today' ? '오늘의 10단어' : `${PRON_LEVELS[level]} 단어`;
       document.getElementById('pronDoneStat').textContent = `${gaugeDone} / ${gaugeList.length}`;
       setGauge('gPron', gaugeDone, gaugeList.length);
-
-      const chips = (id, items) => {
-        const el = document.getElementById(id);
-        el.innerHTML = '';
-        items.forEach(({ label, isDone, active, idx, opens }) => {
-          const btn = document.createElement('button');
-          btn.className = 'sub-tab-btn' + (isDone ? ' done-tab' : '') + (active ? ' active' : '');
-          btn.textContent = `${isDone ? '✓ ' : ''}${label}`;
-          btn.onclick = () => {
-            goToWord(idx);
-            if (opens && phone.matches) openDrill('pron');
-          };
-          el.appendChild(btn);
-          if (active) el.scrollLeft = btn.offsetLeft - el.offsetLeft - 40;
-        });
-      };
 
       // 오늘의 10단어 / 틀린 발음 복습
       const wrongCount = PRON_WORDS.filter(x => state.pronWrong[x.word]).length;
       const todayList = activeView === 'pron' || pronSet === 'today' ? dailyWords() : [];
       const todayDone = todayList.filter(x => state.pronDaily.done[x.word]).length;
-      [['btnPronToday', 'today', `오늘의 10단어 ${todayDone}/${todayList.length}`],
-        ['btnPronWrong', 'wrong', `틀린 발음 ${wrongCount}개`]].forEach(([id, name, label]) => {
+      [['btnPronToday', 'today', '오늘의 10단어', `${todayDone}/${todayList.length}`],
+        ['btnPronWrong', 'wrong', '틀린 발음', wrongCount ? `${wrongCount}개 복습하기` : '아직 없어요']].forEach(([id, name, label, count]) => {
         const btn = document.getElementById(id);
-        btn.textContent = label;
+        btn.innerHTML = `${label}<small>${count}</small>`;
         btn.classList.toggle('active', pronSet === name);
         btn.disabled = name === 'wrong' && !wrongCount && (pronSet !== 'wrong' || phone.matches);
         btn.onclick = () => {
@@ -6617,38 +6644,59 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         };
       });
 
-      const levelOf = x => PRON_GROUPS[x.group].level || 0;
-      const level = levelOf(w);
-      const levelWords = PRON_WORDS.filter(x => levelOf(x) === level);
-      document.querySelectorAll('#pronLevels .mode-btn').forEach((btn, i) => {
-        const list = PRON_WORDS.filter(x => levelOf(x) === i);
-        btn.textContent = `${['기본', '고급', '토익 스피킹'][i]} ${list.filter(done).length}/${list.length}`;
-        btn.classList.toggle('active', !pronSet && i === level);
+      const levels = document.getElementById('pronLevels');
+      levels.innerHTML = PRON_LEVELS.map((name, i) => `<button class="mode-btn${!pronSet && i === level ? ' active' : ''}">${name}</button>`).join('');
+      [...levels.children].forEach((btn, i) => {
         // 다른 난이도로 바꾸면 아직 완료하지 않은 첫 단어부터 보여 줍니다.
         btn.onclick = () => {
           if (!pronSet && i === level) return;
+          const list = PRON_WORDS.filter(x => levelOf(x) === i);
           openPronSet('');
+          topicShut = false;
           goToWord(PRON_WORDS.indexOf(list.find(x => !done(x)) || list[0]));
         };
       });
-      document.getElementById('pronGroups').style.display = pronSet ? 'none' : '';
-      if (!pronSet) {
-        chips('pronGroups', PRON_GROUPS.map((g, gi) => ({ g, gi })).filter(({ g }) => (g.level || 0) === level).map(({ g, gi }) => {
-          const list = PRON_WORDS.filter(x => x.group === gi);
-          return { label: g.name, isDone: list.every(done), active: gi === w.group, idx: PRON_WORDS.indexOf(list[0]) };
-        }));
-      }
-      chips('pronWords', (pronSet ? pronList : PRON_WORDS.filter(x => x.group === w.group))
-        .map(x => ({ label: x.word, isDone: isWordDone(x), active: x === w, idx: PRON_WORDS.indexOf(x), opens: true })));
 
+      // 고른 주제나 묶음 바로 아래에 단어를 펼칩니다.
       const pickList = pronSet ? pronList : PRON_WORDS.filter(x => x.group === w.group);
       const nextWord = pickList.find(x => !isWordDone(x)) || pickList[0];
-      const start = document.getElementById('startPron');
-      start.textContent = `${nextWord.word}부터 연습하기`;
-      start.onclick = () => {
-        goToWord(PRON_WORDS.indexOf(nextWord));
-        openDrill('pron');
-      };
+      const body = document.createElement('div');
+      body.className = 'topic-body';
+      body.innerHTML = `<button class="btn btn-primary pick-start" id="startPron">${escapeHtml(nextWord.word)}부터 연습하기</button>
+        <div class="sub-tabs" id="pronWords">${pickList.map(x => `<button class="sub-tab-btn${isWordDone(x) ? ' done-tab' : ''}${x === w && !phone.matches ? ' active' : ''}">${isWordDone(x) ? '✓ ' : ''}${escapeHtml(x.word)}</button>`).join('')}</div>`;
+      body.querySelector('#startPron').onclick = () => { goToWord(PRON_WORDS.indexOf(nextWord)); openDrill('pron'); };
+      [...body.querySelector('#pronWords').children].forEach((btn, i) => {
+        btn.onclick = () => { goToWord(PRON_WORDS.indexOf(pickList[i])); if (phone.matches) openDrill('pron'); };
+      });
+      document.getElementById('pronSetSlot').replaceChildren(...(pronSet ? [body] : []));
+
+      const topics = document.getElementById('pronGroups');
+      topics.replaceChildren(...PRON_GROUPS.flatMap((g, gi) => {
+        if ((g.level || 0) !== level) return [];
+        const list = PRON_WORDS.filter(x => x.group === gi);
+        const count = list.filter(done).length;
+        const open = !pronSet && gi === w.group && !topicShut;
+        const row = document.createElement('button');
+        row.className = `topic-row${count === list.length ? ' done' : ''}${open ? ' active' : ''}`;
+        row.setAttribute('aria-expanded', open);
+        row.innerHTML = `<span>${escapeHtml(g.name)}</span><small>${count === list.length ? '✓ ' : ''}${count}/${list.length}</small>`;
+        row.onclick = () => {
+          if (open) { topicShut = true; renderPron(); return; }
+          const same = !pronSet && gi === w.group;
+          openPronSet('');
+          topicShut = false;
+          const top = row.getBoundingClientRect().top;
+          if (same) renderPron();
+          else goToWord(PRON_WORDS.indexOf(list.find(x => !done(x)) || list[0]));
+          // 위에 펼쳐져 있던 주제가 접혀도 누른 줄이 제자리에 남게 합니다.
+          const now = topics.querySelector('.topic-row.active');
+          const shift = now ? now.getBoundingClientRect().top - top : 0;
+          const pane = topics.closest('.pron-pick');
+          if (phone.matches) window.scrollBy(0, shift);
+          else pane.scrollTop += shift;
+        };
+        return open ? [row, body] : [row];
+      }));
 
       const realPair = w.vs[0] !== '~';
       const byExample = pronSpeak === 'example';
@@ -8315,8 +8363,8 @@ ${items.join('\n\n')}`;
       const p = PASSAGES[at];
       const total = p.lines.length;
       const tabs = document.getElementById('passageTabs');
-      tabs.innerHTML = PASSAGES.map((x, i) => `<button class="sub-tab-btn${isDone(x) ? ' done-tab' : ''}${i === at ? ' active' : ''}"><span>${isDone(x) ? '✓ ' : ''}${escapeHtml(x.title)}</span><small>${x.kind} · ${x.lines.length}문장</small></button>`).join('');
-      [...tabs.children].forEach((b, i) => { b.onclick = () => { goToPassage(i, 0); if (phone.matches) openDrill('pron'); }; });
+      tabs.innerHTML = PASSAGES.map((x, i) => `${i && PASSAGES[i - 1].kind === x.kind ? '' : `<div class="topic-head">${x.kind}</div>`}<button class="topic-row${isDone(x) ? ' done' : ''}${i === at ? ' active' : ''}"><span>${escapeHtml(x.title)}</span><small>${isDone(x) ? '✓ 완료' : `${x.lines.length}문장`}</small></button>`).join('');
+      tabs.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { goToPassage(i, 0); if (phone.matches) openDrill('pron'); }; });
 
       const box = document.getElementById('passageContainer');
       const whole = step === total;
