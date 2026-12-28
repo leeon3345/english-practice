@@ -928,9 +928,11 @@
     <h3>Claude</h3>
     <p id="aiStatus" role="status"></p>
     <div class="btn-row" style="margin-bottom:20px;"><button class="btn btn-primary" id="btnConnectAi" hidden></button></div>
-    <h3>제미나이</h3>
-    <p>앱에서 제미나이를 바로 부를 수는 없어요. 실전에서 답을 녹음한 뒤 "제미나이에게 녹음 채점받기"를 누르면 보낼 녹음 파일과 문구를 만들어 드려요.</p>
-    <div class="btn-row"><button class="btn" id="btnOpenGemini">제미나이 열기</button><button class="btn" data-close>닫기</button></div>
+    <h3>내 AI에게 물어보기</h3>
+    <p>Claude를 바로 연결할 수 없을 때 써요. 쓰는 AI를 골라 두고, 문제를 푼 뒤 "내 AI에게 물어보기"를 누르면 문구가 복사되고 그 AI가 열려요. 붙여 넣어 보내면 돼요.</p>
+    <div class="mode-switch" id="myAi" role="group" aria-label="내가 쓰는 AI" style="display:flex; margin:12px 0;"></div>
+    <p id="myAiNote" role="status"></p>
+    <div class="btn-row"><button class="btn" id="btnOpenMyAi" hidden></button><button class="btn" data-close>닫기</button></div>
   </dialog>
   <dialog class="app-dialog top-dialog" id="backupDialog" aria-labelledby="backupTitle">
     <h2 id="backupTitle">기록 백업</h2>
@@ -4493,6 +4495,11 @@ bitsperframe:             %d
       keep.onclick = () => { setConfused(p.id, (state.confused || {})[p.id] ? null : { kind: '뉘앙스' }); paintKeep(); paintConfusedButtons(); renderWrongNotes(); };
       paintKeep();
       row.appendChild(keep);
+      if (needsMyAi()) {
+        slot.appendChild(row);
+        addMyAiButton(slot, row, () => sentencePrompt(p, answer));
+        return;
+      }
       const ask = document.createElement('button');
       ask.className = 'btn btn-sm';
       ask.textContent = '뉘앙스와 구어체 보기';
@@ -4500,6 +4507,95 @@ bitsperframe:             %d
       row.appendChild(ask);
       slot.appendChild(row);
     }
+
+    // ---- 내 AI에게 물어보기: 문구를 복사하고 고른 AI를 엽니다. 답은 그 AI의 화면에서 봅니다. ----
+    const MY_AIS = {
+      chatgpt: { name: 'ChatGPT', url: 'https://chatgpt.com/', note: '' },
+      claude: { name: 'Claude', url: 'https://claude.ai/new', note: 'Claude는 만 18세 이상만 쓸 수 있어요.' },
+      gemini: { name: '제미나이', url: 'https://gemini.google.com/app', note: '' }
+    };
+    let myAi = '';
+    try { myAi = localStorage.getItem('my_ai') || ''; } catch (e) {}
+    if (!MY_AIS[myAi]) myAi = '';
+    let pendingAsk = null; // AI를 고르기 전에 누른 질문
+    const needsMyAi = () => aiState === 'none' || !!aiBlocked;
+
+    const ASK_RULES = `너는 한국인 학습자의 영작을 봐 주는 영어 선생님이야. 설명은 한국어 해요체로 짧게 해 줘.
+- 한국어 뜻이 통하고 문법이 맞으면 모범 문장과 달라도 맞다고 해 줘. 대소문자와 문장부호는 무시해.
+- 틀린 곳은 유형(전치사, 관사, 시제 등), 고친 표현, 이유를 하나씩 알려 줘.
+- 내 문장을 최대한 살려 고친 문장을 써 줘.`;
+
+    const sentencePrompt = (p, answer) => `${ASK_RULES}
+- 모범 문장과의 뉘앙스 차이와, 원어민이 일상에서 쓰는 표현도 1~3개 알려 줘.
+
+한국어: ${p.ko}
+모범 문장: ${getFullSentence(p)}
+내 문장: ${answer}`;
+
+    const paragraphPrompt = (exam, answer) => `${ASK_RULES}
+- 한국어 문장 순서대로 하나씩 봐 주고, 빠진 문장이 있으면 알려 줘.
+
+${exam.sentences.map((x, i) => `${i + 1}. 한국어: ${x.ko}\n   모범 문장: ${x.en}`).join('\n')}
+
+내 문단:
+${answer}`;
+
+    function addMyAiButton(slot, row, makePrompt) {
+      const ask = document.createElement('button');
+      ask.className = 'btn btn-sm';
+      ask.textContent = '내 AI에게 물어보기';
+      const status = document.createElement('div');
+      status.className = 'voice-status';
+      status.setAttribute('role', 'status');
+      ask.onclick = () => askMyAi(makePrompt(), status);
+      row.appendChild(ask);
+      slot.appendChild(status);
+    }
+
+    async function askMyAi(prompt, status) {
+      if (!myAi) {
+        pendingAsk = { prompt, status };
+        paintMyAi();
+        document.getElementById('aiDialog').showModal();
+        return;
+      }
+      const { name, url } = MY_AIS[myAi];
+      if (!await copyText(prompt)) { status.textContent = COPY_FAILED; return; }
+      status.textContent = `문구를 복사했어요. ${name}에 붙여 넣고 보내세요.`;
+      openExternal(url);
+    }
+
+    function paintMyAi() {
+      const picked = MY_AIS[myAi];
+      document.getElementById('myAi').querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b.dataset.ai === myAi);
+        b.setAttribute('aria-pressed', b.dataset.ai === myAi);
+      });
+      document.getElementById('myAiNote').textContent = picked ? picked.note : pendingAsk ? '쓰는 AI를 고르면 바로 열어 드려요.' : '';
+      const open = document.getElementById('btnOpenMyAi');
+      open.hidden = !picked;
+      open.textContent = picked ? `${picked.name} 열기` : '';
+    }
+
+    queueMicrotask(() => {
+      const box = document.getElementById('myAi');
+      box.innerHTML = Object.entries(MY_AIS).map(([id, x]) => `<button data-ai="${id}">${x.name}</button>`).join('');
+      box.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          myAi = b.dataset.ai;
+          try { localStorage.setItem('my_ai', myAi); } catch (e) {}
+          const ask = pendingAsk;
+          pendingAsk = null;
+          paintMyAi();
+          if (!ask) return;
+          document.getElementById('aiDialog').close();
+          askMyAi(ask.prompt, ask.status);
+        };
+      });
+      document.getElementById('btnOpenMyAi').onclick = () => openExternal(MY_AIS[myAi].url);
+      document.getElementById('aiDialog').addEventListener('close', () => { pendingAsk = null; paintMyAi(); });
+      paintMyAi();
+    });
 
     const nuances = {};
     const isNuance = v => v && typeof v.nuance === 'string' && v.nuance && Array.isArray(v.casual) && v.casual.every(c => c && typeof c.en === 'string');
@@ -4949,6 +5045,12 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
           if (!res) return;
           if (!res.data) {
             st.textContent = `${res.error || res.off} 5문장 중 약 ${matchedCount}문장의 핵심 표현이 들어 있어요.`;
+            if (needsMyAi()) {
+              const row = document.createElement('div');
+              row.className = 'btn-row note-actions';
+              slot.appendChild(row);
+              addMyAiButton(slot, row, () => paragraphPrompt(exam, currentText.trim().slice(0, 4000)));
+            }
             return;
           }
           const right = res.data.filter(v => v.ok).length;
@@ -5002,7 +5104,7 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
       document.getElementById('btnAi').setAttribute('aria-label', next === 'on' ? 'AI 연결됨' : 'AI 연결');
       document.getElementById('aiStatus').textContent = message || {
         wait: '연결할 수 있는지 확인하고 있어요.',
-        none: '이 주소에서는 Claude를 연결할 수 없어요. 모범 문장과 비교, 녹음, 시험 연습은 그대로 돼요. AI 첨삭과 채점은 Claude 링크에서만 돼요.',
+        none: '이 주소에서는 Claude를 연결할 수 없어요. 모범 문장과 비교, 녹음, 시험 연습은 그대로 돼요. AI 첨삭은 아래에서 쓰는 AI를 골라 받아 보세요.',
         ask: '연결하면 AI 첨삭과 채점을 쓸 수 있어요. 지금 로그인한 Claude 계정의 사용량을 써요.',
         busy: 'Claude에 연결하고 있어요. 허용할지 묻는 창이 뜨면 허용을 눌러 주세요.',
         on: '연결됐어요. AI 첨삭과 채점은 지금 로그인한 Claude 계정의 사용량을 써요.'
@@ -5041,7 +5143,7 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
       aiRequest = null;
     }
 
-    const AI_MISSING = 'AI 첨삭은 Claude 링크로 열었을 때 쓸 수 있어요. 지금은 모범 문장과만 비교했어요.';
+    const AI_MISSING = '모범 문장과 비교한 결과예요. 뜻이 통하는지는 "내 AI에게 물어보기"로 확인해 보세요.';
     const AI_OFF_CODES = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
 
     // 답을 받으면 { data }, 이 화면에서 AI를 쓸 수 없으면 { off: 안내 }, 잠깐 실패하면 { error: 안내 }, 취소되면 null
@@ -7184,7 +7286,7 @@ ${JSON.stringify(items)}`;
       if (!list.length) return { overall: '' };
       const res = await askAi(gradePrompt(list), data => isGrade(data, list), 'medium');
       if (!res) return null;
-      if (res.off) return { error: 'AI 채점은 Claude 링크에서 AI 사용을 허용했을 때 쓸 수 있어요. 새로고침하면 다시 허용할 수 있어요.' };
+      if (res.off) return { error: aiBlocked ? 'AI 채점은 Claude 링크에서 AI 사용을 허용했을 때 쓸 수 있어요. 새로고침하면 다시 허용할 수 있어요.' : '지금은 Claude 채점을 쓸 수 없어요. 녹음은 아래 "제미나이에게 녹음 채점받기"로 채점받을 수 있어요.' };
       if (res.error) return res;
       res.data.items.forEach(({ score, good, fix, better }, i) => { list[i].result = { score, good, fix, better }; });
       return { overall: res.data.overall };
@@ -8585,7 +8687,6 @@ ${items.join('\n\n')}`;
       // 바깥의 어두운 곳을 눌러도 닫힙니다.
       d.onclick = e => { if (e.target === d) d.close(); };
     });
-    document.getElementById('btnOpenGemini').onclick = () => openExternal('https://gemini.google.com/app');
     paintSoundButton();
 
     function renderAll() {
