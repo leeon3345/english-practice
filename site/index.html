@@ -430,14 +430,11 @@
     .wave-cell, .wave-cell.main { fill: transparent; }
     .wave-bars { stroke: var(--eq-bar); opacity: 0.75; }
     .wave.mine .wave-bars { stroke: var(--eq-mine); opacity: 0.6; }
-    .wave .wave-pitch { stroke: var(--eq-line); filter: drop-shadow(0 0 4px var(--eq-bar)); }
-    .wave.mine .wave-pitch { stroke: #ffd9ab; filter: none; }
-    .wave .wave-head { stroke: #fff; }
 
     /* 이퀄라이저: 밝은 화면에서도 검은 바탕을 씁니다. */
     .eq, .wave { --eq-back: #05070d; --eq-line: #7fd6ff; --eq-bar: #2f6bff; --eq-mine: #ffb060; background: var(--eq-back); border-radius: 18px; }
     .eq { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin: 10px 0 14px; padding: 8px 0 14px; overflow: hidden; }
-    .eq-row { display: flex; flex-wrap: wrap; width: 100%; }
+    .eq-row { position: relative; display: flex; flex-wrap: wrap; width: 100%; }
     .eq-svg { display: block; flex: 0 0 100%; width: 100%; height: 132px; }
     .eq-word { display: flex; flex: 1 1 auto; justify-content: center; padding: 6px 5px; border: 0; border-radius: 10px; background: none; font-size: 1.12rem; line-height: 1.3; white-space: nowrap; }
     .eq-word span { color: #8d9ab2; font-weight: 500; }
@@ -451,8 +448,27 @@
     .eq-word.now { background: #1b2b52; }
     .eq-bars { fill: none; stroke: var(--eq-bar); stroke-width: 2; stroke-linecap: round; opacity: 0.6; }
     .eq-bars.mine { stroke: var(--eq-mine); opacity: 0.5; }
-    .eq-line { fill: none; stroke: var(--eq-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--eq-bar)); }
-    .eq-line.mine { stroke: var(--eq-mine); filter: none; }
+    .neon path { fill: none; stroke: var(--eq-line); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .neon .halo { stroke: var(--eq-bar); stroke-width: 11; opacity: 0.55; filter: blur(6px); }
+    .neon .glow { stroke: var(--eq-bar); stroke-width: 6; opacity: 0.8; filter: blur(2.5px); }
+    .neon .tube { stroke-width: 3.6; opacity: 0.9; }
+    .neon .core { stroke: #f2fbff; stroke-width: 1.5; }
+    .neon.mine :is(.halo, .glow) { stroke: #ff6a1f; }
+    .neon.mine .tube { stroke: var(--eq-mine); }
+    .neon.mine .core { stroke: #fff4e4; }
+    [data-lit] { transition: opacity 0.25s; }
+    .lighting [data-lit] { opacity: 0.26; }
+    .lighting [data-lit] :is(.core, .halo) { opacity: 0; }
+    .lit { overflow: hidden; pointer-events: none; }
+    .lit .eq-bars, .lit .wave-bars { opacity: 1; }
+    .lit .halo { opacity: 0.9; }
+    .lit .glow { opacity: 1; }
+    .wave-head { pointer-events: none; }
+    .wave-head circle { fill: var(--eq-line); opacity: 0.55; }
+    .wave-head circle:first-child { filter: blur(3px); }
+    .wave-head.mine circle { fill: var(--eq-mine); }
+    .wave-head circle + circle { opacity: 0.6; }
+    .wave-head circle:last-child { fill: #fff; opacity: 1; }
     .eq-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 8px; font-size: 0.9rem; font-weight: 700; }
     .eq-legend span::before { content: ''; display: inline-block; width: 18px; height: 4px; margin-right: 7px; border-radius: 2px; background: #2f8fe0; vertical-align: middle; }
     .eq-legend .mine::before { background: #f08a24; }
@@ -464,8 +480,6 @@
     #pronMode button { flex: 1; }
     #passageTabs { flex-wrap: wrap; }
     #passageContainer { margin-top: 16px; }
-    .wave-pitch { fill: none; stroke: var(--wrong-text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-    .wave-head { stroke: var(--text); stroke-width: 2; pointer-events: none; }
     .compare-notes { display: grid; gap: 8px; margin: 14px 0; padding-left: 20px; font-weight: 600; }
     #pronCompare .btn-row { margin: 14px 0 10px; }
 
@@ -6044,7 +6058,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       comparing.at++;
       if (comparing.playing) { try { comparing.playing.stop(); } catch (e) {} }
       comparing.playing = null;
-      document.querySelectorAll('.wave-head').forEach(h => h.remove());
+      clearLight();
     }
 
     // 원어민과 내 소리의 일부를 차례로 들려줍니다. parts: [who, 시작 프레임, 끝 프레임]
@@ -6081,19 +6095,15 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     function moveHead(who, from, seconds, run) {
       const svg = document.querySelector(`#pronCompare svg[data-who="${who}"]`);
       if (!svg) return;
-      document.querySelectorAll('.wave-head').forEach(h => h.remove());
-      const head = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      head.setAttribute('class', 'wave-head');
-      head.setAttribute('y1', 0);
-      head.setAttribute('y2', WAVE.height);
-      svg.appendChild(head);
+      clearLight();
+      svg.classList.add('lighting');
       const began = performance.now();
+      const place = frame => (frame - comparing[who].stats[0].start) / comparing.long * WAVE.width;
       const step = () => {
-        if (run !== comparing.at || !head.isConnected) return;
+        if (run !== comparing.at || !svg.isConnected) return;
         const passed = (performance.now() - began) / 1000;
-        const x = (from - comparing[who].stats[0].start + Math.min(passed, seconds) * SOUND_RATE / HOP) / comparing.long * WAVE.width;
-        head.setAttribute('x1', x);
-        head.setAttribute('x2', x);
+        const x = place(from + Math.min(passed, seconds) * SOUND_RATE / HOP);
+        lightHead(svg, lightTo(svg, who, Math.max(0, place(from)), x), x);
         if (passed < seconds) requestAnimationFrame(step);
       };
       step();
@@ -6132,7 +6142,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         pen = true;
       }
       return `<svg class="wave ${who}" data-who="${who}" viewBox="0 0 ${WAVE.width} ${WAVE.height}" role="group" aria-label="${who === 'native' ? '원어민' : '내 발음'} 파형">${cells}
-        <path class="wave-bars" d="${bars.join('')}" stroke-width="${Math.max(1, x(1) * 0.62).toFixed(2)}"/><path class="wave-pitch" d="${line}"/></svg>`;
+        <g data-lit="${who}">${bars.map(d => `<path class="wave-bars" d="${d}" stroke-width="${Math.max(1, x(1) * 0.62).toFixed(2)}"/>`).join('')}${neonLine(line, who)}</g></svg>`;
     }
 
     // 잰 값을 그대로 말해 줍니다. 강세가 맞았는지 합격/불합격으로 판정하지는 않습니다.
@@ -7806,6 +7816,77 @@ ${items.join('\n\n')}`;
       return `C${middle} ${py.toFixed(1)} ${middle} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
     }).join('');
 
+    // 네온관처럼 넓고 흐린 빛부터 가늘고 흰 심까지 네 겹으로 겹칩니다.
+    const neonLine = (d, who = '') => `<g class="neon ${who}">${['halo', 'glow', 'tube', 'core'].map(name => `<path class="${name}" d="${d}"/>`).join('')}</g>`;
+
+    // who의 선과 막대를 from부터 to까지만 켭니다. 나머지는 .lighting에서 어둡게 둡니다.
+    function lightTo(svg, who, from, to) {
+      let lit = svg.querySelector(`.lit[data-who="${who}"]`);
+      if (!lit) {
+        lit = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        lit.setAttribute('class', 'lit');
+        lit.dataset.who = who;
+        lit.setAttribute('height', svg.viewBox.baseVal.height);
+        svg.querySelectorAll(`[data-lit="${who}"]`).forEach(g => { const copy = g.cloneNode(true); copy.removeAttribute('data-lit'); lit.append(copy); });
+        svg.append(lit);
+      }
+      const width = Math.max(0.01, to - from);
+      lit.setAttribute('x', from);
+      lit.setAttribute('width', width);
+      lit.setAttribute('viewBox', `${from} 0 ${width} ${svg.viewBox.baseVal.height}`);
+      return lit;
+    }
+
+    // 켜진 선의 맨 앞에 밝은 점을 둡니다.
+    function lightHead(svg, lit, x) {
+      const path = lit.querySelector('.core');
+      let head = svg.querySelector('.wave-head');
+      if (!head) {
+        document.querySelectorAll('.wave-head').forEach(h => h.remove());
+        head = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        head.setAttribute('class', `wave-head ${lit.dataset.who}`);
+        head.innerHTML = '<circle r="9"/><circle r="5"/><circle r="2.6"/>';
+        svg.append(head);
+      }
+      let [low, high] = [0, path.getTotalLength()];
+      for (let n = 0; n < 11; n++) { const middle = (low + high) / 2; if (path.getPointAtLength(middle).x < x) low = middle; else high = middle; }
+      const point = path.getPointAtLength(high);
+      head.setAttribute('transform', `translate(${point.x} ${point.y})`);
+      // 목소리가 끊긴 곳에는 선이 없습니다.
+      head.style.visibility = Math.abs(point.x - x) < 4 ? '' : 'hidden';
+    }
+
+    function clearLight() {
+      document.querySelectorAll('.lit, .wave-head').forEach(el => el.remove());
+      document.querySelectorAll('.lighting').forEach(el => el.classList.remove('lighting'));
+    }
+
+    // 지금 들리는 곳(now초)까지 줄마다 켭니다. at은 단어마다 [시작, 끝], from은 재생을 시작한 곳
+    function lightRows(box, who, at, first, from, now) {
+      const begin = Math.max(0, at.findIndex(([, b]) => b > from + 0.06));
+      let current = begin;
+      while (current < at.length - 1 && at[current + 1][0] <= now) current++;
+      const part = Math.max(0, Math.min(1, (now - at[current][0]) / (at[current][1] - at[current][0])));
+      box.querySelectorAll('.eq-row').forEach(row => {
+        const svg = row.querySelector('.eq-svg');
+        const buttons = [...row.querySelectorAll('.eq-word')];
+        const number = b => Number(b.dataset.beat) - first;
+        if (number(buttons[buttons.length - 1]) < begin || number(buttons[0]) > current) return;
+        const edges = buttons.map((b, n) => [n ? b.offsetLeft : 0, n < buttons.length - 1 ? buttons[n + 1].offsetLeft : svg.viewBox.baseVal.width]);
+        const start = edges[Math.max(0, begin - number(buttons[0]))][0];
+        const k = current - number(buttons[0]);
+        const x = k >= edges.length ? edges[edges.length - 1][1] : edges[k][0] + (edges[k][1] - edges[k][0]) * part;
+        const lit = lightTo(svg, who, start, x);
+        if (k >= edges.length) return;
+        // 재생 버튼이 그림 아래에 있어, 지금 읽는 줄이 가려져 있으면 보이는 곳으로 옮깁니다.
+        if (!svg.querySelector('.wave-head')) {
+          const { top, bottom } = row.getBoundingClientRect();
+          if (top < 70 || bottom > innerHeight - 90) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        lightHead(svg, lit, x);
+      });
+    }
+
     const EQ = { height: 132, middle: 66, gap: 5 };
 
     function drawEqualizers(box, words, groups, mine) {
@@ -7899,8 +7980,8 @@ ${items.join('\n\n')}`;
       const down = mine ? bars(c => mine.tones[c.i][c.k].loud) : up;
       const goal = line(c => words[c.i].tones[c.k]);
       return `<svg class="eq-svg" viewBox="0 0 ${width} ${EQ.height}" width="${width}" height="${EQ.height}" aria-hidden="true">
-        <path class="eq-bars" d="${up}"/><path class="eq-bars${mine ? ' mine' : ''}" transform="matrix(1 0 0 -1 0 ${EQ.height})" d="${down}"/>
-        <path class="eq-line" d="${goal}"/>${mine ? `<path class="eq-line mine" d="${line(c => mine.tones[c.i][c.k])}"/>` : ''}</svg>`;
+        <g data-lit="native"><path class="eq-bars" d="${up}"/>${mine ? '' : `<path class="eq-bars" transform="matrix(1 0 0 -1 0 ${EQ.height})" d="${down}"/>`}${neonLine(goal)}</g>
+        ${mine ? `<g data-lit="mine"><path class="eq-bars mine" transform="matrix(1 0 0 -1 0 ${EQ.height})" d="${down}"/>${neonLine(line(c => mine.tones[c.i][c.k]), 'mine')}</g>` : ''}</svg>`;
     }
 
     const pictureNotes = (words, groups, mine) => (mine.other ? beatNotes(words, mine) : [...toneNotes(words, groups, mine), ...beatNotes(words, mine)]).map(n => `<li>${escapeHtml(n)}</li>`).join('');
@@ -7973,6 +8054,7 @@ ${items.join('\n\n')}`;
       const run = comparing.at;
       const context = openAudio();
       if (!context) return;
+      let last = null;
       for (const part of parts) {
         let { buffer } = part;
         if (!buffer) {
@@ -7987,10 +8069,16 @@ ${items.join('\n\n')}`;
         source.buffer = buffer;
         source.connect(context.destination);
         source.start(0, from, length);
+        const who = part.who || 'native';
+        // 원어민 다음에 내 소리를 들려줄 때는 앞에서 켠 선을 끄고 새로 켭니다.
+        if (last !== who) clearLight();
+        last = who;
+        part.box.querySelectorAll('.eq').forEach(el => el.classList.add('lighting'));
         const began = performance.now();
         const mark = () => {
           if (run !== comparing.at || source !== comparing.playing) return;
           const now = from + (performance.now() - began) / 1000;
+          lightRows(part.box, who, part.at, part.first, from, Math.min(now, from + length));
           const i = part.at.findIndex(([a, b]) => now >= a - 0.03 && now < b);
           part.box.querySelectorAll('.beat.now').forEach(b => { if (Number(b.dataset.beat) !== part.first + i) b.classList.remove('now'); });
           const el = i >= 0 && part.box.querySelector(`[data-beat="${part.first + i}"]`);
@@ -8007,7 +8095,7 @@ ${items.join('\n\n')}`;
       stopParts();
     }
 
-    const mineSlice = (mine, box, first = 0, last = mine.at.length - 1) => ({ ...mine, from: mine.at[first][0] - 0.05, to: mine.at[last][1] + 0.05, first: 0, box });
+    const mineSlice = (mine, box, first = 0, last = mine.at.length - 1) => ({ ...mine, who: 'mine', from: mine.at[first][0] - 0.05, to: mine.at[last][1] + 0.05, first: 0, box });
 
     // ---- 모의고사와 실전 답변의 강약 ----
     let dictionary = null;
