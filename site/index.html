@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>영키식 영작 + 찐원어민 숙어 30일 챌린지 (250문제)</title>
-  <meta name="claude:search" content="한국어 문장을 영어로 영작하는 30일 학습 앱. 덩어리 빈칸이나 전체 문장으로 250문제를 풀고, 말해서 답하거나 내 목소리를 녹음해 바로 들을 수 있습니다. 오답노트, 문단 모의고사, 한국인이 헷갈리는 발음 단어 400개 연습과 틀린 발음 복습, 사진 묘사까지 시간을 재는 토익 스피킹 실전과 AI가 예상 점수를 내는 전체 모의고사, 뜻이 통하는 답도 맞다고 봐 주는 AI 첨삭, 1일·3일·7일 뒤 다시 나오는 오늘의 복습, 기기 간 기록 동기화, 다크 모드가 있습니다. English writing and pronunciation practice for Korean speakers.">
+  <title>영키식 영작 + 찐원어민 숙어 120일 챌린지 (970문제)</title>
+  <meta name="claude:search" content="한국어 문장을 영어로 영작하는 120일 학습 앱. 덩어리 빈칸이나 전체 문장으로 970문제를 풀고, 말해서 답하거나 내 목소리를 녹음해 바로 들을 수 있습니다. 오답노트, 문단 모의고사, 한국인이 헷갈리는 발음 단어 400개 연습과 틀린 발음 복습, 사진 묘사까지 시간을 재는 토익 스피킹 실전과 AI가 예상 점수를 내는 전체 모의고사, 뜻이 통하는 답도 맞다고 봐 주는 AI 첨삭, 1일·3일·7일 뒤 다시 나오는 오늘의 복습, 기기 간 기록 동기화, 다크 모드가 있습니다. English writing and pronunciation practice for Korean speakers.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
   <style>
     :root {
@@ -387,6 +387,8 @@
 
     /* 캘린더 */
     .day-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .cal-months { display: flex; margin-bottom: 18px; }
+    .cal-months .mode-btn { flex: 1 1 0; padding-inline: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .day-cell { min-height: 82px; border: 0; border-radius: 22px; background: var(--field); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
     .day-cell:hover { background: var(--pale); color: var(--on-color); }
     .day-cell .mini { display: block; font-size: 0.82rem; font-weight: 500; letter-spacing: 0; }
@@ -749,7 +751,7 @@
           <span class="gauge" id="gHomeMock"></span>
         </button>
         <button class="home-card c-grey" data-view="calendar">
-          <strong>30일 캘린더</strong><small>Day 골라 풀기</small>
+          <strong>120일 캘린더</strong><small>Day 골라 풀기</small>
           <span class="num" id="statDays"></span>
           <span class="gauge" id="gDays"></span>
         </button>
@@ -768,12 +770,12 @@
 
     <div id="panelCalendar" class="view-panel">
       <div class="page-head">
-        <h2>30일 캘린더</h2>
+        <h2>120일 캘린더</h2>
         <p>Day를 누르면 바로 문제로 갑니다.</p>
       </div>
       <div class="gauge-row"><span>전체 문제</span><strong id="allDoneStat"></strong><span class="gauge" id="gAll"></span></div>
       <div class="cat-pills-row" id="catTabs"></div>
-      <div class="calendar-panel-card"><div class="day-grid" id="dayGrid"></div></div>
+      <div class="calendar-panel-card"><div class="mode-switch cal-months" id="calMonths" role="group" aria-label="Day 범위"></div><div class="day-grid" id="dayGrid"></div></div>
     </div>
 
     <div id="panelPractice" class="view-panel">
@@ -997,13 +999,16 @@ bitsperframe:             %d
 </script>
   <script>
     const CATEGORIES = [
-      { id: 'all', name: '전체 보기 (30일)', desc: '250문제 전체 커리큘럼 (하루 꼬리 5 + 숙어 3~4)' },
+      { id: 'all', name: '전체 보기 (120일)', desc: '970문제 전체 커리큘럼 (Day 1~30 꼬리와 숙어, Day 31~120 숙어)' },
       { id: 'prep', name: '1. 전치사 꼬리', desc: '명사 뒤에 at, in, on, near, with, for 등으로 장소·소속·특징 꼬리 붙이기' },
       { id: 'to', name: '2. To부정사 꼬리', desc: '명사 뒤에 to + 동사를 붙여 "~할, ~하기 위한" 미래·목적 꼬리 붙이기' },
       { id: 'ing', name: '3. ~ing 분사 꼬리', desc: '명사 뒤에 -ing를 붙여 "~하고 있는, ~가 있는" 생생한 동작·상태 꼬리 붙이기' },
       { id: 'rel', name: '4. 관계사 꼬리', desc: 'who, which, that, where, when으로 문장 단위의 긴 설명 꼬리 붙이기' },
       { id: 'team', name: '5. 주어 한 팀 & 복합 꼬리', desc: '[명사 + 꼬리]를 주어 자리에 한 팀으로 세우거나 꼬리를 2개 이상 연달아 붙이기' },
-      { id: 'idiom', name: '6. 찐원어민 숙어 TOP 100', desc: '브이로그에서 진짜 들리는 원어민 숙어 100개 실전 영작 (콩글리시 탈출!)' }
+      { id: 'idiom', name: '6. 찐원어민 숙어 TOP 100', desc: '브이로그에서 진짜 들리는 원어민 숙어 100개 실전 영작 (콩글리시 탈출!)' },
+      { id: 'idiom2', name: '7. 일상 숙어', desc: 'Day 31~60. 하루, 음식, 쇼핑, 여행, 맞장구처럼 매일 쓰는 말' },
+      { id: 'idiom3', name: '8. 사람과 일 숙어', desc: 'Day 61~90. 친구, 연애, 회의, 이직, 공부에서 쓰는 말' },
+      { id: 'idiom4', name: '9. 요즘 말과 뉘앙스', desc: 'Day 91~120. 유행어, 온라인, 의견, 돈, 인생 이야기에서 쓰는 말' }
     ];
 
     const PROBLEMS = [
@@ -2710,6 +2715,749 @@ bitsperframe:             %d
       {"id": 250, "day": 30, "cat": "idiom", "ko": "반전은, 그녀가 예스라고 했다는 거야!", "chunks": [{"role": "core", "label": "뼈대", "ko": "반전 —", "en": "Plot twist —"}, {"role": "tail", "label": "찐원어민 숙어 (Plot twist)", "ko": "그녀가 예스라고 했어!", "en": "she said yes!"}], "hint": "[Plot twist] 반전, 예상 밖 전개 (❌ 콩글리시: surprise)", "tip": "이야기하다가 예상치 못한 반전을 소개할 때 'Plot twist!'"}
     ];
 
+    // ==================== 숙어 90일 (Days 31-120, 하루 8문제) ====================
+    const IDIOM_THEMES = ["아침과 하루 시작", "집안일", "피곤과 휴식", "기분 좋을 때", "기분이 안 좋을 때", "약속 잡기", "약속 바꾸기와 취소", "음식과 식당", "요리와 맛", "쇼핑", "돈", "이동과 교통", "여행", "날씨와 계절", "몸 상태", "운동과 몸 관리", "맞장구", "동의와 반대", "놀람과 충격", "부탁과 도움", "고마움과 사과", "결정하기", "시간", "서두름과 여유", "실수", "문제 해결", "휴대폰과 연락", "영화와 드라마", "취미와 빠져드는 것", "주말과 여가", "친구 사이", "첫인상과 사람 평가", "연애의 시작", "연애 고민", "다툼", "화해와 속마음", "가족", "성격", "소문과 뒷말", "비밀", "회의 시작하기", "회의에서 의견 내기", "업무량", "마감", "팀워크", "메일과 업무 연락", "커리어와 이직", "면접과 지원", "공부와 시험", "배우고 익히기", "발표하기", "성공과 성취", "실패와 재도전", "격려와 응원", "조언", "경고와 주의", "거절과 선 긋기", "참기와 폭발", "책임", "계획 세우기", "요즘 말 1: 느낌과 반응", "요즘 말 2: 사람과 행동", "SNS와 온라인", "솔직한 의견", "부드럽게 돌려 말하기", "비교와 평가", "확신과 불확실", "이해와 오해", "기억과 잊기", "생각과 아이디어", "변화와 적응", "습관 만들기", "용기와 긴장", "운과 우연", "농담과 장난", "과장과 강조", "말 걸고 이어 가기", "대화 마무리하기", "속임과 의심", "경쟁과 승부", "협상과 거래", "뉴스와 세상 이야기", "기술과 AI", "창업과 부업", "저축과 미래 준비", "인생 이야기", "후회와 미련", "깨달음과 배움", "끝까지 밀고 가기", "마무리와 새 출발"];
+    // 숙어|뜻|문장|뼈대 뜻|뼈대|꼬리 뜻|꼬리|설명
+    const IDIOM_ROWS = `
+Get out of bed|침대에서 일어나 나오다|오늘 아침엔 침대에서 나오기가 너무 힘들었어.|너무 힘들었어|It was so hard|오늘 아침 침대에서 나오기가|to get out of bed this morning|wake up은 눈을 뜨는 것, get out of bed는 실제로 이불 밖으로 나오는 것입니다.
+Hit snooze|알람을 미루다|나는 알람을 세 번이나 미뤘어.|나는 알람을 미뤘어|I hit snooze|세 번이나|three times|알람의 '5분 뒤 다시 울림' 버튼을 누르는 행동입니다.
+Kick off|시작하다|커피로 하루를 시작하자.|하루를 시작하자|Let's kick off the day|커피로|with some coffee|행사, 회의, 하루를 힘차게 시작할 때 씁니다.
+Throw on|대충 걸쳐 입다|나는 그냥 후드티 하나 걸치고 나왔어.|나는 그냥 후드티를 걸치고|I just threw on a hoodie|나왔어|and left|신경 쓰지 않고 빨리 입을 때 wear 대신 씁니다.
+Grab a bite|간단히 먹다|출근 전에 간단히 뭐 좀 먹자.|간단히 뭐 좀 먹자|Let's grab a bite|출근 전에|before work|제대로 된 식사보다 가볍고 빠르게 먹는 느낌입니다.
+Morning person|아침형 인간|나는 절대 아침형 인간이 아니야.|나는 절대 아니야|I'm definitely not|아침형 인간이|a morning person|반대말은 night owl입니다.
+Get ready|준비하다|나 준비하는 데 10분이면 돼.|나는 10분이 필요해|I need ten minutes|준비하는 데|to get ready|씻고 옷 입고 나갈 채비를 하는 전 과정을 말합니다.
+Off to a good start|출발이 좋은|오늘은 출발이 좋네.|오늘은 ~네|Today is|출발이 좋은|off to a good start|하루나 프로젝트의 시작이 순조로울 때 씁니다.
+Tidy up|정돈하다|손님 오기 전에 내 방을 정돈해야 해.|나는 내 방을 정돈해야 해|I need to tidy up my room|손님이 오기 전에|before the guests arrive|닦는 청소보다 물건을 제자리에 두는 정리에 가깝습니다.
+Do the dishes|설거지하다|오늘 밤 설거지는 네 차례야.|네 차례야|It's your turn|오늘 밤 설거지할|to do the dishes tonight|wash the dishes도 맞지만 일상에서는 do the dishes를 많이 씁니다.
+Take out the trash|쓰레기를 내다 버리다|나가는 길에 쓰레기 좀 버려 줄래?|쓰레기 좀 버려 줄래|Can you take out the trash|나가는 길에|on your way out?|throw away는 휴지통에 넣는 것, take out은 집 밖에 내놓는 것입니다.
+Pile up|쌓이다|빨래가 또 쌓이고 있어.|빨래가 쌓이고 있어|The laundry is piling up|또|again|빨래, 일, 고지서처럼 미뤄 둔 것이 쌓일 때 씁니다.
+Put away|제자리에 치우다|다 쓰면 가위 좀 제자리에 둬.|가위 좀 제자리에 둬|Please put away the scissors|다 쓰면|when you're done|쓰고 난 물건을 원래 자리에 넣을 때 씁니다.
+Wipe down|싹 닦다|나는 요리 후에 항상 조리대를 닦아.|나는 항상 조리대를 닦아|I always wipe down the counter|요리 후에|after cooking|표면 전체를 천으로 훑어 닦는 느낌입니다.
+Fall behind on|~이 밀리다|나 집안일이 밀렸어.|나는 밀렸어|I've fallen behind|집안일이|on my chores|공부, 일, 집안일이 계획보다 뒤처졌을 때 씁니다.
+Spotless|티 하나 없이 깨끗한|부엌이 정말 티 하나 없이 깨끗해.|부엌이 ~해 보여|The kitchen looks|정말 티 하나 없이 깨끗한|absolutely spotless|얼룩(spot) 하나 없다는 뜻으로 very clean보다 훨씬 강합니다.
+Wiped|녹초가 된|긴 하루를 보내고 나 완전 녹초야.|나 완전 녹초야|I'm completely wiped|긴 하루를 보내고|after that long day|very tired보다 훨씬 구어적입니다. wiped out이라고도 합니다.
+Crash|쓰러져 자다|나 집에 오자마자 소파에서 뻗었어.|나는 소파에서 뻗었어|I crashed on the couch|집에 오자마자|as soon as I got home|너무 피곤해서 바로 잠들 때 씁니다.
+Doze off|깜빡 졸다|나 회의 중에 깜빡 졸았어.|나는 깜빡 졸았어|I dozed off|회의 중에|during the meeting|의도하지 않게 스르르 잠들 때 씁니다.
+Take a nap|낮잠 자다|나 20분만 낮잠 잘게.|나 낮잠 잘게|I'm going to take a nap|20분 동안|for twenty minutes|짧은 낮잠은 power nap이라고도 합니다.
+Recharge my batteries|재충전하다|나는 재충전할 시간이 좀 필요해.|나는 시간이 좀 필요해|I need some time|재충전할|to recharge my batteries|쉬면서 기운을 되찾는다는 뜻으로 사람에게도 씁니다.
+Burned out|번아웃이 온|나 일 때문에 번아웃이 왔어.|나는 번아웃이 왔어|I'm burned out|일 때문에|from work|하루 피곤한 것이 아니라 오래 쌓여 지친 상태입니다.
+Sleep like a baby|푹 자다|나 어젯밤에 아기처럼 푹 잤어.|나는 푹 잤어|I slept like a baby|어젯밤에|last night|sleep well보다 생생한 표현입니다.
+Toss and turn|뒤척이다|나 밤새 뒤척였어.|나는 뒤척였어|I tossed and turned|밤새|all night|잠이 안 와서 계속 자세를 바꿀 때 씁니다.
+Make my day|하루를 행복하게 하다|네 문자 덕분에 정말 기분 좋았어.|네 문자가|Your text|정말 내 하루를 행복하게 했어|really made my day|작은 친절이나 칭찬에 고마움을 전할 때 좋습니다.
+Over the moon|날아갈 듯 기쁜|그녀는 그 소식에 날아갈 듯 기뻐해.|그녀는 날아갈 듯 기뻐해|She's over the moon|그 소식에|about the news|합격, 임신, 결혼처럼 큰 기쁨에 어울립니다.
+In a good mood|기분이 좋은|너 오늘 기분 좋아 보인다.|너 ~해 보여|You seem|오늘 기분이 좋은|in a good mood today|반대는 in a bad mood입니다.
+Look on the bright side|긍정적인 면을 보다|긍정적으로 봐, 이제 쉴 수 있잖아.|긍정적인 면을 봐|Look on the bright side,|이제 쉴 수 있잖아|you can rest now|안 좋은 상황에서 위로할 때 씁니다.
+Can't wait|몹시 기대되다|나 이번 주말이 너무 기다려져.|나는 너무 기다려져|I can't wait|이번 주말이|for this weekend|뒤에 동사가 오면 can't wait to go처럼 to를 씁니다.
+Pumped|잔뜩 신난|나 콘서트 때문에 완전 신났어.|나 완전 신났어|I'm so pumped|콘서트 때문에|for the concert|excited보다 에너지가 넘치는 구어체입니다.
+Brighten up|환하게 하다|꽃은 정말 방을 환하게 해 줘.|꽃은 정말|Flowers really|방을 환하게 해|brighten up a room|공간뿐 아니라 사람의 표정이나 하루에도 씁니다.
+On cloud nine|구름 위에 뜬 듯 행복한|그는 일주일 내내 행복에 취해 있어.|그는 구름 위에 떠 있어|He's been on cloud nine|일주일 내내|all week|사랑이나 큰 성취로 들떠 있을 때 씁니다.
+Feel down|기분이 처지다|나 요즘 기분이 좀 처져.|나는 기분이 좀 처져|I've been feeling down|요즘|lately|depressed는 무거운 말이라 가벼운 우울감에는 feel down이 좋습니다.
+Get on my nerves|신경을 긁다|저 소리가 진짜 신경에 거슬려.|저 소리가 진짜|That noise is really|신경에 거슬려|getting on my nerves|반복되는 소리나 습관이 짜증 날 때 씁니다.
+Have a rough day|힘든 하루를 보내다|나 직장에서 힘든 하루를 보냈어.|나는 힘든 하루를 보냈어|I had a rough day|직장에서|at work|hard day보다 '일이 꼬였다'는 느낌이 있습니다.
+Vent|속마음을 쏟아 내다|나 그냥 너한테 하소연 좀 해야겠어.|나 그냥 하소연해야겠어|I just need to vent|너한테|to you|해결책이 아니라 들어 주기만 바랄 때 딱 맞는 말입니다.
+Bottle up|속으로 삭이다|감정을 속으로 삭이지 마.|속으로 삭이지 마|Don't bottle up|네 감정을|your feelings|병에 담고 뚜껑을 닫듯 감정을 숨기는 모습입니다.
+Not in the mood|그럴 기분이 아닌|나 지금 농담할 기분 아니야.|나 그럴 기분 아니야|I'm not in the mood|농담할|for jokes|뒤에 for + 명사나 to + 동사를 붙입니다.
+Get to me|마음을 흔들다|그의 말에 신경 쓰지 마.|두지 마|Don't let|그의 말이 너를 흔들게|his comments get to you|남의 말이 자꾸 마음에 걸릴 때 씁니다.
+Snap out of it|기분을 털어 내다|나 이 기분에서 벗어나야 해.|나는 벗어나야 해|I need to snap out|이 기분에서|of this mood|멍하거나 우울한 상태에서 확 빠져나온다는 뜻입니다.
+Hang out|어울려 놀다|이번 토요일에 놀래?|놀래|Do you want to hang out|이번 토요일에|this Saturday?|어른끼리 play라고 하면 어색합니다. hang out을 쓰세요.
+Be free|시간이 비다|너 내일 저녁에 시간 돼?|너 시간 돼|Are you free|내일 저녁에|tomorrow evening?|Do you have time보다 간단하고 자연스럽습니다.
+Be up for|~할 마음이 있다|나는 뭐든 좋아.|나는 좋아|I'm up for|뭐든|anything|제안에 '난 할 마음 있어'라고 답할 때 씁니다.
+Work for you|시간이 맞다|3시 괜찮아?|3시가 ~해|Does three o'clock|너한테 맞아|work for you?|약속 시간을 물을 때 가장 무난한 표현입니다.
+Swing by|잠깐 들르다|나 퇴근 후에 잠깐 들를게.|내가 잠깐 들를게|I'll swing by|퇴근 후에|after work|visit보다 가볍고 짧은 방문입니다.
+Meet up|만나다|6시쯤 만나자.|만나자|Let's meet up|6시쯤|around six|친구와 약속해서 만날 때 meet보다 편한 느낌입니다.
+Pencil in|일단 일정에 넣다|금요일로 일단 적어 둘게.|너를 일단 적어 둘게|I'll pencil you in|금요일로|for Friday|연필로 적듯 나중에 바뀔 수 있는 약속입니다.
+Play it by ear|상황 봐서 정하다|그냥 상황 봐서 정하자.|그냥 상황 봐서 하자|Let's just play it|귀로 듣듯이|by ear|미리 정하지 않고 그때 가서 정하자는 뜻입니다.
+Rain check|다음으로 미룸|저녁은 다음으로 미뤄도 될까?|다음으로 미뤄도 될까|Can I take a rain check|저녁은|on dinner?|초대를 거절하면서 다음 기회를 남기는 말입니다.
+Something came up|일이 생기다|미안, 갑자기 일이 생겼어.|미안, 일이 생겼어|Sorry, something came up|막판에|at the last minute|구체적인 이유를 말하지 않고 양해를 구할 때 씁니다.
+Flake on|약속을 바람맞히다|그는 또 나를 바람맞혔어.|그는 바람맞혔어|He flaked|나를 또|on me again|약속을 자주 깨는 사람은 flaky하다고 합니다.
+Push back|일정을 뒤로 미루다|회의를 4시로 미룰 수 있을까?|회의를 미룰 수 있을까|Can we push back the meeting|4시로|to four?|postpone보다 회화에서 훨씬 자주 들립니다.
+Call off|취소하다|비 때문에 그들은 경기를 취소했어.|그들은 경기를 취소했어|They called off the game|비 때문에|because of the rain|행사나 계획을 공식적으로 취소할 때 씁니다.
+Bail|갑자기 빠지다|그녀는 한 시간 전에 빠져 버렸어.|그녀는 우리한테서 빠졌어|She bailed on us|한 시간 전에|an hour before|하기로 한 일에서 갑자기 빠질 때 쓰는 구어체입니다.
+Make it to|참석하다|나 너희 파티에 못 갈 것 같아.|나 못 갈 것 같아|I don't think I can make it|너희 파티에|to your party|can't go보다 부드럽게 참석이 어렵다고 말합니다.
+Up in the air|아직 미정인|우리 계획은 아직 미정이야.|우리 계획은 아직|Our plans are still|미정이야|up in the air|공중에 떠 있듯 결정되지 않은 상태입니다.
+Eat out|외식하다|오늘 밤은 외식하자.|외식하자|Let's eat out|오늘 밤은|tonight|dine out은 격식 있는 말, 일상에서는 eat out입니다.
+Order in|배달시키다|그냥 배달시키고 영화나 보자.|그냥 배달시키고|Let's just order in|영화 보자|and watch a movie|집에서 배달 음식을 시켜 먹는다는 뜻입니다.
+Starving|배고파 죽겠는|나 배고파 죽겠어, 뭐 좀 먹자.|나 배고파 죽겠어|I'm starving,|그러니 뭐 좀 먹자|so let's get some food|very hungry를 과장해서 말하는 일상 표현입니다.
+Have a craving for|몹시 당기다|나 매운 게 당겨.|나는 당기는 게 있어|I have a craving|매운 것이|for something spicy|갑자기 특정 음식이 먹고 싶을 때 씁니다.
+Split the bill|나눠 내다|우리 계산은 나눠서 할까?|우리 계산을 나눌까|Should we split the bill|반반으로|in half?|더치페이는 콩글리시입니다. split the bill을 쓰세요.
+On me|내가 사는|오늘 점심은 내가 살게.|점심은 ~야|Lunch is|오늘 내가 사는 것|on me today|I'll pay보다 자연스럽게 한턱낸다는 말입니다.
+Leftovers|남은 음식|남은 음식 싸 갈 수 있을까요?|싸 갈 수 있을까요|Can I get a box|남은 음식을 위한|for the leftovers?|식당에서 포장 용기를 부탁하는 가장 흔한 말입니다.
+Hit the spot|딱 원하던 맛이다|그 국물이 정말 딱이었어.|그 국물이 정말|That soup really|딱이었어|hit the spot|먹고 싶던 것을 먹어 만족스러울 때 씁니다.
+To die for|끝내주게 맛있는|거기 치즈케이크는 끝내줘.|그들의 치즈케이크는|Their cheesecake is|끝내줘|to die for|아주 맛있거나 갖고 싶은 것을 과장해서 말합니다.
+Bland|싱거운, 밍밍한|이건 소금 없으면 맛이 좀 밍밍해.|이건 좀 밍밍해|This is a little bland|소금 없으면|without salt|맛이 약하다고 할 때 no taste보다 자연스럽습니다.
+From scratch|처음부터 직접|그녀는 소스를 처음부터 직접 만들었어.|그녀는 소스를 만들었어|She made the sauce|처음부터 직접|from scratch|시판 제품을 쓰지 않고 재료부터 만드는 것입니다.
+Go bad|상하다|우유가 상한 것 같아.|~인 것 같아|I think|우유가 상한|the milk went bad|음식이 상할 때는 rot보다 go bad를 씁니다.
+Throw together|뚝딱 만들다|내가 샐러드 하나 금방 만들게.|내가 샐러드를 뚝딱 만들게|I'll throw together a salad|금방|real quick|있는 재료로 대충 빨리 만든다는 뜻입니다.
+Mouth-watering|군침 도는|저 냄새는 정말 군침 돌아.|저 냄새는|That smell is|정말 군침 돌아|absolutely mouth-watering|음식의 냄새나 모습이 식욕을 자극할 때 씁니다.
+Acquired taste|먹다 보면 좋아지는 맛|고수는 먹다 보면 익숙해지는 맛이야.|고수는 ~야|Cilantro is|먹다 보면 익숙해지는 맛|an acquired taste|처음엔 낯설어도 점점 좋아지는 것에 씁니다. 사람이나 음악에도 써요.
+Stuffed|배가 꽉 찬|난 배불러서 디저트는 못 먹겠어.|난 배가 너무 꽉 찼어|I'm too stuffed|디저트를 먹기엔|for dessert|I'm full보다 더 배부른 상태입니다.
+Window shopping|아이쇼핑|우리는 그냥 아이쇼핑 중이야.|우리는 그냥 ~하는 중이야|We're just|아이쇼핑|window shopping|eye shopping은 콩글리시입니다.
+Try on|입어 보다|이거 더 큰 사이즈로 입어 봐도 돼요?|이거 입어 봐도 돼요|Can I try this on|더 큰 사이즈로|in a bigger size?|옷, 신발, 안경을 걸쳐 볼 때 on을 꼭 붙입니다.
+A steal|거저나 다름없는 것|20달러면 그 재킷은 거저야.|20달러면|For twenty dollars,|그 재킷은 거저야|that jacket is a steal|훔친 것처럼 싸게 샀다는 뜻의 칭찬입니다.
+Rip-off|바가지|물 한 병에 8달러라니 완전 바가지다.|물 한 병에 8달러라니|Eight dollars for water|완전 바가지야|is a total rip-off|터무니없이 비쌀 때 expensive보다 강한 말입니다.
+Splurge on|큰맘 먹고 쓰다|나 큰맘 먹고 새 노트북을 샀어.|나는 큰맘 먹고 썼어|I splurged|새 노트북에|on a new laptop|평소보다 비싼 것을 즐기려고 살 때 씁니다.
+Go with|~을 고르다|나는 파란 걸로 할게.|나는 ~로 할게|I'll go|파란 것으로|with the blue one|메뉴나 물건을 최종 선택할 때 choose보다 자연스럽습니다.
+On sale|할인 중인|이 신발은 50% 할인 중이었어.|이 신발은 할인 중이었어|These shoes were on sale|50퍼센트|for fifty percent off|for sale은 '판매용', on sale은 '할인 중'입니다.
+Shop around|여러 곳을 비교하다|사기 전에 여러 군데 비교해 봐.|여러 군데 비교해 봐|Shop around|사기 전에|before you buy|가격과 조건을 여러 가게에서 비교한다는 뜻입니다.
+Broke|돈이 한 푼도 없는|나 월급날까지 빈털터리야.|나는 빈털터리야|I'm broke|월급날까지|until payday|poor는 가난한 형편, broke는 지금 돈이 없는 상태입니다.
+Cost an arm and a leg|엄청 비싸다|콘서트 티켓은 엄청 비쌌어.|콘서트 티켓은|The concert tickets|엄청 비쌌어|cost an arm and a leg|팔과 다리를 내줄 만큼 비싸다는 과장입니다.
+Make ends meet|겨우 먹고살다|그는 먹고살려고 두 가지 일을 해.|그는 두 가지 일을 해|He works two jobs|먹고살려고|to make ends meet|수입과 지출의 끝을 겨우 맞춘다는 뜻입니다.
+On a budget|예산이 빠듯한|우리는 이번 달에 예산이 빠듯해.|우리는 예산이 빠듯해|We're on a tight budget|이번 달에|this month|정해진 돈 안에서 아껴 써야 할 때 씁니다.
+Chip in|조금씩 보태다|우리 다 같이 그녀 선물에 돈을 보탰어.|우리 다 돈을 보탰어|We all chipped in|그녀 선물에|for her gift|돈뿐 아니라 일손을 보탤 때도 씁니다.
+Cut back on|줄이다|나 배달 음식 좀 줄여야 해.|나는 줄여야 해|I need to cut back|배달 음식을|on takeout|지출, 커피, 단것을 줄일 때 씁니다.
+Pay off|다 갚다|나 드디어 학자금 대출을 다 갚았어.|나 드디어 다 갚았어|I finally paid off|학자금 대출을|my student loans|빚을 끝까지 갚는다는 뜻입니다. '성과가 나다'는 뜻도 있습니다.
+Worth it|그만한 가치가 있는|비쌌지만 그만한 가치가 있었어.|비쌌지만|It was expensive,|그만한 가치가 있었어|but worth it|돈, 시간, 노력이 아깝지 않을 때 씁니다.
+Give a ride|차로 태워 주다|역까지 좀 태워 줄 수 있어?|나 좀 태워 줄 수 있어|Can you give me a ride|역까지|to the station?|영국에서는 give me a lift라고 합니다.
+Pick up|차로 데리러 가다|내가 7시에 데리러 갈게.|내가 데리러 갈게|I'll pick you up|7시에|at seven|반대로 내려 주는 것은 drop off입니다.
+Drop off|내려 주다|저 모퉁이에서 내려 줘.|나 내려 줘|Drop me off|저 모퉁이에|at that corner|사람뿐 아니라 물건을 맡길 때도 씁니다.
+Stuck in traffic|차가 막혀 꼼짝 못 하는|나 고속도로에서 차가 막혀 갇혔어.|나는 차가 막혀 갇혔어|I'm stuck in traffic|고속도로에서|on the highway|늦을 때 가장 자주 쓰는 이유입니다.
+Take a shortcut|지름길로 가다|공원을 통해 지름길로 가자.|지름길로 가자|Let's take a shortcut|공원을 통해|through the park|일을 쉽게 하려고 편법을 쓸 때는 cut corners입니다.
+Hop on|올라타다|시내 가는 다음 버스를 타.|다음 버스를 타|Hop on the next bus|시내로 가는|to downtown|버스, 자전거, 통화에 가볍게 올라탈 때 씁니다.
+Miss my stop|내릴 곳을 지나치다|나 핸드폰 보다가 내릴 역을 지나쳤어.|나 내릴 역을 지나쳤어|I missed my stop|핸드폰 보다가|because I was on my phone|지하철이나 버스에서 못 내렸을 때 씁니다.
+On my way|가는 중인|나 지금 너희 집으로 가는 중이야.|나 가는 중이야|I'm on my way|너희 집으로|to your place|도착하는 중이라고 알릴 때 문자로도 많이 씁니다.
+Hit the road|길을 나서다|우리 해 뜨기 전에 출발해야 해.|우리 출발해야 해|We should hit the road|해 뜨기 전에|before sunrise|차로 여행을 떠날 때 잘 어울립니다.
+Off the beaten path|사람들이 잘 모르는|나는 사람들이 잘 모르는 곳을 좋아해.|나는 장소들을 좋아해|I love places|사람들 발길이 드문|off the beaten path|관광객이 많지 않은 숨은 장소를 말합니다.
+Travel light|짐을 가볍게 하고 다니다|나는 항상 짐을 가볍게 하고 다녀.|나는 항상 노력해|I always try|짐을 가볍게 다니려고|to travel light|짐을 최소한으로 줄인 여행을 뜻합니다.
+Get away|훌쩍 떠나다|나 며칠 동안 어디 좀 떠나고 싶어.|나는 떠나고 싶어|I want to get away|며칠 동안|for a few days|일상에서 벗어난 짧은 여행은 a getaway입니다.
+Jet-lagged|시차로 피곤한|나 아직 비행 때문에 시차 적응이 안 됐어.|나 아직 시차로 피곤해|I'm still jet-lagged|비행 때문에|from the flight|명사로는 jet lag입니다. I have jet lag라고도 합니다.
+Tourist trap|관광객 바가지 장소|그 시장은 완전 관광객용 바가지야.|그 시장은|That market is|완전 관광객용 바가지야|a total tourist trap|비싸고 볼 것 없는 유명 장소를 말합니다.
+Bucket list|죽기 전에 할 일 목록|아이슬란드는 내 버킷 리스트 1순위야.|아이슬란드는 맨 위에 있어|Iceland is at the top|내 버킷 리스트의|of my bucket list|여행지와 도전에 모두 씁니다.
+See the sights|명소를 구경하다|우리는 하루 종일 명소를 구경했어.|우리는 하루를 보냈어|We spent the day|명소를 구경하며|seeing the sights|sightseeing을 동사처럼 풀어 쓴 표현입니다.
+Pouring|비가 퍼붓는|지금 밖에 비가 퍼붓고 있어.|비가 퍼붓고 있어|It's pouring|지금 밖에|outside right now|raining cats and dogs보다 실제로 훨씬 자주 씁니다.
+Cool down|시원해지다|해가 지면 시원해질 거야.|시원해질 거야|It'll cool down|해가 지면|after sunset|날씨뿐 아니라 화가 가라앉을 때도 씁니다.
+Bundle up|옷을 껴입다|밖에 엄청 추우니까 따뜻하게 껴입어.|따뜻하게 껴입어|Bundle up|밖에 엄청 추우니까|because it's freezing outside|겨울에 상대를 챙기는 다정한 말입니다.
+Clear up|날씨가 개다|점심때까지는 날이 갤 거야.|날이 갤 거야|It should clear up|점심때까지는|by noon|피부나 오해가 좋아질 때도 씁니다.
+Boiling|푹푹 찌는|이 방은 여름에 푹푹 쪄.|이 방은 푹푹 쪄|This room is boiling|여름에|in the summer|very hot을 과장한 말입니다. 반대는 freezing입니다.
+Muggy|후텁지근한|오늘은 산책하기엔 너무 후텁지근해.|오늘은 너무 후텁지근해|It's too muggy today|산책하기엔|for a walk|한국 여름처럼 덥고 습한 날씨에 딱 맞습니다.
+Get caught in|~을 갑자기 만나다|나 집에 오는 길에 비를 만났어.|나는 비를 만났어|I got caught in the rain|집에 오는 길에|on my way home|비, 교통체증, 거짓말에 '걸렸다'는 느낌입니다.
+Around the corner|코앞으로 다가온|봄이 바로 코앞이야.|봄이 바로|Spring is right|코앞이야|around the corner|시험이나 휴일이 곧 다가올 때도 씁니다.
+Under the weather|몸이 좀 안 좋은|나 오늘 몸이 좀 안 좋아.|나는 ~한 느낌이야|I'm feeling a little|오늘 몸이 안 좋은|under the weather today|심각하지 않게 아플 때 I'm sick보다 부드럽습니다.
+Come down with|병에 걸리다|나 감기에 걸리려나 봐.|나 걸리려나 봐|I think I'm coming down|감기에|with a cold|증상이 막 시작될 때 씁니다.
+Go around|병이 돌다|요즘 학교에 독감이 돌고 있어.|독감이 돌고 있어|The flu is going around|학교에|at school|병이나 소문이 퍼질 때 씁니다.
+Throw up|토하다|나 토할 것 같아.|나 ~할 것 같아|I feel like|토할|I'm going to throw up|vomit은 의학적인 말, 일상에서는 throw up입니다.
+Pull a muscle|근육을 다치다|나 상자를 들다가 근육을 다쳤어.|나는 근육을 다쳤어|I pulled a muscle|상자를 들다가|lifting a box|운동이나 무거운 물건 때문에 근육이 늘어났을 때 씁니다.
+Shake off|떨쳐 내다|나 이 감기가 안 떨어져.|나는 떨쳐 낼 수가 없어|I can't shake off|이 감기를|this cold|감기나 나쁜 기분이 오래갈 때 씁니다.
+Back on my feet|다시 회복한|그녀는 수술 후에 다시 회복했어.|그녀는 다시 회복했어|She's back on her feet|수술 후에|after the surgery|병이나 경제적 어려움에서 일어섰을 때 씁니다.
+Take it easy|무리하지 않다|의사가 며칠은 무리하지 말랬어.|의사가 말했어|The doctor told me|며칠은 무리하지 말라고|to take it easy for a few days|헤어질 때 '잘 지내'라는 인사로도 씁니다.
+Work out|운동하다|나는 일주일에 세 번 운동해.|나는 운동해|I work out|일주일에 세 번|three times a week|헬스장 운동은 exercise보다 work out이 자연스럽습니다.
+Get in shape|몸을 만들다|나 여름 전에 몸 좀 만들고 싶어.|나는 몸을 만들고 싶어|I want to get in shape|여름 전에|before summer|이미 좋은 상태라면 be in shape입니다.
+Out of shape|체력이 떨어진|나 계단 하나도 못 오를 만큼 체력이 떨어졌어.|나는 체력이 너무 떨어졌어|I'm too out of shape|계단을 오르기엔|for the stairs|운동 부족으로 숨이 찰 때 씁니다.
+Break a sweat|땀을 흘리다|그녀는 땀 한 방울 안 흘리고 끝냈어.|그녀는 끝냈어|She finished|땀 한 방울 안 흘리고|without breaking a sweat|아주 쉽게 해냈다는 비유로도 씁니다.
+Work up an appetite|입맛이 돌게 하다|나 그 등산 덕분에 배가 엄청 고파졌어.|나 정말 배가 고파졌어|I really worked up an appetite|그 등산에서|on that hike|운동 후 배고플 때 쓰는 표현입니다.
+Warm up|준비 운동을 하다|뛰기 전에 꼭 준비 운동을 해.|꼭 준비 운동을 해|Always warm up|뛰기 전에|before you run|반대로 마무리 운동은 cool down입니다.
+Feel the burn|근육이 타는 느낌이 들다|나 벌써 다리가 불타는 것 같아.|나 벌써 타는 게 느껴져|I can already feel the burn|다리에|in my legs|운동 효과가 느껴질 때 쓰는 말입니다.
+Fall off the wagon|결심이 무너지다|나 휴가 동안 다이어트가 무너졌어.|나는 결심이 무너졌어|I fell off the wagon|휴가 동안|during the holidays|끊었던 습관으로 돌아갔을 때 씁니다. 다시 시작하면 get back on입니다.
+Tell me about it|내 말이 그 말이야|내 말이, 나도 지쳤어.|내 말이|Tell me about it,|나도 지쳤어|I'm exhausted too|'말해 줘'가 아니라 깊이 공감한다는 뜻입니다.
+Same here|나도 마찬가지야|나도, 요즘 진짜 바빴어.|나도|Same here,|나 진짜 바빴어|I've been so busy|Me too보다 조금 더 대화체인 맞장구입니다.
+You can say that again|정말 그래|진짜 그래, 거기 진짜 추웠어.|진짜 그래|You can say that again,|거기 진짜 추웠어|it was freezing in there|'다시 말해도 될 만큼 맞다'는 강한 동의입니다.
+I hear you|무슨 말인지 알아|이해해, 그건 억울하지.|이해해|I hear you,|그건 정말 불공평해|that's really unfair|상대 감정을 알아준다는 공감 표현입니다.
+Makes sense|말이 되다|그렇게 말하니까 이해가 되네.|이해가 되네|That makes sense|그렇게 말하니까|when you put it that way|설명을 듣고 납득했을 때 씁니다.
+Been there|나도 겪어 봤어|나도 겪어 봐서 그 기분 알아.|나도 겪어 봤어|I've been there,|그래서 그 기분 알아|so I know the feeling|상대의 힘든 상황에 경험으로 공감할 때 씁니다.
+No wonder|어쩐지|어쩐지 네가 그렇게 피곤하더라.|어쩐지|No wonder|네가 그렇게 피곤하더라|you're so tired|이유를 알고 나서 '그럴 만하네'라고 할 때 씁니다.
+Fair enough|그럴 만하네|그래, 그건 네 선택이지.|그럴 만하네|Fair enough,|그건 네 선택이야|it's your choice|완전히 동의하지 않아도 상대 말을 인정할 때 씁니다.
+On the same page|생각이 같은|우리 이 건은 생각이 같은 것 같아.|우리 ~인 것 같아|I think we're|이 건에 대해 생각이 같은|on the same page about this|회의에서 서로 이해가 같은지 확인할 때도 씁니다.
+See eye to eye|의견이 맞다|우리는 정치에서는 의견이 안 맞아.|우리는 의견이 안 맞아|We don't see eye to eye|정치에 대해|on politics|주로 부정문으로 '의견이 다르다'고 할 때 씁니다.
+I'm with you|네 말에 동의해|이 건은 나도 네 편이야.|나도 네 편이야|I'm with you|이 건에서는|on this one|agree보다 '같은 편'이라는 느낌이 강합니다.
+Have a point|일리가 있다|시간 문제는 네 말이 일리 있어.|네 말이 일리 있어|You have a point|시간에 대해서는|about the timing|반대 의견도 부드럽게 인정할 때 좋습니다.
+Beg to differ|생각이 다르다|미안하지만 나는 생각이 달라.|미안하지만|I'm sorry, but|나는 생각이 달라|I beg to differ|정중하거나 살짝 장난스럽게 반대할 때 씁니다.
+Go along with|따르다|나는 그냥 네 계획을 따를게.|나는 그냥 따를게|I'll just go along|네 계획을|with your plan|적극 찬성은 아니어도 따라 준다는 뜻입니다.
+Not my thing|내 취향이 아닌|공포 영화는 별로 내 취향이 아니야.|공포 영화는 ~야|Horror movies are|별로 내 취향이 아닌|not really my thing|don't like보다 부드러운 거절입니다.
+Agree to disagree|서로 다름을 인정하다|그냥 의견이 다르다고 치자.|그냥 하자|Let's just agree|의견이 다른 걸로|to disagree|논쟁을 끝낼 때 쓰는 평화로운 말입니다.
+No way|말도 안 돼|말도 안 돼, 그게 진짜 있었다고?|말도 안 돼|No way,|그게 진짜 있었다고?|that actually happened?|놀랐을 때 가장 먼저 나오는 말입니다.
+Blow my mind|깜짝 놀라게 하다|그 결말은 완전 충격이었어.|그 결말이|That ending|완전히 날 놀라게 했어|completely blew my mind|놀라우면서 감탄스러운 것에 씁니다.
+Out of the blue|느닷없이|그녀가 난데없이 나한테 전화했어.|그녀가 나한테 전화했어|She called me|난데없이|out of the blue|예고 없이 일어난 일에 씁니다.
+Catch off guard|허를 찌르다|그 질문에 나는 정말 당황했어.|그 질문이 나를|That question really|당황하게 했어|caught me off guard|준비 안 된 상태에서 놀랐을 때 씁니다.
+You're kidding|농담이지|설마, 그가 일을 그만뒀다고?|설마|You're kidding,|그가 일을 그만뒀다고?|he quit his job?|Really?보다 놀람이 큽니다.
+Jump out of my skin|간 떨어질 뻔하다|나 간 떨어질 뻔했어.|나는 거의|I almost|간 떨어졌어|jumped out of my skin|갑자기 깜짝 놀란 순간을 과장합니다.
+Speechless|할 말을 잃은|솔직히 나 지금 할 말을 잃었어.|솔직히 나는|I'm honestly|지금 할 말을 잃었어|speechless right now|감동과 충격 모두에 씁니다.
+See it coming|예상하다|나는 그게 올 줄 전혀 몰랐어.|나는 전혀 못 봤어|I did not see|그게 오는 걸|that coming|뜻밖의 전개에 놀랐을 때 쓰는 통째 표현입니다.
+Do me a favor|부탁을 들어주다|부탁 하나 하고 나중에 전화해 줄래?|부탁 하나 들어줄래|Can you do me a favor|그리고 나중에 전화해 줄래|and call me later?|본론 전에 부탁이 있다고 알리는 말입니다.
+Give a hand|도와주다|이 가방들 좀 도와줄래?|나 좀 도와줄래|Can you give me a hand|이 가방들 좀|with these bags?|help보다 일상에서 부드럽게 들립니다.
+Cover for|대신 맡아 주다|금요일에 내 근무 좀 대신해 줄래?|나 대신해 줄래|Can you cover for me|금요일에|on Friday?|근무나 자리를 대신해 줄 때 씁니다.
+Keep an eye on|지켜봐 주다|내 가방 좀 잠깐 봐 줄래?|봐 줄래|Could you keep an eye|내 가방을 잠깐|on my bag for a second?|카페에서 자리를 비울 때 유용합니다.
+Count on|믿고 의지하다|넌 언제든 나를 믿어도 돼.|넌 언제든 믿어도 돼|You can always count|나를|on me|꼭 도와주겠다는 약속의 말입니다.
+Lend an ear|귀 기울여 주다|그녀는 언제나 귀 기울여 들어 줘.|그녀는 언제나 준비돼 있어|She's always ready|귀 기울여 줄|to lend an ear|고민을 들어 주는 사람을 칭찬할 때 씁니다.
+Pull some strings|인맥을 쓰다|그가 우리 표를 구하려고 인맥을 썼어.|그가 인맥을 썼어|He pulled some strings|우리 표를 구하려고|to get us tickets|아는 사람의 힘을 빌려 일을 해결할 때 씁니다.
+Go out of your way|일부러 애쓰다|나 때문에 일부러 애쓸 필요 없어.|일부러 애쓸 필요 없어|You don't have to go out of your way|나를 위해|for me|상대의 큰 수고를 고마워하거나 말릴 때 씁니다.
+Owe you one|신세를 지다|도와줘서 고마워, 내가 신세 졌네.|도와줘서 고마워|Thanks for the help,|내가 신세 졌네|I owe you one|다음에 갚겠다는 가벼운 약속입니다.
+Means a lot|큰 의미가 있다|그건 나한테 정말 큰 의미가 있어.|그건 정말 큰 의미야|That really means a lot|나한테|to me|진심으로 고마울 때 thank you보다 깊습니다.
+My bad|내 잘못이야|내 잘못이야, 내가 날짜를 헷갈렸어.|내 잘못이야|My bad,|내가 날짜를 헷갈렸어|I mixed up the dates|가벼운 실수에만 쓰세요. 큰 잘못에는 I'm sorry를 씁니다.
+Make it up to|만회하다|내가 저녁 사서 만회할게.|내가 너한테 만회할게|I'll make it up to you|저녁으로|with dinner|미안한 일을 다른 것으로 갚겠다는 말입니다.
+No hard feelings|나쁜 감정 없음|우리 사이에 나쁜 감정은 없길 바라.|나쁜 감정 없길 바라|I hope there are no hard feelings|우리 사이에|between us|다툼이나 경쟁 뒤에 관계를 정리하는 말입니다.
+Don't mention it|별말씀을|별말씀을, 도와줘서 기뻐.|별말씀을|Don't mention it,|도와줘서 기뻐|I'm happy to help|You're welcome 대신 쓰는 다정한 대답입니다.
+It's the thought that counts|마음이 중요하다|걱정 마, 마음이 중요한 거지.|걱정 마|Don't worry,|마음이 중요한 거야|it's the thought that counts|선물이 작거나 실수가 있어도 고맙다는 뜻입니다.
+Appreciate it|고맙게 생각하다|네가 도와준 거 전부 정말 고마워.|나 정말 고마워|I really appreciate|네 모든 도움에|all your help|thank는 사람, appreciate는 행동을 목적어로 씁니다.
+Make up my mind|마음을 정하다|나 대학에 대해 아직 결정을 못 했어.|나 마음을 못 정했어|I can't make up my mind|대학에 대해|about college|decide보다 고민하는 느낌이 있습니다.
+Sleep on it|하룻밤 생각해 보다|대답하기 전에 하룻밤 생각해 볼게.|하룻밤 생각해 볼게|Let me sleep on it|대답하기 전에|before I answer|큰 결정을 바로 하지 않을 때 좋은 말입니다.
+On the fence|결정을 못 하고 망설이는|나 이사 갈지 아직 망설이고 있어.|나 아직 망설이고 있어|I'm still on the fence|이사에 대해|about moving|울타리 위에 앉아 어느 쪽도 못 고른 모습입니다.
+Go for it|한번 해 봐|정말 원하면 한번 해 봐.|정말 원하면|If you really want it,|한번 해 봐|go for it|도전을 응원하는 짧고 강한 말입니다.
+Up to you|너에게 달린|어디로 갈지는 네가 정해.|네가 정해|It's up to you|우리가 어디로 갈지는|where we go|선택권을 상대에게 넘길 때 씁니다.
+Second thoughts|다시 생각해 봄|나 그 직장에 대해 다시 생각하게 돼.|나 다시 생각하게 돼|I'm having second thoughts|그 직장에 대해|about the job|이미 정한 일이 흔들릴 때 씁니다.
+Go with my gut|직감을 따르다|이번에는 내 직감을 따를 거야.|나는 따를 거야|I'm going to go|이번에는 내 직감을|with my gut this time|논리보다 느낌을 믿는다는 뜻입니다.
+Weigh the pros and cons|장단점을 따지다|우리는 먼저 장단점을 따져 봐야 해.|우리는 따져 봐야 해|We should weigh|먼저 장단점을|the pros and cons first|신중하게 비교해 결정할 때 씁니다.
+In no time|금방|우리 금방 도착할 거야.|우리 도착할 거야|We'll be there|금방|in no time|생각보다 빨리 끝난다는 뜻입니다.
+Once in a while|가끔|나는 가끔 정크 푸드를 먹어.|나는 정크 푸드를 먹어|I eat junk food|가끔|once in a while|sometimes보다 드문 느낌입니다.
+Once in a blue moon|아주 드물게|그는 아주 드물게 나한테 전화해.|그는 나한테 전화해|He calls me|아주 드물게|once in a blue moon|거의 없는 일을 재미있게 말합니다.
+Around the clock|24시간 내내|그 팀은 24시간 내내 일했어.|그 팀은 일했어|The team worked|24시간 내내|around the clock|쉬지 않고 계속된다는 뜻입니다.
+Lose track of time|시간 가는 줄 모르다|나 게임하다가 시간 가는 줄 몰랐어.|나 시간 가는 줄 몰랐어|I lost track of time|게임하다가|playing games|늦은 이유를 말할 때 자주 씁니다.
+About time|이제야, 진작 했어야지|이제야 네가 나타났네.|이제야|It's about time|네가 나타났네|you showed up|기다린 일이 드디어 일어났을 때 씁니다.
+For good|영원히|그녀는 그 도시를 영영 떠났어.|그녀는 그 도시를 떠났어|She left the city|영영|for good|forever와 같지만 '이번엔 완전히'라는 느낌입니다.
+Sooner or later|언젠가는|그는 언젠가 알게 될 거야.|그는 알게 될 거야|He'll find out|언젠가는|sooner or later|결국 일어날 일이라는 뜻입니다.
+In a rush|급한|미안, 나 지금 좀 급해.|미안, 나는 좀 급해|Sorry, I'm in a rush|지금|right now|in a hurry와 같은 뜻입니다.
+Take your time|천천히 하다|천천히 해, 서두를 것 없어.|천천히 해|Take your time,|서두를 것 없어|there's no rush|상대를 편하게 해 주는 말입니다.
+At the last minute|막판에|그는 항상 막판에 짐을 싸.|그는 항상 짐을 싸|He always packs|막판에|at the last minute|마감 직전에 하는 습관을 말할 때 씁니다.
+Step on it|속도를 내다|서둘러, 안 그러면 기차를 놓칠 거야.|속도를 내|Step on it|안 그러면 기차를 놓칠 거야|or we'll miss the train|가속 페달을 밟으라는 데서 온 말입니다.
+Cut it close|아슬아슬하게 하다|우리 비행기 시간에 너무 아슬아슬해.|우리 너무 아슬아슬해|We're cutting it close|우리 비행기에|for our flight|시간이나 돈이 겨우 맞을 때 씁니다.
+Hang in there|조금만 버티다|조금만 버텨, 거의 금요일이야.|조금만 버텨|Hang in there,|거의 금요일이야|it's almost Friday|힘든 사람에게 건네는 흔한 응원입니다.
+Drag on|질질 끌다|그 회의는 두 시간이나 질질 끌었어.|그 회의는 질질 끌었어|The meeting dragged on|두 시간이나|for two hours|지루하게 길어질 때 씁니다.
+Time flies|시간이 빨리 가다|즐거울 때는 시간이 빨리 가.|시간이 빨리 가|Time flies|즐거울 때는|when you're having fun|통째로 외워 두면 바로 쓸 수 있습니다.
+Slip my mind|깜빡하다|그녀 생일을 완전히 깜빡했어.|그녀의 생일이|Her birthday completely|내 머리에서 빠져나갔어|slipped my mind|I forgot보다 부드럽게 변명할 때 좋습니다.
+Mix up|헷갈려 바꾸다|나 항상 그 쌍둥이를 헷갈려.|나는 항상 헷갈려|I always mix up|그 쌍둥이를|the twins|두 가지를 서로 바꿔 생각할 때 씁니다.
+Drop the ball|실수로 일을 놓치다|예약 건은 내가 실수했어.|내가 실수했어|I dropped the ball|예약 건에서|on the reservation|맡은 일을 제대로 못 했다고 인정할 때 씁니다.
+By accident|실수로|나 실수로 네 메시지를 지웠어.|나 네 메시지를 지웠어|I deleted your message|실수로|by accident|반대는 on purpose입니다.
+Put my foot in my mouth|말실수하다|나 저녁 자리에서 또 말실수했어.|나 말실수했어|I put my foot in my mouth|또 저녁 자리에서|again at dinner|상대를 불편하게 하는 말을 했을 때 씁니다.
+Learn the hard way|쓰라린 경험으로 배우다|나 그거 호되게 배웠어.|나 그거 배웠어|I learned that|호된 경험으로|the hard way|직접 고생하고 깨달았다는 뜻입니다.
+Jump to conclusions|성급히 단정하다|아직 성급하게 단정하지 말자.|단정하지 말자|Let's not jump|아직 결론으로|to conclusions yet|증거 없이 판단하지 말자는 뜻입니다.
+Honest mistake|악의 없는 실수|그건 그냥 악의 없는 실수였어.|그건 그냥|It was just|악의 없는 실수였어|an honest mistake|일부러 한 것이 아니라고 말할 때 씁니다.
+Figure out|알아내다|나 이걸 어떻게 고칠지 알아내야 해.|나는 알아내야 해|I need to figure out|이걸 어떻게 고칠지|how to fix this|원어민 대화에서 가장 자주 나오는 구동사 중 하나입니다.
+Sort out|정리해 해결하다|비자 문제부터 해결하자.|해결하자|Let's sort out|먼저 비자 문제를|the visa issue first|엉킨 문제를 하나씩 정리하는 느낌입니다.
+Look into|알아보다|제가 바로 알아볼게요.|제가 알아볼게요|I'll look into it|바로|right away|고객 응대와 업무에서 아주 자주 씁니다.
+Get to the bottom of|진상을 밝히다|우리는 이 일의 진상을 밝혀야 해.|우리는 바닥까지 가야 해|We need to get to the bottom|이 일의|of this|원인을 끝까지 파헤친다는 뜻입니다.
+Quick fix|임시방편|그건 임시방편일 뿐, 해결책이 아니야.|그건 임시방편일 뿐|That's just a quick fix|해결책이 아니야|not a solution|근본 해결이 아닌 빠른 처치를 말합니다.
+Do the trick|효과가 있다|이 테이프면 될 거야.|이 테이프가|This tape should|효과를 낼 거야|do the trick|간단한 방법으로 문제가 풀릴 때 씁니다.
+Back to square one|원점으로 돌아간|음, 다시 원점이네.|음, 우리는 돌아왔어|Well, we're back|원점으로|to square one|시도가 실패해 처음부터 해야 할 때 씁니다.
+Troubleshoot|문제 원인을 찾아 고치다|제가 와이파이 문제를 해결하는 걸 도와드릴게요.|제가 도와드릴게요|I can help you|와이파이 문제를 찾아 고치는 걸|troubleshoot the Wi-Fi|기기 문제를 하나씩 점검해 고칠 때 씁니다.
+Text back|답장하다|그는 나한테 답장을 안 했어.|그는 답장을 안 했어|He never texted me back|어제 이후로|after yesterday|전화는 call back, 문자는 text back입니다.
+Blow up my phone|연락을 퍼붓다|우리 엄마가 아침 내내 폰에 연락을 퍼부었어.|우리 엄마가 내 폰을 터뜨렸어|My mom has been blowing up my phone|아침 내내|all morning|전화와 문자가 쉴 새 없이 올 때 씁니다.
+Break up|통화가 끊겨 들리다|네 목소리가 끊겨, 다시 전화할게.|네 목소리가 끊겨|You're breaking up,|다시 전화할게|I'll call you back|사람 사이 이별이 아니라 통화 품질 이야기입니다.
+Put on speaker|스피커폰으로 돌리다|모두 들을 수 있게 스피커로 돌릴게.|스피커로 돌릴게|I'll put you on speaker|모두 들을 수 있게|so everyone can hear|통화 중 예의로 미리 알릴 때 씁니다.
+About to die|배터리가 곧 나갈|내 휴대폰 곧 꺼지려고 해.|내 휴대폰이 곧|My phone is about|꺼지려고 해|to die|배터리가 없다고 할 때 phone과 die를 함께 씁니다.
+Leave on read|읽고 답을 안 하다|그녀가 이틀째 내 문자를 읽씹했어.|그녀가 나를 읽씹했어|She left me on read|이틀째|for two days|읽음 표시만 뜨고 답이 없을 때 쓰는 요즘 말입니다.
+Butt-dial|실수로 전화를 걸다|미안, 내가 실수로 전화했나 봐.|미안, ~했나 봐|Sorry, I must have|너한테 실수로 전화한|butt-dialed you|주머니 속에서 전화가 걸렸을 때 씁니다.
+Keep me posted|계속 소식을 알려 주다|상황이 어떻게 되는지 계속 알려 줘.|계속 알려 줘|Keep me posted|어떻게 되는지|on how it goes|업무와 일상 모두에서 씁니다.
+Binge-watch|몰아 보다|나 어젯밤에 그 시즌을 통째로 몰아 봤어.|나는 시즌을 통째로 몰아 봤어|I binge-watched the whole season|어젯밤에|last night|여러 편을 한 번에 볼 때 쓰는 말입니다.
+Hooked on|푹 빠진|나 이 새 드라마에 완전 빠졌어.|나 완전 빠졌어|I'm totally hooked|이 새 드라마에|on this new show|낚싯바늘에 걸리듯 헤어 나오지 못하는 모습입니다.
+No spoilers|스포일러 금지|스포 하지 마, 나 아직 안 봤어.|스포 하지 마|No spoilers,|나 아직 안 봤어|I haven't seen it yet|결말을 말하려는 친구를 막을 때 씁니다.
+Live up to the hype|기대에 부응하다|그 영화는 정말 소문만큼 좋았어.|그 영화는 정말|The movie really|소문에 부응했어|lived up to the hype|기대에 못 미치면 didn't live up to the hype입니다.
+On the edge of my seat|손에 땀을 쥐는|나 내내 손에 땀을 쥐고 봤어.|나는 손에 땀을 쥐었어|I was on the edge of my seat|내내|the whole time|긴장감 넘치는 영화나 경기에 씁니다.
+Worth the watch|볼 만한|느리지만 꼭 볼 만해.|느리지만|It's slow, but|확실히 볼 만해|definitely worth the watch|추천할 때 간단히 쓰기 좋습니다.
+Cliffhanger|궁금증을 남기는 결말|그건 엄청 궁금하게 끝났어.|그건 끝났어|It ended|엄청 궁금한 결말로|on a huge cliffhanger|다음 편이 궁금하게 끊길 때 씁니다.
+Give it away|미리 밝히다|예고편이 결말을 다 알려 버렸어.|예고편이|The trailer totally|결말을 밝혀 버렸어|gave away the ending|비밀이나 답을 실수로 드러낼 때 씁니다.
+Get into|~에 빠지기 시작하다|나 최근에 사진에 빠졌어.|나는 최근에 빠졌어|I recently got into|사진에|photography|be into는 이미 좋아하는 상태, get into는 시작입니다.
+Pick up a hobby|취미를 시작하다|나 올해 새 취미를 시작하고 싶어.|나는 새 취미를 시작하고 싶어|I want to pick up a new hobby|올해|this year|언어나 습관을 자연스럽게 익힐 때도 pick up을 씁니다.
+Have a knack for|재주가 있다|그녀는 요리에 재주가 있어.|그녀는 재주가 있어|She has a knack|요리에|for cooking|배우지 않아도 타고난 솜씨를 말합니다.
+Get the hang of|요령을 익히다|나 이제 슬슬 감을 잡고 있어.|나는 슬슬 감을 잡고 있어|I'm finally getting the hang|이것의|of this|새로운 기술에 익숙해질 때 씁니다.
+Dabble in|조금 해 보다|나 대학 때 그림을 조금 해 봤어.|나는 그림을 조금 해 봤어|I dabbled in painting|대학 때|in college|전문가는 아니고 가볍게 해 봤다는 뜻입니다.
+Right up my alley|딱 내 취향인|이 게임은 딱 내 취향이야.|이 게임은 바로|This game is right|내 취향이야|up my alley|내 관심사나 능력에 꼭 맞을 때 씁니다.
+Down the rabbit hole|정신없이 빠져든|나 어젯밤 유튜브에 정신없이 빠져들었어.|나는 정신없이 빠져들었어|I went down a rabbit hole|어젯밤 유튜브에서|on YouTube last night|검색하다가 끝없이 파고들 때 씁니다.
+Take up|새로 시작하다|우리 아빠는 은퇴 후에 골프를 시작했어.|우리 아빠는 골프를 시작했어|My dad took up golf|은퇴 후에|after he retired|취미나 운동을 정식으로 시작할 때 씁니다.
+Lazy day|빈둥거리는 날|나는 집에서 빈둥거리는 하루가 필요해.|나는 빈둥거리는 하루가 필요해|I need a lazy day|집에서|at home|아무 계획 없이 쉬는 날을 말합니다.
+Stay in|집에 있다|오늘 밤은 그냥 집에 있고 싶어.|그냥 집에 있고 싶어|I just want to stay in|오늘 밤은|tonight|반대는 go out입니다.
+Let loose|마음껏 즐기다|우리는 시험 끝나고 드디어 마음껏 놀았어.|우리는 드디어 마음껏 놀았어|We finally let loose|시험 끝나고|after finals|긴장을 풀고 신나게 노는 모습입니다.
+Have a blast|신나게 놀다|우리는 해변에서 정말 신나게 놀았어.|우리는 신나게 놀았어|We had a blast|해변에서|at the beach|have fun보다 훨씬 즐거웠다는 뜻입니다.
+Veg out|멍하니 쉬다|나 오늘은 그냥 TV 앞에서 멍때리고 싶어.|나는 그냥 멍하니 쉬고 싶어|I just want to veg out|TV 앞에서|in front of the TV|채소처럼 가만히 있는다는 재미있는 말입니다.
+Get some fresh air|바람을 쐬다|나가서 바람 좀 쐬자.|나가서|Let's go outside|바람 좀 쐬자|and get some fresh air|답답하거나 머리가 아플 때 씁니다.
+Night out|저녁 외출|우리 오늘은 저녁에 놀러 나갈 자격이 있어.|우리는 자격이 있어|We deserve|친구들과 저녁 외출할|a night out with friends|저녁에 나가서 노는 시간 자체를 말합니다.
+Make the most of|최대한 활용하다|남은 주말을 최대한 즐기자.|최대한 즐기자|Let's make the most|남은 주말을|of the weekend|주어진 시간이나 기회를 알차게 쓴다는 뜻입니다.
+Go way back|알고 지낸 지 오래되다|그녀와 나는 정말 오래된 사이야.|그녀와 나는|She and I|정말 오래된 사이야|go way back|오래된 친구를 소개할 때 씁니다.
+Hit it off|금방 친해지다|우리는 첫날부터 바로 친해졌어.|우리는 바로 친해졌어|We hit it off|첫날부터|on the first day|처음 만났는데 마음이 잘 맞을 때 씁니다.
+Have my back|내 편이 되어 주다|고마워, 넌 항상 내 편이 되어 줘.|고마워|Thanks,|넌 항상 내 편이 되어 줘|you always have my back|뒤를 지켜 준다는 뜻입니다. I've got your back은 '내가 있잖아'입니다.
+Drift apart|서서히 멀어지다|우리는 졸업 후에 서서히 멀어졌어.|우리는 서서히 멀어졌어|We drifted apart|졸업 후에|after graduation|싸우지 않고 자연스럽게 멀어진 관계에 씁니다.
+Keep in touch|계속 연락하다|네가 이사 가도 계속 연락하자.|계속 연락하자|Let's keep in touch|네가 이사 간 뒤에도|after you move|헤어질 때 하는 가장 자연스러운 인사입니다.
+Third wheel|눈치 없이 낀 사람|나는 데이트에 낀 사람이 되고 싶지 않아.|나는 되고 싶지 않아|I don't want to be|너희 데이트에 낀 사람이|a third wheel on your date|커플 사이에 낀 한 사람을 말합니다.
+Inside joke|우리끼리만 아는 농담|미안, 그건 우리끼리만 아는 농담이야.|미안, 그건 ~야|Sorry, it's|우리끼리만 아는 농담|just an inside joke|설명해도 남들은 안 웃긴 농담입니다.
+Tag along|따라가다|나도 따라가도 돼?|~해도 돼|Do you mind if|내가 따라가도|I tag along?|초대받지 않은 자리에 같이 가도 되는지 물을 때 씁니다.
+Come across as|~한 인상을 주다|그는 처음엔 차가운 인상을 줘.|그는 차가운 인상을 줘|He comes across as cold|처음에는|at first|실제 성격과 다를 수 있는 겉인상을 말합니다.
+Down-to-earth|소탈한|그녀는 유명한 사람치고 정말 소탈해.|그녀는 정말 소탈해|She's really down-to-earth|유명한 사람치고|for a famous person|잘난 척하지 않고 편안한 사람을 칭찬할 때 씁니다.
+Give off a vibe|분위기를 풍기다|그는 정말 편안한 분위기를 풍겨.|그는 분위기를 풍겨|He gives off|정말 편안한 분위기를|a really calm vibe|사람과 장소의 느낌을 말할 때 자주 씁니다.
+Warm up to|점점 마음을 열다|고양이가 나한테 점점 마음을 열고 있어.|고양이가 마음을 열고 있어|The cat is warming up|나한테|to me|처음엔 서먹하다가 친해지는 과정을 말합니다.
+Rub the wrong way|거슬리다|그의 말투가 나한테는 좀 거슬렸어.|그의 말투가|His tone kind of|나를 거슬리게 했어|rubbed me the wrong way|딱히 이유 없이 불쾌할 때 씁니다.
+Judge a book by its cover|겉만 보고 판단하다|겉모습만 보고 판단하지 마.|책을 판단하지 마|Don't judge a book|표지만 보고|by its cover|사람과 물건 모두에 쓰는 유명한 표현입니다.
+Easy to talk to|말이 잘 통하는|네 룸메이트는 정말 말하기 편하더라.|네 룸메이트는|Your roommate is|정말 말하기 편해|so easy to talk to|편안한 사람을 칭찬하는 자연스러운 말입니다.
+Read the room|분위기를 파악하다|그는 정말 분위기 파악 좀 해야 해.|그는 정말 ~해야 해|He really needs|분위기를 파악해야|to read the room|눈치 없는 행동을 지적할 때 씁니다.
+Ask out|데이트 신청하다|그가 드디어 그녀에게 커피 마시자고 데이트 신청했어.|그가 드디어 그녀에게 데이트 신청했어|He finally asked her out|커피 마시자고|for coffee|사람은 ask와 out 사이에 넣습니다.
+Have butterflies|가슴이 두근거리다|나 데이트 전에 가슴이 두근거렸어.|나 가슴이 두근거렸어|I had butterflies in my stomach|데이트 전에|before our date|긴장과 설렘을 함께 나타냅니다.
+Have chemistry|서로 끌리다|둘 사이엔 분명히 뭔가 통해.|둘은 분명히|Those two definitely|서로 끌림이 있어|have chemistry|연인뿐 아니라 배우나 팀의 호흡에도 씁니다.
+Set up with|소개해 주다|내 친구가 자기 사촌을 나한테 소개해 줬어.|내 친구가 나를 소개해 줬어|My friend set me up|자기 사촌에게|with her cousin|소개팅을 주선할 때 씁니다.
+Play hard to get|튕기다|그녀는 그냥 튕기는 거야.|그녀는 그냥 ~하는 거야|I think she's just|튕기는|playing hard to get|좋아하면서 일부러 쉽게 마음을 안 보일 때 씁니다.
+Make the first move|먼저 다가가다|가끔은 네가 먼저 다가가야 해.|가끔은 네가 해야 해|Sometimes you have to|먼저 다가가기를|make the first move|고백이나 연락을 먼저 할 때 씁니다.
+Fall head over heels|홀딱 반하다|그는 그녀에게 홀딱 반했어.|그는 홀딱 반했어|He fell head over heels|그녀에게|for her|단순히 좋아하는 것보다 훨씬 깊이 빠진 상태입니다.
+Go on a date|데이트하러 가다|우리 지난 금요일에 첫 데이트를 했어.|우리 첫 데이트를 했어|We went on our first date|지난 금요일에|last Friday|have a date보다 go on a date가 자연스럽습니다.
+Mixed signals|헷갈리는 신호|그는 계속 나한테 헷갈리는 신호를 보내.|그는 계속 나한테 보내|He keeps sending me|헷갈리는 신호를|mixed signals|좋아하는지 아닌지 모르게 행동할 때 씁니다.
+Lead on|희망을 주며 끌다|관심 없으면 그를 희망 고문하지 마.|그를 희망 고문하지 마|Don't lead him on|관심 없으면|if you're not interested|마음이 없는데 있는 것처럼 행동할 때 씁니다.
+Take a break|잠시 거리를 두다|우리 잠시 시간을 갖기로 했어.|우리는 결정했어|We decided|서로 잠시 떨어져 있기로|to take a break from each other|연애에서는 '잠시 헤어져 있자'는 뜻입니다.
+Take things slow|천천히 진행하다|우리는 지금은 천천히 만나 보고 있어.|우리는 천천히 진행하고 있어|We're taking things slow|지금은|for now|관계를 서두르지 않는다는 뜻입니다.
+Not meant to be|인연이 아닌|아마 그냥 인연이 아니었나 봐.|아마 그냥 ~였나 봐|Maybe it just|인연이 아닌|wasn't meant to be|헤어진 사람을 위로할 때 자주 씁니다.
+On the rocks|위태로운|그들의 결혼은 한동안 위태로웠어.|그들의 결혼은 위태로웠어|Their marriage has been on the rocks|한동안|for a while|배가 바위에 걸린 듯 깨질 위기의 관계입니다.
+Get cold feet|겁이 나서 망설이다|그는 결혼식 직전에 겁이 났어.|그는 겁이 났어|He got cold feet|결혼식 직전에|right before the wedding|큰일을 앞두고 갑자기 자신이 없어질 때 씁니다.
+Settle for|적당히 만족하다|그보다 못한 것에 만족하지 마.|만족하지 마|Don't settle|그보다 못한 것에|for less than that|더 나은 것을 포기하고 타협할 때 씁니다.
+Get into it|말다툼하다|그들은 돈 때문에 또 싸웠어.|그들은 또 싸웠어|They got into it again|돈 때문에|over money|argue보다 가볍고 회화적인 표현입니다.
+Pick a fight|시비를 걸다|그는 항상 자기 형에게 시비를 걸어.|그는 항상 시비를 걸어|He's always picking a fight|자기 형에게|with his brother|일부러 싸움을 만드는 행동입니다.
+Give the silent treatment|말을 안 하며 무시하다|그녀는 이틀째 나한테 말을 안 해.|그녀는 나한테 말을 안 하고 있어|She's been giving me the silent treatment|이틀째|for two days|화가 나서 일부러 대답하지 않는 것입니다.
+Blow out of proportion|일을 부풀리다|너는 이걸 너무 크게 부풀리고 있어.|너는 이걸 부풀리고 있어|You're blowing this|실제보다 크게|out of proportion|작은 일을 큰일처럼 만들 때 씁니다.
+Snap at|쏘아붙이다|아까 너한테 쏘아붙여서 미안해.|미안해|I'm sorry|아까 너한테 쏘아붙여서|I snapped at you earlier|순간적으로 날카롭게 말했을 때 씁니다.
+Push my buttons|일부러 화나게 하다|그는 나를 어떻게 화나게 하는지 정확히 알아.|그는 정확히 알아|He knows exactly|나를 어떻게 화나게 하는지|how to push my buttons|상대의 약점을 건드려 자극할 때 씁니다.
+Have it out|터놓고 따지다|나 드디어 룸메이트와 터놓고 따졌어.|나 드디어 터놓고 따졌어|I finally had it out|룸메이트와|with my roommate|쌓인 불만을 직접 말로 풀 때 씁니다.
+Cross the line|선을 넘다|그 농담은 정말 선을 넘었어.|그 농담은 정말|That joke really|선을 넘었어|crossed the line|받아들일 수 없는 말이나 행동에 씁니다.
+Clear the air|오해를 풀다|우리 앉아서 오해를 풀어야 해.|우리 앉아서|We should sit down|오해를 풀어야 해|and clear the air|답답한 공기를 맑게 하듯 솔직히 이야기하는 것입니다.
+Bury the hatchet|화해하고 잊다|그들은 드디어 몇 년 만에 화해했어.|그들은 드디어 화해했어|They finally buried the hatchet|몇 년 만에|after years|오래된 싸움을 끝낼 때 씁니다.
+Get it off my chest|속을 털어놓다|나 그냥 이 얘기를 털어놔야 했어.|나 그냥 필요했어|I just needed|이걸 털어놓는 게|to get this off my chest|마음속 짐을 말하고 나면 후련하다는 느낌입니다.
+Hold a grudge|앙심을 품다|그녀는 앙심을 품는 사람이 아니야.|그녀는 그런 사람이 아니야|She's not the type|앙심을 품는|to hold a grudge|지난 일을 계속 담아 두는 것을 말합니다.
+Hear out|끝까지 들어 주다|화내기 전에 내 말 좀 끝까지 들어 줘.|내 말 좀 끝까지 들어 줘|Please hear me out|화내기 전에|before you get mad|중간에 끊지 말고 들어 달라고 부탁할 때 씁니다.
+Meet halfway|서로 양보하다|이 문제에서 우리 서로 조금씩 양보할 수 있을까?|우리 서로 양보할 수 있을까|Can we meet halfway|이 문제에서|on this?|각자 반씩 다가가 타협하자는 뜻입니다.
+Patch things up|관계를 회복하다|나 우리 언니와 관계를 회복하고 싶어.|나 관계를 회복하고 싶어|I want to patch things up|우리 언니와|with my sister|구멍 난 옷을 깁듯 관계를 고치는 모습입니다.
+Water under the bridge|이미 지난 일|걱정 마, 다 지난 일이야.|걱정 마|Don't worry,|다 지난 일이야|it's all water under the bridge|이제 신경 쓰지 않는다고 용서할 때 씁니다.
+Take after|닮다|너 정말 엄마를 닮았어.|너 정말 닮았어|You really take after|네 엄마를|your mom|외모와 성격 모두에 씁니다.
+Run in the family|집안 내력이다|큰 키는 우리 집안 내력이야.|큰 키는|Being tall|우리 집안 내력이야|runs in the family|재능, 병, 습관처럼 물려받은 것에 씁니다.
+Black sheep|집안의 별종|나는 항상 우리 집안의 별종이었어.|나는 항상 별종이었어|I've always been the black sheep|우리 집안의|of my family|가족 중에서 혼자 다른 길을 가는 사람입니다.
+Close-knit|끈끈한|우리는 아주 끈끈한 가족이야.|우리는 ~야|We're|아주 끈끈한 가족|a very close-knit family|가족뿐 아니라 동네나 팀에도 씁니다.
+Raise|키우다|할머니가 나를 혼자 키우셨어.|할머니가 나를 키우셨어|My grandma raised me|혼자서|on her own|grow up은 '자라다', raise는 '키우다'입니다.
+Spoil|버릇없게 다 해 주다|조부모님은 항상 간식을 주며 나를 오냐오냐하셨어.|조부모님은 항상 나를 오냐오냐했어|My grandparents always spoiled me|간식으로|with snacks|사랑이 넘쳐 원하는 걸 다 해 줄 때 씁니다.
+Get together|한자리에 모이다|우리 가족은 명절마다 모여.|우리 가족은 모여|My family gets together|명절마다|every holiday|명사로 a get-together는 가벼운 모임입니다.
+Follow in the footsteps|발자취를 따르다|그는 아버지의 뒤를 따랐어.|그는 발자취를 따랐어|He followed in the footsteps|그의 아버지의|of his father|부모와 같은 직업이나 길을 택할 때 씁니다.
+Laid-back|느긋한|우리 상사는 마감에 꽤 느긋해.|우리 상사는 꽤 느긋해|My boss is pretty laid-back|마감에 대해|about deadlines|편안하고 까다롭지 않은 성격입니다.
+Stubborn as a mule|고집이 아주 센|그는 규칙에 관해선 고집불통이야.|그는 고집불통이야|He's as stubborn as a mule|규칙에 관해서는|about rules|노새처럼 꿈쩍도 하지 않는다는 비유입니다.
+Wear your heart on your sleeve|감정을 숨기지 않다|그녀는 항상 감정을 다 드러내.|그녀는 항상|She always|감정을 다 드러내|wears her heart on her sleeve|마음이 겉으로 다 보이는 사람에게 씁니다.
+Social butterfly|사교적인 사람|네 동생은 파티에서 완전 인싸더라.|네 동생은 완전 인싸야|Your sister is such a social butterfly|파티에서|at parties|이 사람 저 사람과 잘 어울리는 사람입니다.
+Control freak|통제하려 드는 사람|나는 여행 계획에서는 통제광이야.|나는 좀 통제광이야|I'm kind of a control freak|여행 계획에서는|about travel plans|모든 걸 자기 방식대로 해야 하는 사람입니다.
+Set in his ways|자기 방식이 굳은|우리 할아버지는 자기 방식이 굳으셨어.|우리 할아버지는|My grandpa is|꽤 자기 방식이 굳으셨어|pretty set in his ways|나이가 들어 습관을 안 바꾸는 사람에게 씁니다.
+Go with the flow|흐름에 맡기다|나는 여행할 때 그냥 흐름에 맡겨.|나는 그냥 흐름에 맡겨|I just go with the flow|여행할 때|when I travel|계획 없이 상황에 맞춰 편하게 가는 태도입니다.
+Thick-skinned|쉽게 상처받지 않는|이 일을 하려면 멘탈이 강해야 해.|너는 멘탈이 강해야 해|You have to be thick-skinned|이 일을 하려면|for this job|비난에 끄떡없는 사람입니다. 반대는 thin-skinned입니다.
+Spill the tea|소문을 풀다|어서, 어젯밤 이야기 좀 풀어 봐.|어서, 썰 좀 풀어|Come on, spill the tea|어젯밤에 대한|about last night|tea는 요즘 '재미있는 소문'을 뜻합니다.
+Behind my back|뒤에서 몰래|그녀가 뒤에서 내 얘기를 하고 있었어.|그녀가 내 얘기를 하고 있었어|She was talking about me|뒤에서|behind my back|앞에서는 티 내지 않고 몰래 하는 행동에 씁니다.
+Word gets around|소문이 퍼지다|작은 사무실에서는 소문이 빨리 퍼져.|소문이 빨리 퍼져|Word gets around fast|작은 사무실에서는|in a small office|word가 '소문, 소식'이라는 뜻으로 쓰입니다.
+Hear through the grapevine|소문으로 듣다|나 네가 이사 간다고 소문으로 들었어.|나 소문으로 들었어|I heard through the grapevine|네가 이사 간다고|that you're moving|누구에게 들었는지 말하지 않을 때 좋습니다.
+Stir up drama|분란을 일으키다|그는 직장에서 분란 일으키는 걸 좋아해.|그는 분란 일으키는 걸 좋아해|He loves stirring up drama|직장에서|at work|일부러 갈등을 만드는 사람에게 씁니다.
+Mind your own business|남 일에 신경 끄다|그녀는 자기 일에나 신경 써야 해.|그녀는 ~해야 해|She should really|자기 일에나 신경 쓰기를|mind her own business|직접 말하면 꽤 강한 말이니 조심하세요.
+Two-faced|앞뒤가 다른|그는 이 일에 대해 정말 앞뒤가 달라.|그는 정말 앞뒤가 달라|He's being so two-faced|이 일에 대해|about this|앞에서 하는 말과 뒤에서 하는 말이 다른 사람입니다.
+Take with a grain of salt|적당히 걸러 듣다|그가 하는 말은 적당히 걸러 들어.|그가 하는 말은 받아들여|Take what he says|적당히 걸러서|with a grain of salt|다 믿지는 말라고 조언할 때 씁니다.
+Let the cat out of the bag|비밀을 누설하다|누가 파티 비밀을 누설했어?|누가 비밀을 누설했어|Who let the cat out of the bag|파티에 대한|about the party?|실수로 비밀을 말해 버렸을 때 씁니다.
+Keep it to yourself|혼자만 알고 있다|지금은 이거 너만 알고 있어.|이거 너만 알고 있어|Keep this to yourself|지금은|for now|비밀로 해 달라고 부탁할 때 씁니다.
+My lips are sealed|입 꾹 다물게|걱정 마, 나 입 꾹 다물게.|걱정 마|Don't worry,|나 입 꾹 다물게|my lips are sealed|비밀을 지키겠다는 약속의 말입니다.
+Come clean|솔직히 털어놓다|그는 드디어 돈에 대해 솔직히 털어놨어.|그는 드디어 솔직히 털어놨어|He finally came clean|돈에 대해|about the money|숨기던 잘못을 고백할 때 씁니다.
+Between you and me|우리끼리 얘긴데|우리끼리 얘긴데, 나 그만둘 거야.|우리끼리 얘긴데|Between you and me,|나 그만둘 거야|I'm quitting|비밀 이야기를 꺼내기 전에 붙입니다.
+Let slip|무심코 말해 버리다|그녀가 임신했다는 말을 무심코 해 버렸어.|그녀가 무심코 말해 버렸어|She let it slip|자기가 임신했다고|that she's pregnant|의도하지 않게 입 밖으로 나온 말에 씁니다.
+On the down low|조용히, 몰래|우리 이거 조용히 하자.|우리 이거 유지하자|Let's keep this|조용히|on the down low|친구 사이에서 쓰는 편한 말입니다. DL로 줄이기도 합니다.
+Keep a straight face|웃음을 참다|나 그 거짓말 하면서 웃음을 못 참았어.|나 웃음을 못 참았어|I couldn't keep a straight face|그 거짓말을 하면서|while telling that lie|장난이나 서프라이즈를 숨길 때 씁니다.
+Get started|시작하다|다 왔으니 시작합시다.|시작합시다|Let's get started|다 왔으니|since everyone's here|회의나 수업을 여는 가장 자연스러운 말입니다.
+Touch base|잠깐 연락해 상황을 나누다|회의 전에 잠깐 얘기 나눠요.|잠깐 얘기 나눠요|Let's touch base|회의 전에|before the meeting|짧게 상황을 공유하자는 업무 표현입니다.
+Get down to business|본론으로 들어가다|좋아요, 바로 본론으로 들어가죠.|좋아요, 갑시다|Alright, let's get|본론으로|down to business|잡담을 끝내고 일 이야기를 시작할 때 씁니다.
+Bring up to speed|최신 상황을 알려 주다|새 멤버에게 현황 좀 알려 줄래요?|~에게 현황을 알려 줄래요|Can you bring the new member|최신 상황까지|up to speed?|빠진 내용을 따라잡게 해 준다는 뜻입니다.
+Go over|훑어 검토하다|안건을 간단히 훑어봅시다.|안건을 훑어봅시다|Let's go over the agenda|간단히|real quick|서류, 계획, 숙제를 처음부터 확인할 때 씁니다.
+Circle back|나중에 다시 다루다|그건 점심 후에 다시 얘기해요.|그건 다시 얘기해요|Let's circle back to that|점심 후에|after lunch|회의에서 주제를 잠시 미룰 때 자주 씁니다.
+Sit in on|참관하다|제가 오늘 회의에 참관해도 될까요?|제가 참관해도 될까요|Could I sit in|오늘 회의에|on today's meeting?|직접 참여하지 않고 듣기만 할 때 씁니다.
+Off topic|주제에서 벗어난|우리 주제에서 좀 벗어나고 있어요.|우리는 가고 있어요|We're getting|주제에서 좀 벗어나게|a little off topic|이야기가 샐 때 부드럽게 돌리는 말입니다.
+Bring up|이야기를 꺼내다|나 회의에서 비용 문제를 꺼냈어.|나 비용 문제를 꺼냈어|I brought up the cost|회의에서|in the meeting|새로운 화제나 문제를 말할 때 씁니다.
+Chime in|끼어들어 말하다|언제든 편하게 의견을 말해 주세요.|편하게 의견을 말해 주세요|Feel free to chime in|언제든|at any time|대화에 의견을 보태도 좋다는 따뜻한 말입니다.
+Two cents|짧은 의견|그냥 제 짧은 의견을 보태자면요.|그냥 보태자면요|I'm just adding|제 짧은 의견을|my two cents|겸손하게 의견을 말할 때 씁니다.
+Play devil's advocate|일부러 반대 입장을 취하다|제가 잠깐 일부러 반대 의견을 내 볼게요.|제가 반대 의견을 내 볼게요|Let me play devil's advocate|잠깐|for a second|실제 반대가 아니라 점검을 위한 말임을 알립니다.
+Elephant in the room|모두 알지만 말하지 않는 문제|불편하지만 중요한 문제부터 이야기하죠.|이야기하죠|Let's talk about|모두가 피하는 그 문제를|the elephant in the room|다들 알면서 꺼내지 않는 문제를 말합니다.
+Bounce ideas off|의견을 떠보다|너한테 아이디어 좀 들려줘도 될까?|내 생각을 던져 봐도 될까|Can I bounce some ideas|너한테|off you?|상대 반응을 들으며 생각을 정리할 때 씁니다.
+Boil down to|결국 ~로 요약되다|결국은 돈 문제로 요약돼.|결국 전부 요약돼|It all boils down|돈으로|to money|복잡한 문제의 핵심을 한마디로 말할 때 씁니다.
+Get to the point|요점을 말하다|그냥 요점을 말해 줄래?|그냥 ~해 줄래|Could you just|요점으로 가기를|get to the point?|돌려 말하는 사람에게 씁니다. 말투를 부드럽게 하세요.
+Swamped|일이 밀려 정신없는|나 이번 주에 일이 너무 밀렸어.|나 너무 밀렸어|I'm swamped with work|이번 주에|this week|very busy보다 훨씬 생생합니다.
+On my plate|처리할 일이 있는|나 지금 할 일이 너무 많아.|나는 할 일이 너무 많아|I have too much on my plate|지금|right now|접시에 음식이 넘치듯 일이 많은 모습입니다.
+Juggle|여러 일을 동시에 하다|그녀는 학교와 알바를 동시에 해내고 있어.|그녀는 학교를 해내고 있어|She's juggling school|아르바이트와 함께|and a part-time job|공 여러 개를 돌리듯 균형을 잡는 모습입니다.
+Get bogged down|발목이 잡히다|세부 사항에 발목 잡히지 말자.|발목 잡히지 말자|Let's not get bogged down|세부 사항에|in the details|작은 일 때문에 진행이 안 될 때 씁니다.
+Pull an all-nighter|밤을 새우다|나 시험 때문에 밤을 새웠어.|나 밤을 새웠어|I pulled an all-nighter|시험 때문에|for the exam|공부나 일로 한숨도 안 잘 때 씁니다.
+Work overtime|야근하다|우리는 이번 달에 거의 매일 야근했어.|우리는 야근했어|We worked overtime|이번 달 거의 매일|almost every day this month|over working이 아니라 work overtime입니다.
+Take on|일을 맡다|너는 너무 많은 일을 맡고 있어.|너는 맡고 있어|You're taking on|너무 많은 일을|too much work|책임이나 새 프로젝트를 받아들일 때 씁니다.
+Come up for air|잠시 숨을 돌리다|나 드디어 잠깐 숨 돌릴 틈이 생겼어.|나 드디어 숨을 돌렸어|I finally came up for air|이번 주를 보내고|after this week|정신없이 일하다 잠깐 쉴 때 씁니다.
+Meet a deadline|마감을 지키다|우리는 간신히 마감을 지켰어.|우리는 간신히|We just barely|마감을 지켰어|met the deadline|못 지켰을 때는 miss the deadline입니다.
+Down to the wire|마지막 순간까지|이 프로젝트는 막판까지 갈 것 같아.|이 프로젝트는 갈 거야|This project is going|막판까지|down to the wire|끝까지 결과를 모를 때 씁니다.
+Crunch time|막바지 고비|여러분, 지금이 고비예요.|여러분, 지금은|It's officially|막바지 고비예요|crunch time, everyone|마감 직전 가장 바쁜 시기를 말합니다.
+Buy some time|시간을 벌다|그건 우리에게 시간을 좀 벌어 줄 거야.|그건 우리에게|That should|시간을 좀 벌어 줄 거야|buy us some time|결정이나 마감을 늦출 여유를 만든다는 뜻입니다.
+Wrap up|마무리하다|5시까지 이거 마무리하자.|이거 마무리하자|Let's wrap this up|5시까지|by five|회의, 촬영, 업무를 끝낼 때 씁니다.
+Put off|미루다|이거 더는 미루지 마.|이거 미루지 마|Don't put this off|더는|any longer|하기 싫어서 미룰 때 자주 씁니다.
+On track|계획대로 가는|우리 금요일에 끝내는 데 문제없이 가고 있어.|우리 계획대로 가고 있어|We're on track|금요일까지 끝내는 데|to finish by Friday|반대로 늦어지면 behind schedule입니다.
+Knock out|후딱 해치우다|점심 전에 이거 후딱 해치우자.|이거 후딱 해치우자|Let's knock this out|점심 전에|before lunch|짧은 시간에 일을 끝내 버릴 때 씁니다.
+Pull your weight|제 몫을 하다|팀에서는 모두가 자기 몫을 해야 해.|모두가 자기 몫을 해야 해|Everyone has to pull their weight|팀에서는|on a team|무임승차하지 말라고 할 때 씁니다.
+Pick up the slack|빈자리를 메우다|그녀가 아팠을 때 내가 빈자리를 메웠어.|내가 빈자리를 메웠어|I picked up the slack|그녀가 아팠을 때|when she was sick|남이 못한 일을 대신 채울 때 씁니다.
+All hands on deck|모두가 나서야 하는|오늘 밤은 모두가 나서야 해.|오늘 밤은 필요해|Tonight we need|모두가 나서는 것이|all hands on deck|바빠서 전원이 도와야 할 때 씁니다.
+Work well together|호흡이 맞다|우리 둘은 정말 호흡이 잘 맞아.|우리 둘은|The two of us|정말 호흡이 잘 맞아|work really well together|면접에서 팀워크를 말할 때도 좋습니다.
+Pass the baton|책임을 넘기다|이제 새 팀에게 넘길 때야.|이제 바통을 넘길 때야|It's time to pass the baton|새 팀에게|to the new team|이어달리기처럼 일을 넘겨주는 모습입니다.
+In good hands|믿을 만한 사람에게 맡겨진|걱정 마, 네 프로젝트는 믿을 만한 사람들이 맡았어.|걱정 마, 네 프로젝트는|Don't worry, your project is|믿을 만한 손에 있어|in good hands|안심시킬 때 쓰는 말입니다.
+Step up|나서서 책임지다|누군가 나서서 팀을 이끌어야 해.|누군가 나서야 해|Someone needs to step up|그리고 팀을 이끌어야|and lead the team|필요한 순간에 적극적으로 나설 때 씁니다.
+Team player|협력을 잘하는 사람|그들은 협력을 잘하는 사람을 찾고 있어.|그들은 찾고 있어|They're looking for|협력을 잘하는 사람을|a real team player|채용 공고와 면접에서 자주 나옵니다.
+Get back to|나중에 답을 주다|내일까지 답 드릴게요.|제가 답 드릴게요|I'll get back to you|내일까지|by tomorrow|바로 답할 수 없을 때 쓰는 필수 표현입니다.
+Follow up|후속 확인을 하다|지난 메일 관련해서 확인차 연락드려요.|후속으로 연락드려요|I'm following up|제 지난 메일에 대해|on my last email|답이 없을 때 정중하게 다시 묻는 말입니다.
+Give a heads-up|미리 알려 주다|일정 변경을 미리 알려 드리고 싶었어요.|미리 알려 드리고 싶었어요|I wanted to give you a heads-up|일정 변경에 대해|about the schedule change|문제가 생기기 전에 알려 주는 말입니다.
+In the loop|소식을 공유받는|메일로 저도 계속 공유해 주세요.|저도 계속 공유해 주세요|Please keep me in the loop|메일로|by email|반대는 out of the loop입니다.
+Loop in|대화에 참여시키다|마케팅팀도 이 건에 넣을게요.|마케팅팀을 넣을게요|I'll loop in the marketing team|이 건에|on this|메일에 사람을 참조로 넣을 때 자주 씁니다.
+Drop a line|짧게 연락하다|시내에 오면 연락 한번 줘.|연락 한번 줘|Drop me a line|시내에 오면|when you're in town|편지, 메일, 문자를 가볍게 보내라는 뜻입니다.
+Fall through the cracks|빠뜨려지다|네 메일을 놓쳐서 미안해.|네 메일이|I'm sorry your email|빠뜨려졌어|fell through the cracks|바빠서 일을 놓쳤을 때 사과하는 말입니다.
+Out of office|부재중인|저는 월요일까지 부재중일 예정입니다.|저는 부재중일 거예요|I'll be out of the office|월요일까지|until Monday|자동 응답 메일에 가장 많이 쓰는 말입니다.
+Climb the ladder|승진하다|그녀는 빠르게 승진하고 있어.|그녀는 빠르게 올라가고 있어|She's quickly climbing|회사의 사다리를|the corporate ladder|직장에서 점점 높은 자리로 가는 모습입니다.
+Dead-end job|발전이 없는 일|나는 발전 없는 일에 갇힌 느낌이야.|나는 갇힌 느낌이야|I feel stuck|발전 없는 일에|in a dead-end job|막다른 길처럼 승진이나 성장이 없는 직장입니다.
+Call it quits|그만두다|그는 10년 만에 그만두기로 했어.|그는 그만두기로 했어|He decided to call it quits|10년 만에|after ten years|일이나 관계를 끝내기로 할 때 씁니다.
+Get your foot in the door|첫발을 들이다|인턴십은 첫발을 들이는 좋은 방법이야.|인턴십은 좋은 방법이야|An internship is a great way|첫발을 들이는|to get your foot in the door|원하는 분야에 작은 기회로 들어갈 때 씁니다.
+Switch gears|방향을 바꾸다|나 방향을 바꿔서 디자인을 공부하고 싶어.|나 방향을 바꾸고 싶어|I want to switch gears|그리고 디자인을 공부하고|and study design|일이나 대화 주제를 바꿀 때 모두 씁니다.
+Step down|자리에서 물러나다|CEO는 다음 달에 물러날 거야.|CEO는 물러날 거야|The CEO is stepping down|다음 달에|next month|높은 직책에서 스스로 내려올 때 씁니다.
+Get laid off|정리 해고되다|그는 지난달에 정리 해고됐어.|그는 정리 해고됐어|He got laid off|지난달에|last month|잘못해서 잘린 것은 get fired로 구분합니다.
+Up for a promotion|승진 후보인|그녀는 올해 승진 후보에 올랐어.|그녀는 승진 후보야|She's up for a promotion|올해|this year|up for는 '~의 대상이 된'이라는 뜻입니다.
+Put yourself out there|적극적으로 나서다|너는 더 적극적으로 나서야 해.|너는 ~해야 해|You just have to|너 자신을 내보이기를|put yourself out there|거절이 두려워도 기회를 찾아 나서는 것입니다.
+Sell yourself short|자신을 과소평가하다|면접에서 너를 과소평가하지 마.|너를 과소평가하지 마|Don't sell yourself short|면접에서|in the interview|자신의 능력을 낮춰 말하는 사람에게 씁니다.
+Learn the ropes|일을 배우다|나 아직 새 직장에서 일을 배우는 중이야.|나 아직 일을 배우는 중이야|I'm still learning the ropes|새 직장에서|at my new job|처음 맡은 일의 기본을 익힐 때 씁니다.
+Think on your feet|순발력 있게 대처하다|이 일에서는 순발력이 필요해.|너는 순발력 있게 생각해야 해|You need to think on your feet|이 일에서는|in this job|갑작스러운 질문에 바로 답하는 능력입니다.
+Have what it takes|자질이 있다|나는 네가 이끌 자질이 있다고 생각해.|나는 네가 자질이 있다고 생각해|I think you have what it takes|이끌|to lead|능력과 성격을 모두 갖췄다는 칭찬입니다.
+Track record|실적|그녀는 여기서 탄탄한 실적이 있어.|그녀는 탄탄한 실적이 있어|She has a solid track record|여기서|here|과거의 성과로 능력을 증명할 때 씁니다.
+Land a job|일자리를 얻다|그가 꿈꾸던 회사에 취직했어.|그가 취직했어|He landed a job|그가 꿈꾸던 회사에|at his dream company|get보다 어렵게 따냈다는 느낌입니다.
+Good fit|잘 맞는 사람|제가 이 자리에 잘 맞는다고 생각합니다.|제가 잘 맞는다고 생각합니다|I think I'd be a good fit|이 자리에|for this role|면접 마무리에서 쓰기 좋은 문장입니다.
+Cram|벼락치기하다|나 기말 때문에 밤새 벼락치기했어.|나 밤새 벼락치기했어|I crammed all night|기말 때문에|for my final|짧은 시간에 억지로 채워 넣는 모습입니다.
+Hit the books|열심히 공부하다|나 오늘 밤엔 정말 공부해야 해.|나 정말 ~해야 해|I really need|오늘 밤 공부하기를|to hit the books tonight|study보다 '작정하고 공부한다'는 느낌입니다.
+Ace|만점에 가깝게 잘 보다|그녀는 공부도 안 하고 시험을 완벽하게 봤어.|그녀는 시험을 완벽하게 봤어|She aced the test|공부도 안 하고|without studying|시험이나 면접을 아주 잘 봤을 때 씁니다.
+Bomb|완전히 망치다|나 수학 시험 완전히 망친 것 같아.|나 ~한 것 같아|I'm pretty sure|수학 시험을 망친|I bombed my math test|요즘 미국 회화에서는 시험을 망쳤다는 뜻입니다.
+Learn by heart|외우다|나는 그 대사 전부를 외웠어.|나는 전부 외웠어|I learned the whole script|통째로|by heart|기계적으로가 아니라 완전히 익힌 느낌입니다.
+Brush up on|다시 익히다|나 여행 전에 스페인어를 다시 익혀야 해.|나 스페인어를 다시 익혀야 해|I need to brush up on my Spanish|여행 전에|before the trip|예전에 알던 것을 되살릴 때 씁니다.
+Pass with flying colors|우수한 성적으로 합격하다|그는 시험에 아주 우수하게 합격했어.|그는 시험에 합격했어|He passed the exam|우수한 성적으로|with flying colors|간신히 합격은 barely pass입니다.
+Skip class|수업을 빼먹다|나 대학 때 수업을 빼먹은 적이 없어.|나 수업을 빼먹은 적이 없어|I never skipped class|대학 때|in college|학교를 빼먹는 것은 skip school입니다.
+Get the gist|요지를 이해하다|나 그가 한 말의 요지는 이해했어.|나 요지는 이해했어|I got the gist|그가 한 말의|of what he said|세세한 내용은 몰라도 핵심은 알 때 씁니다.
+Wrap my head around|간신히 이해하다|나는 이 개념이 도무지 이해가 안 돼.|나는 도무지 이해가 안 돼|I can't wrap my head|이 개념이|around this concept|복잡하거나 믿기 힘든 것에 씁니다.
+Practice makes perfect|연습이 완벽을 만든다|계속해, 연습이 완벽을 만들어.|계속해|Keep going,|연습이 완벽을 만들어|practice makes perfect|실수해도 계속하라고 격려할 때 씁니다.
+Pick someone's brain|조언을 구하다|경력에 대해 조언 좀 구해도 될까요?|조언 좀 구해도 될까요|Can I pick your brain|경력에 대해|about your career?|전문가에게 가볍게 물어볼 때 씁니다.
+Go over my head|이해가 안 되다|그 농담은 완전히 이해 못 했어.|그 농담은 완전히|That joke went completely|내 머리 위로 지나갔어|over my head|너무 어렵거나 빨라서 못 알아들었을 때 씁니다.
+Second nature|몸에 밴 것|이제 타이핑은 나한테 몸에 배었어.|이제 타이핑은 몸에 배었어|Typing is second nature|나한테|to me now|생각하지 않아도 저절로 되는 기술에 씁니다.
+Start small|작게 시작하다|하루 한 문장으로 작게 시작해.|작게 시작해|Start small|하루 한 문장으로|with one sentence a day|습관을 만들 때 하는 흔한 조언입니다.
+Steep learning curve|처음 배우기 어려움|이 프로그램은 처음 배우기가 어려워.|이 프로그램은 가지고 있어|This software has|가파른 학습 곡선을|a steep learning curve|초반에 배울 것이 많을 때 씁니다.
+Break the ice|분위기를 풀다|그는 농담으로 분위기를 풀었어.|그는 분위기를 풀었어|He broke the ice|농담으로|with a joke|처음 만난 사람들 사이의 어색함을 없앨 때 씁니다.
+Walk through|차근차근 설명하다|제가 단계별로 설명해 드릴게요.|제가 설명해 드릴게요|Let me walk you through it|단계별로|step by step|옆에서 같이 걷듯 하나씩 알려 주는 것입니다.
+Stage fright|무대 공포증|나는 아직 발표 전에 무대 공포증이 있어.|나는 아직 무대 공포증이 있어|I still get stage fright|발표 전에|before presentations|발표, 공연, 면접에서 떨릴 때 씁니다.
+Draw a blank|머리가 하얘지다|나 갑자기 질문에 머리가 하얘졌어.|나 머리가 하얘졌어|I drew a blank|그 질문에|on that question|알던 것이 갑자기 기억나지 않을 때 씁니다.
+Speak up|크게 말하다|뒤쪽까지 들리게 조금 크게 말해 주시겠어요?|조금 크게 말해 주시겠어요|Could you speak up a little|뒤쪽 사람들을 위해|for the people in the back?|'의견을 당당히 말하다'는 뜻도 있습니다.
+Drive home|확실히 각인시키다|이 사진이 정말 핵심을 각인시켜 줘.|이 사진이 정말|This photo really|핵심을 각인시켜|drives the point home|중요한 점을 강하게 이해시킬 때 씁니다.
+Open the floor|발언 기회를 주다|이제 질문을 받겠습니다.|이제 발언 기회를 드릴게요|Now I'll open the floor|질문을 위해|to questions|발표를 끝내고 질의응답으로 넘어갈 때 씁니다.
+In a nutshell|한마디로|한마디로, 우리는 시간이 더 필요해요.|한마디로|In a nutshell,|우리는 시간이 더 필요해요|we need more time|긴 설명을 짧게 정리할 때 씁니다.
+Knock it out of the park|대성공을 거두다|너 그 발표 완전 대박이었어.|너 완전 대박이었어|You knocked it out of the park|그 발표에서|with that speech|야구 홈런에서 온 최고의 칭찬입니다.
+Come a long way|크게 발전하다|너는 작년 이후로 정말 많이 발전했어.|너는 정말 많이 발전했어|You've come a long way|작년 이후로|since last year|노력해서 달라진 사람을 칭찬할 때 씁니다.
+Pull it off|어려운 일을 해내다|나 우리가 해냈다는 게 안 믿겨.|나 안 믿겨|I can't believe|우리가 해냈다는 게|we pulled it off|될까 싶던 일을 성공했을 때 씁니다.
+Raise the bar|기준을 높이다|그들의 새 폰은 정말 기준을 높였어.|그들의 새 폰은 정말|Their new phone really|기준을 높였어|raised the bar|더 높은 수준을 보여 줄 때 씁니다.
+Go the extra mile|기대 이상으로 노력하다|그녀는 손님들을 위해 항상 한 번 더 노력해.|그녀는 항상 한 번 더 노력해|She always goes the extra mile|손님들을 위해|for her customers|해야 할 일보다 더 할 때 씁니다.
+Pat on the back|스스로 하는 칭찬|너는 스스로 칭찬해 줘도 돼.|너는 ~해도 돼|You should give|스스로에게 칭찬을|yourself a pat on the back|잘했다고 등을 두드려 주는 모습입니다.
+Second to none|최고인|여기 커피는 누구에게도 뒤지지 않아.|여기 커피는|The coffee here is|최고야|second to none|두 번째가 될 상대가 없다는 뜻입니다.
+Make a name for yourself|이름을 알리다|그는 온라인에서 이름을 알렸어.|그는 이름을 알렸어|He made a name for himself|온라인에서|online|자기 분야에서 유명해질 때 씁니다.
+Fall flat|기대에 못 미치다|내 농담은 저녁 자리에서 완전 썰렁했어.|내 농담은 완전 썰렁했어|My joke totally fell flat|저녁 자리에서|at dinner|반응이 없거나 효과가 없을 때 씁니다.
+Go down the drain|물거품이 되다|내 모든 노력이 물거품이 됐어.|내 모든 노력이|All my hard work|물거품이 됐어|went down the drain|돈, 시간, 노력이 헛될 때 씁니다.
+Bounce back|다시 일어서다|그녀는 그 실패에서 빨리 일어섰어.|그녀는 빨리 일어섰어|She bounced back quickly|그 실패에서|from that failure|공이 튀어 오르듯 회복하는 모습입니다.
+Hit rock bottom|바닥을 치다|나 작년에 바닥을 친 느낌이었어.|나 ~한 느낌이었어|I felt like|작년에 바닥을 친|I hit rock bottom last year|더 나빠질 수 없는 상태를 말합니다.
+Throw in the towel|포기하다|아직 포기하지 마.|포기하지 마|Don't throw in the towel|아직|just yet|권투에서 수건을 던져 기권하는 데서 왔습니다.
+Start over|처음부터 다시 하다|처음부터 다시 시작하자.|다시 시작하자|Let's start over|처음부터|from the beginning|관계, 숙제, 인생 모두에 씁니다.
+Live and learn|살면서 배우는 거지|뭐, 살면서 배우는 거지.|뭐, 그런 거지|Well, I guess|살면서 배우는 거야|you live and learn|실수한 뒤 가볍게 넘길 때 하는 말입니다.
+Get back up|다시 일어나다|넘어지면 그냥 다시 일어나.|넘어지면|When you fall down,|그냥 다시 일어나|just get back up|실패한 사람에게 다시 해 보라고 할 때 씁니다.
+You've got this|넌 할 수 있어|숨 쉬어, 넌 할 수 있어.|그냥 숨 쉬어|Just breathe,|넌 할 수 있어|you've got this|시험이나 면접 전에 가장 많이 쓰는 응원입니다.
+Root for|응원하다|우리 모두 너를 응원하고 있어.|우리 모두 응원하고 있어|We're all rooting|너를|for you|fighting은 콩글리시입니다. 이 표현을 쓰세요.
+Keep it up|계속 그렇게 하다|잘하고 있어, 계속 그렇게 해.|잘하고 있어|You're doing great,|그러니 계속 그렇게 해|so keep it up|잘하는 사람에게 유지하라고 할 때 씁니다.
+Keep your chin up|기운을 내다|기운 내, 다 나아질 거야.|기운 내|Keep your chin up,|나아질 거야|it'll get better|고개를 들라는 말로 위로할 때 씁니다.
+Believe in|믿어 주다|아무도 안 믿을 때 그녀는 나를 믿어 줬어.|그녀는 나를 믿어 줬어|She believed in me|아무도 안 믿을 때|when nobody else did|believe me는 말, believe in me는 가능성을 믿는 것입니다.
+Break a leg|행운을 빌어|오늘 밤 공연 잘해!|행운을 빌어|Break a leg|오늘 밤 공연에서|at your show tonight!|공연이나 발표 전에 쓰는 응원입니다.
+Cheer up|기운 내게 하다|나 그녀 기운 나게 해 주고 싶어.|나 그녀를 기운 나게 하고 싶어|I want to cheer her up|깜짝 선물로|with a surprise|혼자 기운 낼 때도, 남을 달랠 때도 씁니다.
+One step at a time|한 걸음씩|한 번에 한 걸음씩만 해.|그냥 해|Just take it|한 번에 한 걸음씩|one step at a time|큰일 앞에서 부담을 덜어 주는 말입니다.
+If I were you|내가 너라면|내가 너라면 솔직하게 말할 거야.|내가 너라면|If I were you,|나는 솔직할 거야|I'd be honest|명령처럼 들리지 않게 조언할 때 씁니다.
+Better off|더 나은|너는 그 사람 없이 더 나아.|너는 더 나아|You're better off|그 사람 없이|without him|헤어진 친구를 위로할 때 자주 씁니다.
+Think twice|신중히 생각하다|서명하기 전에 두 번 생각해.|두 번 생각해|Think twice|서명하기 전에|before you sign|후회할 수 있는 결정 전에 하는 조언입니다.
+Cut yourself some slack|자신에게 너그러워지다|자신에게 너그러워져, 너는 아직 배우는 중이야.|자신에게 너그러워져|Cut yourself some slack,|너는 아직 배우는 중이야|you're still learning|스스로를 너무 몰아붙이는 사람에게 씁니다.
+Better safe than sorry|조심해서 나쁠 것 없다|우산 챙겨, 조심해서 나쁠 것 없어.|우산 챙겨|Take an umbrella,|조심해서 나쁠 것 없어|better safe than sorry|미리 준비하라고 할 때 씁니다.
+Pick your battles|싸울 일을 골라 싸우다|부모가 되면 싸울 일을 골라야 해.|너는 싸울 일을 골라야 해|You have to pick your battles|부모로서|as a parent|모든 일에 다투지 말라는 조언입니다.
+Do yourself a favor|자신을 위해 하다|너를 위해 일찍 자.|너 자신을 위해|Do yourself a favor|일찍 자|and go to bed early|꼭 해 보라고 권할 때도 씁니다.
+Follow your heart|마음 가는 대로 하다|이번에는 네 마음 가는 대로 해.|네 마음을 따라|Follow your heart|이번에는|this time|중요한 선택 앞에서 하는 조언입니다.
+Out of hand|걷잡을 수 없는|여기 상황이 걷잡을 수 없게 되고 있어.|상황이 되고 있어|Things are getting|여기 걷잡을 수 없게|out of hand here|장난, 파티, 지출이 통제를 벗어날 때 씁니다.
+Watch your step|발밑을 조심하다|계단에서 발밑 조심해.|발밑 조심해|Watch your step|계단에서|on the stairs|지하철과 공공장소 안내에도 나옵니다.
+Play with fire|위험한 짓을 하다|너는 그런 거짓말로 위험한 짓을 하고 있어.|너는 불장난하고 있어|You're playing with fire|그런 거짓말로|with those lies|큰 문제가 될 일을 가볍게 여길 때 씁니다.
+On thin ice|위태로운 처지인|너는 지금 상사와 위태로워.|너는 위태로워|You're on thin ice|상사와|with the boss|한 번만 더 실수하면 큰일 나는 상황입니다.
+Don't push your luck|너무 욕심부리지 않다|차도 빌려 달라니, 욕심이 지나쳐.|욕심부리지 마|Don't push your luck|차까지 부탁하면서|by asking for the car too|운이 좋을 때 더 바라지 말라는 뜻입니다.
+Bite off more than you can chew|감당 못 할 일을 벌이다|나는 이번에 감당 못 할 일을 벌였어.|나는 더 많이 베어 물었어|I bit off more|내가 씹을 수 있는 것보다|than I can chew|욕심내서 일을 너무 많이 맡았을 때 씁니다.
+Come back to bite you|나중에 화가 되어 돌아오다|그 거짓말은 나중에 너한테 돌아올 거야.|그 거짓말은|That lie will|돌아와서 너를 물 거야|come back to bite you|지금의 잘못이 나중에 문제가 될 때 씁니다.
+Go too far|지나치다|네 장난은 이번에 너무 지나쳤어.|네 장난은 너무 지나쳤어|Your prank went too far|이번에는|this time|적당한 선을 넘은 행동에 씁니다.
+Pass on|사양하다|나 디저트는 이번엔 사양할게.|나 사양할게|I'm going to pass|디저트는|on dessert|거절할 때 No보다 훨씬 부드럽습니다.
+Set boundaries|선을 긋다|직장에서 선을 긋는 건 괜찮아.|선을 긋는 건 괜찮아|It's okay to set boundaries|직장에서|at work|나를 지키려고 할 수 있는 것과 없는 것을 정하는 일입니다.
+Put my foot down|단호하게 나가다|나 집안일에 대해선 단호하게 나가야 했어.|나는 단호해야 했어|I had to put my foot down|집안일에 대해|about chores|더는 양보하지 않겠다는 태도입니다.
+Draw the line at|~만은 안 된다고 선을 긋다|나 거짓말만은 용납 못 해.|나는 선을 그어|I draw the line|거짓말에서|at lying|허용할 수 있는 한계를 말할 때 씁니다.
+Not a big fan of|별로 안 좋아하는|나는 매운 음식을 별로 안 좋아해.|나는 별로 좋아하지 않아|I'm not a big fan|매운 음식을|of spicy food|hate나 don't like보다 부드러운 표현입니다.
+Get out of|빠져나오다|나 저녁 약속에서 빠질 수가 없었어.|나 빠질 수가 없었어|I couldn't get out|저녁 약속에서|of dinner|하기 싫은 의무를 피할 때 씁니다.
+Over my dead body|절대 안 되는|내 눈에 흙이 들어가기 전엔 네가 내 차를 못 팔아.|너는 내 차를 팔 거야|You'll sell my car|내 눈에 흙이 들어가야|over my dead body|절대 허락하지 않겠다는 강한 말로 농담처럼도 씁니다.
+Easier said than done|말처럼 쉽지 않은|거절하는 건 말처럼 쉽지 않아.|거절하는 건|Saying no is|말처럼 쉽지 않아|easier said than done|조언은 맞지만 실천이 어려울 때 씁니다.
+Bite my tongue|하고 싶은 말을 참다|나 회의 중에 하고 싶은 말을 참아야 했어.|나 말을 참아야 했어|I had to bite my tongue|회의 중에|during the meeting|혀를 깨물 듯 말을 삼키는 모습입니다.
+Keep my cool|침착함을 유지하다|나는 그 손님에게 침착하려고 애썼어.|나는 침착하려고 애썼어|I tried to keep my cool|그 손님에게|with that customer|반대로 화를 내면 lose my cool입니다.
+Fed up with|진저리 난|나는 이 소음에 진저리가 나.|나는 진저리가 나|I'm fed up|이 소음에|with this noise|오래 참다가 더는 못 견딜 때 씁니다.
+Last straw|인내심의 한계|그 거짓말이 나에게는 마지막 한계였어.|그 거짓말이 마지막 한계였어|That lie was the last straw|나에게|for me|작은 일이지만 더는 못 참게 만든 마지막 사건입니다.
+Lash out|마구 화를 내다|그는 스트레스를 받으면 화를 쏟아 내.|그는 마구 화를 내|He lashes out|스트레스를 받을 때|when he's stressed|주변 사람에게 갑자기 화를 터뜨릴 때 씁니다.
+Drive me crazy|미치게 하다|저 알람 때문에 미치겠어.|저 알람이|That alarm is|나를 미치게 해|driving me crazy|짜증 날 때도, 좋아서 미칠 때도 씁니다.
+Let it slide|그냥 넘어가다|이번 한 번은 그냥 넘어갈게.|내가 그냥 넘어갈게|I'll let it slide|이번 한 번은|just this once|작은 실수를 눈감아 줄 때 씁니다.
+Take the high road|품위 있게 대응하다|그는 대응하지 않고 품위를 지켰어.|그는 품위 있게 나갔어|He took the high road|그리고 대응하지 않았어|and didn't respond|상대가 비열해도 똑같이 하지 않는 것입니다.
+Take the blame|책임을 뒤집어쓰다|그가 우리 팀 전체를 위해 책임을 졌어.|그가 책임을 졌어|He took the blame|팀 전체를 위해|for the whole team|잘못이 자기에게 있다고 받아들일 때 씁니다.
+Throw under the bus|남에게 책임을 떠넘기다|그녀가 자기를 지키려고 나를 팔아넘겼어.|그녀가 나를 버스 밑에 던졌어|She threw me under the bus|자기를 지키려고|to save herself|자기만 살려고 동료를 희생시킬 때 씁니다.
+Pass the buck|책임을 떠넘기다|다른 사람한테 책임 떠넘기지 마.|책임 떠넘기지 마|Stop passing the buck|다른 사람들에게|to other people|자기 일을 남에게 미룰 때 씁니다.
+Clean up your act|행실을 고치다|그는 졸업 전에 정신 차려야 해.|그는 행실을 고쳐야 해|He needs to clean up his act|졸업 전에|before graduation|나쁜 습관이나 태도를 바로잡을 때 씁니다.
+Face the music|결과를 받아들이다|이제 결과를 받아들일 때야.|이제 ~할 때야|I guess it's time|결과를 받아들일|to face the music|잘못한 일의 결과를 마주할 때 씁니다.
+On your own|혼자 힘으로|이제부터는 네가 혼자 해야 해.|너는 혼자야|You're on your own|이제부터는|from here|더는 도와주지 않는다는 뜻으로도 씁니다.
+Keep your word|약속을 지키다|그녀는 항상 친구들에게 약속을 지켜.|그녀는 항상 약속을 지켜|She always keeps her word|친구들에게|to her friends|word가 '약속'이라는 뜻으로 쓰입니다.
+Get your act together|정신 차리다|나 올해는 진짜 정신 차려야 해.|나 진짜 필요해|I really need|올해는 정신 차리는 게|to get my act together this year|흐트러진 생활을 정리할 때 씁니다.
+Plan ahead|미리 계획하다|우리는 여름을 위해 미리 계획해야 해.|우리는 미리 계획해야 해|We need to plan ahead|여름을 위해|for summer|닥쳐서 하지 말고 앞서 준비하라는 뜻입니다.
+Map out|상세히 계획하다|우리 전체 경로를 상세히 짜 보자.|상세히 짜 보자|Let's map out|전체 경로를|the whole route|지도를 그리듯 자세히 계획할 때 씁니다.
+Have a backup plan|대안이 있다|비가 올 경우를 대비해 우리는 대안이 있어.|우리는 대안이 있어|We have a backup plan|비가 올 경우를 대비해|in case it rains|plan B와 같은 뜻입니다.
+Get the ball rolling|일을 시작하다|오늘 이메일 하나로 일을 시작하자.|일을 시작하자|Let's get the ball rolling|오늘 이메일 하나로|with one email today|공을 굴리기 시작하듯 첫 움직임을 만드는 것입니다.
+Set in stone|확정된|날짜는 아직 확정된 게 아니야.|날짜는 아니야|The date isn't|아직 확정된 게|set in stone yet|주로 부정문으로 '바꿀 수 있다'는 뜻으로 씁니다.
+Go according to plan|계획대로 되다|모든 게 계획대로 되고 있어.|모든 게 되고 있어|Everything is going|계획대로|according to plan|순조롭게 진행될 때 씁니다.
+Down the road|나중에|나는 나중에 카페를 열고 싶어.|나는 카페를 열고 싶어|I'd like to open a cafe|나중에|down the road|가까운 미래보다 좀 더 먼 앞날을 말합니다.
+Set aside|따로 떼어 두다|나는 매일 30분씩 떼어 둬.|나는 30분을 떼어 둬|I set aside thirty minutes|매일|every day|돈과 시간을 특정 목적으로 남겨 둘 때 씁니다.
+Low-key|은근히|나 은근히 집에 가고 싶어.|나 은근히|I low-key|집에 가고 싶어|want to go home|크게 티 내지 않는 마음을 말할 때 씁니다. 반대는 high-key입니다.
+Hit different|느낌이 남다르다|이 노래는 밤에 들으면 느낌이 달라.|이 노래는 느낌이 달라|This song hits different|밤에|at night|유난히 좋게 느껴질 때 쓰는 구어체입니다.
+Vibe with|잘 맞다|나는 그녀의 음악과 정말 잘 맞아.|나는 정말 잘 맞아|I really vibe|그녀의 음악과|with her music|사람, 음악, 분위기가 나와 잘 통할 때 씁니다.
+The ick|정떨어지는 느낌|그의 말투가 나를 정떨어지게 했어.|그의 말투가 나에게 줬어|The way he talked gave me|정떨어지는 느낌을|the ick|좋아하던 사람이 갑자기 싫어지는 순간에 쓰는 요즘 말입니다.
+Living rent-free|머릿속을 떠나지 않는|저 노래가 내 머릿속을 떠나질 않아.|저 노래가 공짜로 살고 있어|That song is living rent-free|내 머릿속에|in my head|월세도 안 내고 머릿속에 산다는 재미있는 비유입니다.
+I'm dead|웃겨 죽겠다|나 웃겨 죽겠어, 저 영상 너무 웃겨.|나 웃겨 죽겠어|I'm dead,|저 영상 너무 웃겨|that video is so funny|너무 웃길 때 쓰는 과장 표현으로 댓글에 많이 나옵니다.
+Chef's kiss|완벽 그 자체|이 파스타는 완벽 그 자체야.|이 파스타는|This pasta is|완벽 그 자체야|absolute chef's kiss|요리사가 손끝에 입 맞추는 동작에서 온 칭찬입니다.
+I can't even|말문이 막히다|나 지금은 정말 말문이 막혀.|나 정말|I literally|지금 말문이 막혀|can't even right now|어이없거나 벅차서 말을 끝맺지 못할 때 씁니다.
+Locked in|완전히 집중한|나 시험 때까지 완전 집중 모드야.|나 완전 집중 모드야|I'm locked in|시험 때까지|until the exam|목표에만 몰두한 상태를 말하는 요즘 표현입니다.
+Crash out|감정이 폭발하다|나 이 숙제 때문에 폭발하기 직전이야.|나 폭발하기 직전이야|I'm about to crash out|이 숙제 때문에|over this homework|스트레스로 무너지거나 폭발한다는 젊은 층의 말입니다.
+Touch grass|밖에 나가 현실을 살다|너는 폰 내려놓고 밖에 좀 나가야 해.|너는 폰을 내려놓고|You need to put your phone down|밖에 좀 나가야 해|and touch grass|온라인에 너무 빠진 사람에게 농담으로 씁니다.
+Main character energy|주인공 같은 기세|그녀는 주인공 같은 기세로 들어왔어.|그녀는 들어왔어|She walked in|주인공 같은 기세로|with main character energy|자신감 넘치는 사람을 말하는 온라인 표현입니다.
+Understood the assignment|기대를 완벽히 해낸|오늘 밤 다들 정말 완벽하게 해냈어.|다들 정말|Everyone really|오늘 밤 할 일을 완벽히 해냈어|understood the assignment tonight|옷차림이나 결과가 딱 들어맞을 때 하는 칭찬입니다.
+Ghost|갑자기 연락을 끊다|그는 세 번 데이트하고 연락을 끊었어.|그는 나한테서 잠수 탔어|He ghosted me|세 번 데이트하고|after three dates|설명 없이 사라지는 것으로 이제 일상어가 되었습니다.
+Call out|잘못을 지적하다|그녀는 그의 거짓말을 공개적으로 지적했어.|그녀는 그를 지적했어|She called him out|거짓말한 것에 대해|for lying|잘못을 감추지 않고 대놓고 말할 때 씁니다.
+Cooked|망한, 끝장난|나 지금 자면 내일 완전 망해.|내가 지금 자면|If I sleep now,|나 내일 완전 망해|I'm cooked tomorrow|큰일 났다는 뜻의 요즘 말입니다. '요리된'과 구분하세요.
+Doomscroll|부정적인 글을 끝없이 보다|나는 자기 전에 폰만 계속 넘겨 보는 걸 그만둬야 해.|나는 그만 넘겨 봐야 해|I need to stop doomscrolling|자기 전에|before bed|우울한 뉴스를 멈추지 못하고 계속 보는 습관입니다.
+Slide into DMs|개인 메시지를 보내다|어떤 남자가 어젯밤에 내 DM으로 연락해 왔어.|어떤 남자가 내 DM으로 들어왔어|Some guy slid into my DMs|어젯밤에|last night|관심이 있어서 먼저 메시지를 보낼 때 씁니다.
+Blow up|갑자기 화제가 되다|그녀의 게시물이 하룻밤 사이에 화제가 됐어.|그녀의 게시물이 터졌어|Her post blew up|하룻밤 사이에|overnight|go viral과 비슷하며 더 짧고 구어적입니다.
+Take down|게시물을 내리다|그 사진 좀 내려 줄 수 있어?|~을 내려 줄 수 있어|Can you take down|내 그 사진을|that photo of me?|온라인 글이나 사진을 지울 때 씁니다.
+Clickbait|낚시성 제목|그 제목은 완전 낚시였어.|그 제목은|That title was|완전 낚시였어|total clickbait|클릭하게 만들려고 과장한 제목을 말합니다.
+Screenshot|화면을 캡처하다|지워지기 전에 이거 캡처해 둬.|이거 캡처해 둬|Screenshot this|지워지기 전에|before it gets deleted|capture보다 screenshot을 동사로 쓰는 것이 자연스럽습니다.
+Log off|온라인에서 벗어나다|나 며칠 동안 온라인에서 벗어날 거야.|나 온라인에서 벗어날 거야|I'm logging off|며칠 동안|for a few days|SNS를 쉬겠다고 할 때도 씁니다.
+In the comments|댓글에|댓글로 여러분 생각을 알려 주세요.|여러분 생각을 알려 주세요|Let me know what you think|댓글로|in the comments|영상 끝에 거의 항상 나오는 말입니다.
+Not gonna lie|솔직히 말해서|솔직히, 그거 좀 무서웠어.|솔직히|Not gonna lie,|그거 좀 무서웠어|that was kind of scary|문자에서는 NGL로 줄여 씁니다.
+To be honest|솔직히 말하면|솔직히, 나는 첫 번째가 더 좋았어.|솔직히|To be honest,|나는 첫 번째가 더 좋았어|I liked the first one better|문자에서는 TBH로 줄입니다.
+Sugarcoat|듣기 좋게 포장하다|나한테 듣기 좋게 포장하지 마.|포장하지 마|Don't sugarcoat it|나한테|for me|쓴 약에 설탕을 입히듯 돌려 말하는 것입니다.
+Call it like I see it|보이는 대로 말하다|나는 항상 보이는 대로 말할 뿐이야.|나는 항상 그냥|I always just|보이는 대로 말해|call it like I see it|솔직한 성격이라고 말할 때 씁니다.
+Cut to the chase|본론만 말하다|바로 본론만 말할게.|나 바로|I'll just|본론만 말할게|cut to the chase|긴 설명을 건너뛰고 핵심을 말할 때 씁니다.
+Overrated|과대평가된|내 생각에 그 식당은 과대평가됐어.|내 생각에 그 식당은|I think that restaurant is|완전 과대평가됐어|totally overrated|반대로 숨은 보석은 underrated입니다.
+Hot take|논란이 될 의견|논란될 의견인데, 파인애플은 피자에 어울려.|논란될 의견인데|Hot take,|파인애플은 피자에 어울려|pineapple belongs on pizza|남들이 반대할 만한 의견을 말하기 전에 붙입니다.
+Speak my mind|생각을 솔직히 말하다|나는 내 생각을 말하는 게 두렵지 않아.|나는 두렵지 않아|I'm not afraid|내 생각을 말하는 게|to speak my mind|눈치 보지 않고 의견을 말할 때 씁니다.
+Kind of|좀, 약간|나 오늘 밤엔 좀 피곤해.|나 좀 피곤해|I'm kind of tired|오늘 밤엔|tonight|단정하지 않고 부드럽게 말할 때 거의 습관처럼 씁니다.
+No offense|기분 나쁘게 듣지 마|기분 나쁘게 듣지 마, 근데 그건 말이 안 돼.|기분 나쁘게 듣지 마|No offense,|근데 그건 말이 안 돼|but that makes no sense|불편한 말을 하기 전에 붙입니다.
+Beat around the bush|빙빙 돌려 말하다|빙빙 돌리지 말고 그냥 말해.|빙빙 돌리지 말고|Stop beating around the bush|그냥 말해|and just tell me|요점을 피하는 사람에게 씁니다.
+Just saying|그냥 그렇다고|너 틀렸을 수도 있어, 그냥 그렇다고.|너 틀렸을 수도 있어|You could be wrong,|그냥 그렇다고|I'm just saying|비판을 가볍게 만들려고 끝에 붙입니다.
+I'd rather|차라리 ~하겠다|나는 차라리 오늘 밤 집에 있을래.|나는 차라리 집에 있을래|I'd rather stay home|오늘 밤|tonight|제안을 부드럽게 거절할 때 좋습니다.
+If you don't mind|괜찮다면|괜찮다면 창문 좀 열게요.|창문 좀 열게요|I'll open the window|괜찮다면|if you don't mind|상대의 양해를 구하는 공손한 말입니다.
+Get the hint|눈치채다|그는 전혀 눈치를 못 챘어.|그는 전혀|He just didn't|눈치를 못 챘어|get the hint|돌려 말한 뜻을 알아듣는 것을 말합니다.
+Read between the lines|숨은 뜻을 읽다|너는 그녀의 메일에서 숨은 뜻을 읽어야 해.|너는 숨은 뜻을 읽어야 해|You have to read between the lines|그녀의 메일에서|in her email|말하지 않은 진짜 의미를 알아챌 때 씁니다.
+Hands down|단연코|이건 단연코 최고의 타코야.|이건 단연코|This is hands down|최고의 타코야|the best taco|이견 없이 최고라고 할 때 씁니다.
+Night and day|천지 차이|두 폰의 차이는 천지 차이야.|그 차이는|The difference is|천지 차이야|like night and day|바꾸기 전후가 크게 다를 때 씁니다.
+Apples and oranges|비교할 수 없는 것들|그 둘을 비교하는 건 말이 안 돼.|그 둘을 비교하는 건|Comparing those two is|사과와 오렌지 같아|like apples and oranges|종류가 아예 달라서 비교가 안 될 때 씁니다.
+Hold a candle to|~에 견주다|속편은 원작에 상대가 안 돼.|속편은 상대가 안 돼|The sequel can't hold a candle|원작에|to the original|항상 부정문으로 '비교도 안 된다'고 할 때 씁니다.
+Meh|그저 그런|솔직히 그 영화는 좀 그저 그랬어.|솔직히 그 영화는|Honestly, the movie was|좀 그저 그랬어|kind of meh|좋지도 나쁘지도 않을 때의 심드렁한 반응입니다.
+Bang for the buck|가성비|이 폰은 가성비가 최고야.|이 폰은 너에게 줘|This phone gives you|최고의 가성비를|the best bang for your buck|쓴 돈만큼 얻는 가치를 말합니다.
+Good as new|새것 같은|수선하고 나니 네 재킷은 새것 같아.|네 재킷은 새것 같아|Your jacket is as good as new|수선하고 나니|after the repair|고치거나 닦아서 새것처럼 되었을 때 씁니다.
+Miss the mark|기대에 못 미치다|그 광고는 정말 핵심을 놓쳤어.|그 광고는 정말|That ad really|기대에 못 미쳤어|missed the mark|의도는 좋았지만 결과가 어긋났을 때 씁니다.
+For sure|확실히|나 토요일에 확실히 갈게.|나 확실히 갈게|I'll be there for sure|토요일에|on Saturday|대답으로 For sure!만 써도 '당연하지'라는 뜻입니다.
+Chances are|아마 ~일 것이다|아마 그는 이미 잊었을 거야.|아마|Chances are|그는 이미 잊었을 거야|he already forgot|가능성이 높다고 말할 때 문장 앞에 씁니다.
+Long shot|가능성이 낮은 시도|가능성은 낮지만 물어보자.|가능성은 낮지만|It's a long shot,|물어보자|but let's ask|안 될 것 같아도 한번 해 볼 때 씁니다.
+Beats me|나도 몰라|나도 몰라, 그녀에게 물어봐.|나도 몰라|Beats me,|그녀에게 물어봐|you should ask her|I don't know를 가볍게 바꾼 말입니다.
+Off the top of my head|지금 당장 떠오르는 대로|지금 당장은 그의 이름이 생각 안 나.|나는 그의 이름이 생각 안 나|I can't remember his name|지금 당장은|off the top of my head|찾아보지 않고 기억나는 대로 말할 때 씁니다.
+Take a wild guess|찍어 보다|한번 찍어서 답을 말해 봐.|한번 찍어 봐|Take a wild guess|그리고 답을 말해 봐|and tell me the answer|정보 없이 대충 맞혀 볼 때 씁니다.
+As far as I know|내가 알기로는|내가 알기로는 그 가게 아직 열었어.|내가 알기로는|As far as I know,|그 가게 아직 열었어|the store is still open|틀릴 수도 있다는 여지를 남기는 말입니다.
+Bet on it|장담하다|그는 늦을 거야, 장담해.|그는 늦을 거야|He'll be late,|장담해|you can bet on it|틀림없다고 자신 있게 말할 때 씁니다.
+Ring a bell|들어 본 것 같다|그 이름은 나한테 낯이 익지 않아.|그 이름은 들어 본 것 같지 않아|That name doesn't ring a bell|나한테|to me|기억 속에서 종이 울리는 듯한 느낌입니다.
+Get the wrong idea|오해하다|오해하지 마, 우리는 그냥 친구야.|오해하지 마|Don't get the wrong idea,|우리는 그냥 친구야|we're just friends|상황이 이상하게 보일 수 있을 때 씁니다.
+Put it this way|이렇게 말해 보자|이렇게 말해 볼게, 나는 다시는 안 갈 거야.|이렇게 말해 볼게|Let me put it this way,|나는 다시는 안 갈 거야|I'm never going back|다른 방식으로 쉽게 설명할 때 씁니다.
+Miss the point|핵심을 놓치다|너는 완전히 핵심을 놓치고 있는 것 같아.|~인 것 같아|I think you're|완전히 핵심을 놓치고 있는|totally missing the point|말의 요지를 잘못 이해했을 때 씁니다.
+It hit me|문득 깨달았다|그때 내가 폰을 놓고 온 게 문득 생각났어.|그때 문득 깨달았어|Then it hit me|내가 폰을 놓고 온 걸|that I left my phone|갑자기 뭔가를 깨달은 순간에 씁니다.
+Lost in translation|번역하며 뜻이 사라진|그 농담은 번역하면 재미가 사라져.|그 농담은|The joke gets|번역하며 사라져|lost in translation|언어나 전달 과정에서 의미가 사라질 때 씁니다.
+Loud and clear|아주 분명하게|걱정 마, 나 아주 분명히 알아들었어.|걱정 마, 나 너를 들었어|Don't worry, I hear you,|아주 분명하게|loud and clear|무전에서 온 말로 완전히 이해했다는 뜻입니다.
+Clear as mud|전혀 이해가 안 되는|그의 설명은 하나도 이해가 안 됐어.|그의 설명은|His explanation was|진흙처럼 뿌옜어|clear as mud|clear라고 하지만 비꼬는 말입니다.
+On the tip of my tongue|혀끝에서 맴도는|그녀 이름이 바로 혀끝에서 맴돌아.|그녀 이름이|Her name is right|혀끝에서 맴돌아|on the tip of my tongue|알지만 바로 떠오르지 않을 때 씁니다.
+Jog my memory|기억을 되살리다|이 사진이 내 기억을 되살려 줄지도 몰라.|이 사진이 ~일지도 몰라|This photo might|내 기억을 되살려|jog my memory|힌트를 보고 기억이 떠오를 때 씁니다.
+Take me back|옛날 생각이 나게 하다|그 노래는 항상 나를 고등학교 때로 데려가.|그 노래는 항상 나를 데려가|That song always takes me back|고등학교 때로|to high school|냄새, 음악, 음식이 추억을 부를 때 씁니다.
+Down memory lane|추억을 따라|우리는 어젯밤에 추억에 잠겼어.|우리는 추억의 길을 걸었어|We took a trip down memory lane|어젯밤에|last night|옛날 사진을 보며 이야기할 때 어울립니다.
+Out of sight, out of mind|눈에서 멀면 마음도 멀어진다|그냥 네 폰을 숨겨, 안 보이면 생각도 안 나.|그냥 네 폰을 숨겨|Just hide your phone,|안 보이면 생각도 안 나|out of sight, out of mind|보이지 않으면 잊게 된다는 속담입니다.
+Blank on|갑자기 생각이 안 나다|나 갑자기 그의 이름이 생각 안 났어.|나 갑자기 생각이 안 났어|I totally blanked|그의 이름이|on his name|아는 것이 순간적으로 기억나지 않을 때 씁니다.
+Make a mental note|머릿속에 적어 두다|나는 일찍 오기로 머릿속에 새겨 뒀어.|나는 머릿속에 새겨 뒀어|I made a mental note|일찍 오기로|to come early|메모 없이 기억해 두겠다고 마음먹을 때 씁니다.
+Never live it down|두고두고 놀림받다|나는 그 넘어진 일로 평생 놀림받을 거야.|나는 절대|I'm never going to|그 넘어진 일을 잊히게 못 할 거야|live down that fall|창피한 일이 계속 기억될 때 씁니다.
+Come up with|생각해 내다|그녀가 이름 전부를 생각해 냈어.|그녀가 생각해 냈어|She came up|모든 이름을|with all the names|아이디어, 변명, 해결책을 떠올릴 때 씁니다.
+Cross my mind|생각이 스치다|그만둘 생각은 해 본 적도 없어.|그만두는 것은|Quitting never even|내 생각을 스친 적도 없어|crossed my mind|생각조차 안 해 봤다고 할 때 자주 씁니다.
+Think outside the box|틀을 깨고 생각하다|우리는 이 일에서 틀을 깨고 생각해야 해.|우리는 틀을 깨고 생각해야 해|We need to think outside the box|이 일에서|on this one|회사와 학교에서 창의성을 말할 때 씁니다.
+Food for thought|생각할 거리|그 영상은 나에게 생각할 거리를 줬어.|그 영상은 나에게 줬어|That video gave me|생각할 거리를|some food for thought|곰곰이 생각하게 만드는 이야기에 씁니다.
+Overthink|지나치게 생각하다|지나치게 생각하지 말고 그냥 답장 보내.|지나치게 생각하지 말고|Stop overthinking it|그냥 답장 보내|and just reply|고민이 많은 사람에게 자주 하는 말입니다.
+Connect the dots|단서를 이어 알아내다|나 드디어 어젯밤에 다 이해가 됐어.|나 드디어 단서를 이었어|I finally connected the dots|어젯밤에|last night|흩어진 정보를 연결해 상황을 파악할 때 씁니다.
+Brainstorm|아이디어를 마구 내다|점심 먹으면서 이름을 생각해 보자.|이름을 생각해 보자|Let's brainstorm some names|점심 먹으면서|over lunch|좋고 나쁨을 따지지 않고 많이 내 보는 것입니다.
+Run it by|의견을 물어보다|먼저 상사에게 물어볼게요.|제가 그걸 물어볼게요|Let me run it|먼저 상사에게|by my boss first|결정 전에 허락이나 의견을 구할 때 씁니다.
+Turn over a new leaf|새 출발을 하다|나는 올해 새롭게 출발할 거야.|나는 새롭게 출발할 거야|I'm turning over a new leaf|올해|this year|습관이나 태도를 바꾸기로 결심할 때 씁니다.
+Get used to|익숙해지다|나 아직 추위에 익숙해지는 중이야.|나 아직 익숙해지는 중이야|I'm still getting used|추위에|to the cold|used to(예전에 ~했다)와 헷갈리지 마세요.
+Settle in|자리를 잡다|너희 새집에 자리 잡고 있어?|너희 자리 잡고 있어|Are you settling in|새집에|to your new place?|이사나 이직 후 적응할 때 씁니다.
+Out of my comfort zone|익숙한 곳을 벗어난|그 여행은 나를 익숙한 틀 밖으로 밀어냈어.|그 여행은 나를 밀어냈어|That trip pushed me|익숙한 틀 밖으로|out of my comfort zone|불편하지만 성장하는 도전에 씁니다.
+Turn things around|상황을 역전시키다|그들은 후반에 상황을 뒤집었어.|그들은 상황을 뒤집었어|They turned things around|후반에|in the second half|나쁜 상황을 좋게 바꿀 때 씁니다.
+Go downhill|점점 나빠지다|두 번째 시즌 이후로 그 드라마는 점점 별로였어.|그 드라마는 점점 별로였어|The show went downhill|두 번째 시즌 이후로|after season two|건강, 품질, 관계가 나빠질 때 씁니다.
+Change of heart|마음의 변화|그는 막판에 마음이 바뀌었어.|그는 마음이 바뀌었어|He had a change of heart|막판에|at the end|결정이나 감정이 달라졌을 때 씁니다.
+Blessing in disguise|전화위복|그 일을 잃은 건 전화위복이었어.|그 일을 잃은 건|Losing that job was|전화위복이었어|a blessing in disguise|나쁜 일이 결과적으로 좋았을 때 씁니다.
+Make it a habit|습관으로 만들다|나는 매일 걷는 걸 습관으로 만들었어.|나는 습관으로 만들었어|I made it a habit|매일 걷는 걸|to walk every day|좋은 행동을 꾸준히 하기로 할 때 씁니다.
+Kick the habit|나쁜 습관을 끊다|나 드디어 손톱 깨무는 습관을 끊었어.|나 드디어 습관을 끊었어|I finally kicked the habit|손톱 깨무는|of biting my nails|흡연이나 군것질처럼 끊기 어려운 것에 씁니다.
+Stick to|꾸준히 지키다|나는 절대 다이어트를 꾸준히 못 해.|나는 절대 꾸준히 못 해|I can never stick|다이어트를|to a diet|계획이나 규칙을 끝까지 지킬 때 씁니다.
+Day in, day out|매일같이|그는 매일같이 연습해.|그는 연습해|He practices|매일같이|day in, day out|지루할 만큼 매일 반복되는 일에 씁니다.
+Get into a routine|규칙적인 생활에 들다|나는 휴가 후에 다시 규칙적으로 생활해야 해.|나는 다시 규칙적으로 생활해야 해|I need to get back into a routine|휴가 후에|after my vacation|생활 리듬을 되찾을 때 씁니다.
+Old habits die hard|오랜 습관은 버리기 어렵다|나 아직 5시에 일어나, 오랜 습관은 안 고쳐져.|나 아직 5시에 일어나|I still wake up at five,|오랜 습관은 안 고쳐져|old habits die hard|고치려 해도 안 되는 습관을 말하는 속담입니다.
+Cold turkey|단번에 끊는 방식|그는 커피를 단번에 끊었어.|그는 커피를 끊었어|He quit coffee|단번에|cold turkey|조금씩 줄이지 않고 한 번에 끊을 때 씁니다.
+Slack off|게으름 피우다|나 요즘 공부를 게을리하고 있어.|나 게으름 피우고 있어|I've been slacking off|요즘 공부에서|on my studies lately|해야 할 일을 대충 하거나 안 할 때 씁니다.
+On edge|신경이 곤두선|모두가 결과 전에 신경이 곤두서 있어.|모두가 신경이 곤두서 있어|Everyone is on edge|결과 전에|before the results|불안해서 작은 일에도 예민한 상태입니다.
+Take a leap of faith|과감히 뛰어들다|나는 과감히 뛰어들어 이사했어.|나는 과감히 뛰어들었어|I took a leap of faith|그리고 이사했어|and moved|결과를 몰라도 믿고 시도할 때 씁니다.
+Suck it up|참고 하다|그냥 꾹 참고 전화해.|그냥 꾹 참고|Just suck it up|그리고 전화해|and make the call|친한 사이에서 쓰는 다소 거친 말입니다.
+Bite the bullet|이를 악물고 하다|나 드디어 이를 악물고 치과에 갔어.|나 드디어 이를 악물었어|I finally bit the bullet|그리고 치과에 갔어|and went to the dentist|미루던 하기 싫은 일을 할 때 씁니다.
+Shaking like a leaf|덜덜 떠는|나 면접 전에 덜덜 떨고 있었어.|나 덜덜 떨고 있었어|I was shaking like a leaf|면접 전에|before the interview|나뭇잎처럼 떨릴 만큼 긴장하거나 무서울 때 씁니다.
+Have the guts|배짱이 있다|나는 그에게 말할 배짱이 없었어.|나는 배짱이 없었어|I didn't have the guts|그에게 말할|to tell him|courage보다 구어적입니다.
+Shoot your shot|용기 내서 시도하다|잃을 게 없으니 한번 시도해 봐.|한번 시도해 봐|Shoot your shot,|너는 잃을 게 없어|you have nothing to lose|고백이나 지원을 응원할 때 쓰는 요즘 말입니다.
+Chicken out|겁먹고 그만두다|나 마지막 순간에 겁먹고 포기했어.|나 겁먹고 포기했어|I chickened out|마지막 순간에|at the last second|무서워서 하려던 일을 안 했을 때 씁니다.
+Luck out|운이 좋다|우리 날씨 운이 정말 좋았어.|우리 정말 운이 좋았어|We really lucked out|날씨에서|with the weather|out이 붙지만 '운이 좋았다'는 뜻입니다.
+Fingers crossed|잘되길 빌어|잘되길 빌어, 우리 표 구할지도 몰라.|잘되길 빌어|Fingers crossed,|우리 표 구할지도 몰라|we might get tickets|행운을 비는 손가락 모양에서 온 말입니다.
+What are the odds|이런 우연이 있나|여기서 널 보다니 이런 우연이 있나?|이런 우연이 있나|What are the odds|여기서 널 보다니|of seeing you here?|믿기 힘든 우연을 만났을 때 씁니다.
+Knock on wood|부정 타지 않길|나는 한 번도 뼈가 부러진 적 없어, 부정 타지 않길.|나는 뼈가 부러진 적 없어|I've never broken a bone,|부정 타지 않길|knock on wood|자랑한 뒤 불운을 막으려고 나무를 두드리는 풍습입니다.
+Dodge a bullet|큰일을 피하다|거기 안 가서 우리 큰일 피했네.|우리 큰일 피했어|We dodged a bullet|거기 안 가서|by not going there|나쁜 일을 아슬아슬하게 피했을 때 씁니다.
+Hit the jackpot|대박을 터뜨리다|나 이 아파트로 대박 났어.|나 대박 났어|I hit the jackpot|이 아파트로|with this apartment|돈이 아니어도 아주 좋은 것을 얻었을 때 씁니다.
+By any chance|혹시|혹시 충전기 있어?|너 충전기 있어|Do you have a charger|혹시|by any chance?|질문을 훨씬 공손하게 만들어 줍니다.
+In the right place at the right time|때와 장소가 딱 맞은|나는 그냥 때와 장소가 딱 맞았어.|나는 그냥 ~였어|I was just|때와 장소가 딱 맞은|in the right place at the right time|행운을 겸손하게 설명할 때 씁니다.
+Pull my leg|놀리다|너 지금 나 놀리는 거지?|너 ~하는 거야|Are you just|나를 놀리는|pulling my leg?|장난으로 거짓말할 때 씁니다. 다리를 당긴다는 뜻이 아닙니다.
+Crack me up|빵 터지게 하다|네 이야기는 항상 나를 빵 터지게 해.|네 이야기는 항상|Your stories always|나를 빵 터지게 해|crack me up|make me laugh보다 크게 웃는 느낌입니다.
+Mess with|장난치다|진정해, 난 그냥 너한테 장난치는 거야.|진정해, 난 그냥 장난치는 거야|Relax, I'm just messing|너한테|with you|놀린 뒤에 농담이라고 밝힐 때 씁니다.
+Take a joke|농담을 받아들이다|그는 자기에 대한 농담을 못 받아들여.|그는 농담을 못 받아들여|He can't take a joke|자기에 대한|about himself|장난에 쉽게 삐치는 사람에게 씁니다.
+Roast|심하게 놀리다|내 친구들이 새 머리를 엄청 놀렸어.|내 친구들이 나를 놀렸어|My friends roasted me|내 새 머리 때문에|for my new haircut|친한 사이에서 짓궂게 놀릴 때 씁니다.
+Laugh it off|웃어넘기다|나는 실수를 그냥 웃어넘기려고 했어.|나는 그냥 ~하려고 했어|I just tried|실수를 웃어넘기려고|to laugh off the mistake|창피한 일을 가볍게 넘길 때 씁니다.
+Dad joke|아재 개그|그는 저녁 자리마다 아재 개그를 해.|그는 아재 개그를 해|He tells dad jokes|저녁 자리마다|at every dinner|썰렁한 말장난을 뜻합니다.
+Get a kick out of|~에서 큰 재미를 느끼다|우리 할아버지는 이모티콘을 정말 재미있어하셔.|우리 할아버지는 정말 재미있어하셔|My grandpa gets a kick|이모티콘에서|out of emojis|사소한 일을 무척 즐길 때 씁니다.
+A ton of|엄청 많은|나 오늘 할 일이 엄청 많아.|나 엄청 많이 있어|I have a ton|오늘 할 일이|of stuff to do today|a lot of보다 과장된 구어체입니다.
+Like crazy|미친 듯이|금요일부터 미친 듯이 눈이 와.|미친 듯이 눈이 와|It's been snowing like crazy|금요일부터|since Friday|동사 뒤에 붙여 '엄청나게'라고 강조합니다.
+Dying to|~하고 싶어 죽겠는|나 그 영화 보고 싶어 죽겠어.|나 ~하고 싶어 죽겠어|I'm dying|그 영화 보고|to see that movie|want to보다 훨씬 간절한 느낌입니다.
+Big deal|대단한 일|그건 나한테 별일 아니야.|그건 별일 아니야|It's not a big deal|나한테|for me|부정문으로 '괜찮아, 별거 아냐'라고 할 때 가장 많이 씁니다.
+On another level|차원이 다른|이 집 커피는 차원이 달라.|여기 커피는|The coffee here is|차원이 달라|on another level|보통 수준을 훌쩍 넘을 때 씁니다.
+Not even close|어림도 없는|우리는 끝나려면 한참 멀었어.|우리는 어림도 없어|We're not even close|끝나는 것에|to being done|거리나 정도가 한참 모자랄 때 씁니다.
+Literally|진짜로, 말 그대로|나 말 그대로 5분 전에 일어났어.|나 말 그대로 일어났어|I literally just woke up|5분 전에|five minutes ago|요즘은 단순한 강조로도 아주 자주 씁니다.
+Through the roof|치솟은|집세가 올해 하늘을 찔렀어.|집세가 치솟았어|Rent went through the roof|올해|this year|가격, 수치, 화가 급격히 오를 때 씁니다.
+What have you been up to|어떻게 지냈어|졸업하고 어떻게 지냈어?|어떻게 지냈어|What have you been up to|졸업하고 나서|since graduation?|How are you보다 근황을 자세히 묻는 말입니다.
+Speaking of|말이 나온 김에|음식 말이 나온 김에, 배고파?|음식 말이 나온 김에|Speaking of food,|너 배고파|are you hungry?|화제를 자연스럽게 바꿀 때 씁니다.
+By the way|그건 그렇고|그건 그렇고, 네 머리 멋지다.|그건 그렇고|By the way,|네 머리 멋지다|your hair looks great|문자에서는 BTW로 줄여 씁니다.
+Guess what|있잖아, 맞혀 봐|있잖아, 나 그 일자리 얻었어!|있잖아|Guess what,|나 그 일자리 얻었어|I got the job!|좋은 소식을 말하기 전에 궁금하게 만드는 말입니다.
+How come|어째서|어째서 넌 나한테 말 안 했어?|어째서|How come|넌 나한테 말 안 했어|you didn't tell me?|why와 같지만 뒤에 평서문 순서로 씁니다.
+Long time no see|오랜만이야|오랜만이야, 요즘 어때?|오랜만이야|Long time no see,|요즘 어때|how's everything?|편한 사이에서 쓰는 인사입니다.
+Strike up a conversation|말을 걸다|그녀는 버스에서 모르는 사람에게 말을 걸었어.|그녀는 말을 걸었어|She struck up a conversation|버스에서 모르는 사람에게|with a stranger on the bus|처음 보는 사람과 대화를 시작할 때 씁니다.
+Go on|계속하다|계속해, 난 아직 듣고 있어.|계속해|Go on,|난 아직 듣고 있어|I'm still listening|이야기를 이어 가라고 할 때 씁니다.
+Head home|집으로 가다|늦었네, 나 이만 집에 가야겠어.|늦었네, 나 ~해야겠어|It's late, so I should|이만 집에 가야|probably head home|자리를 뜰 때 go home보다 자연스럽게 들립니다.
+Let you go|이만 끊다|일하게 이만 끊을게.|이만 놓아줄게|I'll let you go|네가 일할 수 있게|so you can work|통화를 끝낼 때 상대를 배려하는 말입니다.
+Catch you later|나중에 봐|그럼 나중에 체육관에서 봐.|그럼 나중에 봐|Alright, catch you later|체육관에서|at the gym|편한 사이에서 쓰는 작별 인사입니다.
+Say hi to|안부를 전하다|너희 부모님께 안부 전해 줘.|안부 전해 줘|Say hi|너희 부모님께 나 대신|to your parents for me|헤어질 때 덧붙이는 따뜻한 말입니다.
+Take care|잘 지내|잘 지내고 도착하면 문자 해.|잘 지내|Take care|그리고 도착하면 문자 해|and text me when you're home|작별 인사이자 메일 마무리로도 씁니다.
+Long story short|요약하자면|요약하자면, 우리 비행기를 놓쳤어.|요약하자면|Long story short,|우리 비행기를 놓쳤어|we missed our flight|긴 이야기를 줄여 결론을 말할 때 씁니다.
+Leave it at that|그쯤 해 두다|오늘은 그쯤 해 두자.|그쯤 해 두자|Let's leave it at that|오늘은|for today|더 말하지 말고 여기서 끝내자는 뜻입니다.
+Look forward to|기대하다|다시 만나길 기대할게요.|기대할게요|I'm looking forward|다시 만나는 걸|to seeing you again|to 뒤에 동사 원형이 아니라 -ing가 옵니다.
+Sounds fishy|수상하게 들리다|그 메일은 나한테 좀 수상하게 들려.|그 메일은 좀 수상하게 들려|That email sounds fishy|나한테|to me|비린내가 나듯 의심스러울 때 씁니다.
+Too good to be true|믿기 힘들 만큼 좋은|그 가격은 믿기 힘들 만큼 좋아 보여.|그 가격은 ~해 보여|That price sounds|믿기 힘들 만큼 좋은|too good to be true|사기를 의심할 때 자주 씁니다.
+Get ripped off|바가지를 쓰다|나 그 기념품 가게에서 바가지 썼어.|나 바가지 썼어|I got ripped off|그 기념품 가게에서|at that gift shop|돈을 너무 많이 냈다고 느낄 때 씁니다.
+See right through|속셈을 꿰뚫어 보다|나는 그의 변명을 바로 꿰뚫어 봤어.|나는 바로 꿰뚫어 봤어|I saw right through|그의 변명을|his excuse|거짓말이나 연기에 속지 않았을 때 씁니다.
+Make up a story|이야기를 지어내다|그는 숙제에 대해 이야기를 지어냈어.|그는 이야기를 지어냈어|He made up a story|숙제에 대해|about his homework|make up은 '화해하다' 말고 '지어내다'는 뜻도 있습니다.
+Give the benefit of the doubt|일단 믿어 주다|이번에는 일단 그를 믿어 주자.|일단 그를 믿어 주자|Let's give him the benefit of the doubt|이번에는|this time|확실하지 않으면 좋게 생각해 주자는 뜻입니다.
+Something is off|뭔가 이상하다|이 사진은 뭔가 이상해.|뭔가 이상해|Something is off|이 사진에 대해|about this picture|정확히 뭔지는 몰라도 어색할 때 씁니다.
+Pull the wool over my eyes|나를 속이다|넌 이번엔 나를 못 속여.|넌 나를 못 속여|You can't pull the wool over my eyes|이번에는|this time|눈을 가려 진실을 못 보게 하는 모습입니다.
+Neck and neck|막상막하인|두 팀은 전반에 막상막하였어.|두 팀은 막상막하였어|The two teams were neck and neck|전반에|in the first half|경마에서 말의 목이 나란한 모습입니다.
+Give a run for the money|만만치 않게 맞서다|그 신인이 진짜 그에게 만만치 않게 맞섰어.|그 신인이 진짜|The new kid really|그에게 만만치 않게 맞섰어|gave him a run for his money|쉽게 이기지 못하게 할 때 씁니다.
+Have the upper hand|우위에 있다|우리는 지금 우위에 있어.|우리는 우위에 있어|We have the upper hand|지금은|for now|협상이나 경기에서 유리할 때 씁니다.
+Beat someone to it|선수 치다|내가 물어보려 했는데 네가 먼저 했네.|내가 물어보려 했어|I was going to ask,|그런데 네가 선수 쳤어|but you beat me to it|상대가 먼저 해 버렸을 때 씁니다.
+Win-win|모두에게 이득인|이 거래는 모두에게 이득이야.|이 거래는 이득이야|This deal is a win-win|모두에게|for everyone|양쪽 모두 좋은 결과를 얻을 때 씁니다.
+Sore loser|지고 나서 화내는 사람|게임 하나로 화내는 사람 되지 마.|지고 나서 화내지 마|Don't be a sore loser|게임 하나로|over a game|반대로 깨끗이 인정하는 사람은 a good sport입니다.
+Step up your game|실력을 끌어올리다|우리는 결승을 위해 실력을 끌어올려야 해.|우리는 실력을 끌어올려야 해|We have to step up our game|결승을 위해|for the final|더 노력해 수준을 높일 때 씁니다.
+Underdog|약체, 이길 것 같지 않은 쪽|나는 경기에서 항상 약체를 응원해.|나는 항상 약체를 응원해|I always support the underdog|경기에서|in a game|예상을 뒤엎는 이야기에 자주 나옵니다.
+Cut a deal|거래를 성사시키다|우리는 집주인과 거래를 맺었어.|우리는 거래를 맺었어|We cut a deal|집주인과|with the landlord|서로 조건을 맞춰 합의할 때 씁니다.
+Drive a hard bargain|깐깐하게 흥정하다|너 거래 정말 깐깐하게 하는구나.|너 정말|You really|깐깐하게 흥정하는구나|drive a hard bargain|쉽게 양보하지 않는 상대에게 씁니다.
+Ballpark figure|대략적인 금액|대략적인 금액이라도 주실 수 있나요?|저에게 주실 수 있나요|Could you give me|대략적인 금액을|a ballpark figure?|정확하지 않아도 되는 어림값을 물을 때 씁니다.
+Shake on it|악수로 합의하다|마음 바뀌기 전에 악수하고 정하자.|악수로 정하자|Let's shake on it|네 마음이 바뀌기 전에|before you change your mind|말로 한 약속을 확실히 할 때 씁니다.
+Fine print|작은 글씨 조항|계약하기 전에 항상 작은 글씨를 읽어.|항상 작은 글씨를 읽어|Always read the fine print|서명하기 전에|before signing|계약서의 불리한 조건을 확인하라는 뜻입니다.
+Deal breaker|절대 타협 못 할 조건|긴 통근은 나한테 절대 안 될 조건이야.|긴 통근은 안 될 조건이야|A long commute is a deal breaker|나한테|for me|이것 때문에 전부 포기하게 되는 조건입니다. 연애에도 씁니다.
+Sweeten the deal|조건을 더 좋게 하다|그들은 무료 배송으로 조건을 더 좋게 했어.|그들은 조건을 더 좋게 했어|They sweetened the deal|무료 배송으로|with free shipping|상대를 설득하려고 덤을 얹어 줄 때 씁니다.
+Take it or leave it|받든지 말든지|이게 내 마지막 제안이야, 받든지 말든지.|이게 내 마지막 제안이야|That's my final offer,|받든지 말든지 해|take it or leave it|더는 협상하지 않겠다는 강한 말입니다.
+Make headlines|크게 보도되다|그 이야기는 전 세계에 크게 보도됐어.|그 이야기는 크게 보도됐어|The story made headlines|전 세계에|around the world|신문 1면에 나올 만큼 화제가 될 때 씁니다.
+Tip of the iceberg|빙산의 일각|이 숫자들은 그저 빙산의 일각이야.|이 숫자들은 그저|These numbers are just|빙산의 일각이야|the tip of the iceberg|보이는 것보다 문제가 훨씬 클 때 씁니다.
+Hot topic|뜨거운 화제|AI는 지금 직장에서 뜨거운 화제야.|AI는 뜨거운 화제야|AI is a hot topic|지금 직장에서|at work right now|모두가 이야기하는 주제를 말합니다.
+Sweep under the rug|덮어 버리다|그들은 그 문제를 그냥 덮으려고 했어.|그들은 덮으려고 했어|They tried to sweep|그 문제를 깔개 밑으로|the problem under the rug|잘못을 숨기고 넘어가려 할 때 씁니다.
+Keep up with|따라가다|나는 뉴스를 따라갈 수가 없어.|나는 따라갈 수가 없어|I can't keep up|뉴스를|with the news|빠르게 변하는 소식이나 유행을 따라갈 때 씁니다.
+Raise awareness|관심을 높이다|이 행사는 기후 변화에 대한 관심을 높여.|이 행사는 관심을 높여|This event raises awareness|기후 변화에 대해|about climate change|캠페인과 발표에서 자주 씁니다.
+Double-edged sword|양날의 검|소셜 미디어는 십대에게 양날의 검이야.|소셜 미디어는 양날의 검이야|Social media is a double-edged sword|십대에게|for teens|장점과 단점이 함께 있을 때 씁니다.
+Take a stand|분명한 입장을 취하다|학생들은 괴롭힘에 반대하는 입장을 취했어.|학생들은 분명한 입장을 취했어|The students took a stand|괴롭힘에 반대해|against bullying|옳다고 믿는 것을 당당히 밝힐 때 씁니다.
+Glitch out|오류를 일으키다|내 화면이 업데이트 중에 오류를 일으켰어.|내 화면이 오류를 일으켰어|My screen glitched out|업데이트 중에|during the update|기기가 잠깐 이상하게 작동할 때 씁니다.
+Back up|백업하다|업데이트 전에 네 파일을 백업해.|네 파일을 백업해|Back up your files|업데이트 전에|before the update|명사는 backup처럼 붙여 씁니다.
+Up and running|정상 작동하는|사이트가 다시 정상 작동하고 있어.|사이트가 돌아왔어|The site is back|정상 작동하게|up and running|고장 난 뒤 다시 돌아갈 때 씁니다.
+State of the art|최첨단의|그들의 연구실은 정말 최첨단이야.|그들의 연구실은|Their lab is|정말 최첨단이야|truly state of the art|최신 기술을 갖춘 시설이나 제품에 씁니다.
+Work out the kinks|자잘한 문제를 해결하다|우리 아직 앱의 자잘한 문제를 해결하고 있어.|우리 아직 자잘한 문제를 해결하고 있어|We're still working out the kinks|앱에서|in the app|거의 완성된 것을 다듬을 때 씁니다.
+Plug and play|꽂으면 바로 되는|설정은 완전 꽂으면 바로 되는 방식이야.|설정은|The setup is|완전 꽂으면 바로 돼|totally plug and play|복잡한 설치 없이 바로 쓸 수 있을 때 씁니다.
+On autopilot|자동으로, 무의식적으로|나 오늘 아침 내내 멍하게 움직였어.|나 자동 조종 상태였어|I was on autopilot|오늘 아침 내내|all morning|생각 없이 습관대로 움직일 때 사람에게도 씁니다.
+Reinvent the wheel|이미 있는 것을 다시 만들다|이미 있는 앱을 다시 만들 필요는 없어.|다시 만들 필요는 없어|There's no need to reinvent the wheel|이 앱에서는|with this app|있는 것을 활용하라는 뜻으로 개발자가 자주 씁니다.
+Side hustle|부업|그녀는 부업으로 양초를 팔아.|그녀는 양초를 팔아|She sells candles|부업으로|as a side hustle|본업 외에 스스로 벌이는 일을 말합니다.
+Get off the ground|본궤도에 오르다|우리 사업이 드디어 본궤도에 오르고 있어.|우리 사업이 드디어 ~하고 있어|Our business is finally|본궤도에 오르고|getting off the ground|비행기가 뜨듯 일이 시작되어 굴러갈 때 씁니다.
+Start from the ground up|기초부터 쌓다|그는 그 브랜드를 기초부터 세웠어.|그는 그 브랜드를 세웠어|He built the brand|기초부터|from the ground up|아무것도 없는 상태에서 차근차근 만들 때 씁니다.
+Break even|본전을 맞추다|우리는 첫해에 겨우 본전을 맞췄어.|우리는 겨우 본전을 맞췄어|We barely broke even|첫해에|in the first year|이익도 손해도 없는 상태입니다.
+Fill a gap|빈틈을 채우다|이 앱은 시장의 진짜 빈틈을 채워 줘.|이 앱은 진짜 빈틈을 채워|This app fills a real gap|시장의|in the market|아직 없던 것을 제공할 때 씁니다. 발표에 유용합니다.
+Word of mouth|입소문|우리 손님 대부분은 입소문으로 와.|우리 손님 대부분은 와|Most of our customers come|입소문으로|from word of mouth|광고가 아니라 추천으로 퍼지는 것입니다.
+Think big|크게 생각하다|크게 생각하되 간단한 것부터 시작해.|크게 생각해|Think big|하지만 간단한 것부터 시작해|but start with something simple|목표를 크게 잡으라는 조언입니다.
+Wear many hats|여러 역할을 맡다|나는 이 스타트업에서 여러 역할을 맡고 있어.|나는 여러 역할을 맡고 있어|I wear many hats|이 스타트업에서|at this startup|한 사람이 여러 일을 할 때 씁니다. 면접에도 좋습니다.
+Save up for|~을 위해 돈을 모으다|나는 새 자전거를 사려고 돈을 모으고 있어.|나는 돈을 모으고 있어|I'm saving up|새 자전거를 위해|for a new bike|목표가 있어 돈을 모을 때 씁니다.
+Save for a rainy day|만일을 위해 저축하다|만일을 위해 항상 돈을 좀 모아 둬.|항상 돈을 좀 모아 둬|Always save some money|만일을 위해|for a rainy day|비 오는 날은 '어려운 때'를 뜻합니다.
+Pinch pennies|한 푼이라도 아끼다|우리는 이사 후에 한 푼이라도 아껴야 했어.|우리는 한 푼이라도 아껴야 했어|We had to pinch pennies|이사 후에|after the move|아주 알뜰하게 살 때 씁니다.
+Money down the toilet|돈 낭비|그 수업은 완전 돈 낭비였어.|그 수업은|That class was|그냥 돈 낭비였어|just money down the toilet|쓸모없는 데 쓴 돈을 말하는 구어체입니다.
+Live within your means|분수에 맞게 살다|분수에 맞게 사는 법을 일찍 배워.|일찍 배워|Learn early on|분수에 맞게 사는 법을|to live within your means|버는 만큼만 쓰며 산다는 뜻입니다.
+Tighten our belts|허리띠를 졸라매다|우리는 올겨울 허리띠를 졸라매야 해.|우리는 허리띠를 졸라매야 해|We need to tighten our belts|올겨울|this winter|한국어와 비유가 똑같은 표현입니다.
+Nest egg|노후 자금, 비상금|그들은 은퇴를 위해 비상금을 만들었어.|그들은 비상금을 만들었어|They built a nest egg|은퇴를 위해|for retirement|오래 모아 둔 목돈을 말합니다.
+In the long run|결국, 길게 보면|이 신발이 길게 보면 돈을 아껴 줄 거야.|이 신발이 돈을 아껴 줄 거야|These shoes will save you money|길게 보면|in the long run|당장은 아니어도 나중에 이득일 때 씁니다.
+Ups and downs|좋을 때와 힘들 때|모든 친구 사이엔 좋을 때와 힘들 때가 있어.|모든 우정은|Every friendship has|좋을 때와 힘들 때가 있어|its ups and downs|관계, 일, 인생의 굴곡을 말합니다.
+That's life|사는 게 다 그렇지|가끔은 지기도 해, 사는 게 그렇지.|가끔은 져|Sometimes you lose|그리고 사는 게 그렇지|and that's life|어쩔 수 없는 일을 받아들일 때 씁니다.
+Make a living|생계를 꾸리다|그는 사진을 찍어서 먹고살아.|그는 생계를 꾸려|He makes a living|사진을 찍어서|taking pictures|직업으로 돈을 벌며 산다는 뜻입니다.
+Life is too short|인생은 너무 짧다|인생은 나쁜 커피를 마시기엔 너무 짧아.|인생은 너무 짧아|Life is too short|나쁜 커피를 마시기엔|for bad coffee|하고 싶은 것을 하라고 할 때 씁니다.
+Find my calling|천직을 찾다|나는 교실에서 천직을 찾은 것 같아.|나는 천직을 찾은 것 같아|I think I found my calling|교실에서|in the classroom|평생 하고 싶은 일을 발견했을 때 씁니다.
+At a crossroads|갈림길에 선|나는 지금 경력의 갈림길에 서 있어.|나는 갈림길에 서 있어|I'm at a crossroads|내 경력에서|in my career|중요한 선택을 앞둔 상태입니다.
+Live in the moment|현재를 즐기다|나는 여행할 때 현재를 즐기려고 해.|나는 현재를 즐기려고 해|I try to live in the moment|여행할 때|when I'm on vacation|과거나 미래 걱정 없이 지금에 집중하는 것입니다.
+Take for granted|당연하게 여기다|네 건강을 당연하게 여기지 마.|당연하게 여기지 마|Don't take|네 건강을 당연하게|your health for granted|익숙해서 고마움을 잊을 때 씁니다.
+Should have|했어야 했는데|나 우산을 가져왔어야 했는데.|나 가져왔어야 했는데|I should have brought|우산을|an umbrella|말할 때는 should've로 줄여 '슈더브'처럼 소리 납니다.
+Kick myself|몹시 후회하다|나 그걸 판 걸 아직도 후회해.|나 아직도 몹시 후회해|I'm still kicking myself|그걸 판 것을|for selling it|자기를 걷어차고 싶을 만큼 아쉬울 때 씁니다.
+Miss the boat|기회를 놓치다|우리는 그 할인 기회를 놓쳤어.|우리는 기회를 놓쳤어|We missed the boat|그 할인에서|on that sale|너무 늦어서 기회를 잃었을 때 씁니다.
+Cry over spilled milk|엎질러진 물을 후회하다|이미 엎질러진 물로 울어 봐야 소용없어.|소용없어|There's no use|엎질러진 우유 때문에 울어도|crying over spilled milk|한국어의 '엎질러진 물'과 같습니다.
+In hindsight|돌이켜 보면|돌이켜 보면, 그건 나쁜 생각이었어.|돌이켜 보면|In hindsight,|그건 나쁜 생각이었어|it was a bad idea|지나고 나서야 알게 된 것을 말할 때 씁니다.
+Dwell on|곱씹다|과거를 너무 곱씹지 마.|곱씹지 마|Try not to dwell|과거를|on the past|안 좋은 일을 계속 생각할 때 씁니다.
+Too little, too late|이미 늦은|그의 사과는 이미 너무 늦었어.|그의 사과는|His apology was|부족하고 너무 늦었어|too little, too late|뒤늦은 노력이 소용없을 때 씁니다.
+Get closure|마음을 정리하다|나는 마음을 정리하려고 그와 이야기해야 했어.|나는 그와 이야기해야 했어|I had to talk to him|마음을 정리하려고|to get closure|이별이나 상처를 매듭짓는 것을 말합니다.
+Sink in|실감이 나다|그 소식이 아직 실감이 안 나.|그 소식이 아직|The news still hasn't|실감이 안 나|sunk in yet|큰일이 천천히 마음에 와닿을 때 씁니다.
+Wake-up call|경각심을 주는 일|그 사고는 나에게 경각심을 줬어.|그 사고는 경종이었어|That accident was a wake-up call|나에게|for me|정신을 번쩍 들게 하는 사건입니다.
+Look back|돌아보다|나는 웃으며 그날을 돌아봐.|나는 그날을 돌아봐|I look back on that day|웃으며|with a smile|지난 시간을 떠올릴 때 on을 함께 씁니다.
+See the big picture|큰 그림을 보다|한 걸음 물러서서 큰 그림을 봐.|한 걸음 물러서서|Take a step back|큰 그림을 봐|and see the big picture|작은 문제에 매달리지 말라는 조언입니다.
+Take away|교훈을 얻다|나는 그 책에서 많은 걸 얻었어.|나는 많은 걸 얻었어|I took away a lot|그 책에서|from that book|명사 takeaway는 '핵심 교훈'입니다.
+Hit home|가슴에 와닿다|그녀의 연설은 나에게 정말 와닿았어.|그녀의 연설은 정말 와닿았어|Her speech really hit home|나에게|for me|내 이야기 같아서 깊이 느낄 때 씁니다.
+Silver lining|나쁜 일 속의 좋은 점|이 엉망인 상황에도 좋은 점은 있어.|좋은 점은 있어|There's a silver lining|이 엉망 속에도|to this mess|먹구름 가장자리의 은빛에서 온 말입니다.
+Comfortable in my own skin|있는 그대로 편안한|나는 드디어 있는 그대로의 나로 편안해.|나는 드디어 편안하게 느껴|I finally feel comfortable|있는 그대로의 나로|in my own skin|자신을 받아들였다는 뜻입니다.
+Stick with it|포기하지 않고 계속하다|계속하면 달라진 걸 느낄 거야.|계속해|Stick with it|그러면 달라진 걸 느낄 거야|and you'll see a difference|배우는 중에 지친 사람에게 좋은 말입니다.
+In it for the long haul|끝까지 함께할|걱정 마, 나는 끝까지 함께할 거야.|걱정 마, 나는 함께해|Don't worry, I'm in it|긴 여정 동안|for the long haul|짧게 하고 말 일이 아니라는 다짐입니다.
+Keep my eyes on the prize|목표에 집중하다|나는 올해 계속 목표에 집중하고 있어.|나는 목표에 집중하고 있어|I'm keeping my eyes on the prize|올해|this year|힘들어도 목표를 잊지 않는다는 뜻입니다.
+Push through|견디고 나아가다|우리는 고통을 견디고 끝냈어.|우리는 고통을 견뎠어|We pushed through the pain|그리고 끝냈어|and finished|힘든 구간을 버티며 지나갈 때 씁니다.
+Against all odds|온갖 어려움에도|온갖 어려움에도 그들은 결승에서 이겼어.|그들은 결승에서 이겼어|They won the final|온갖 어려움에도|against all odds|가능성이 거의 없던 일을 이뤘을 때 씁니다.
+Light at the end of the tunnel|터널 끝의 빛|나 드디어 터널 끝의 빛이 보여.|나 드디어 빛이 보여|I can finally see the light|터널 끝에|at the end of the tunnel|긴 고생이 끝나 갈 때 씁니다.
+Give it your all|온 힘을 다하다|오늘 밤 무대에서 온 힘을 다해.|온 힘을 다해|Give it your all|오늘 밤 무대에서|on stage tonight|do your best보다 더 열정적인 표현입니다.
+Slow and steady|느려도 꾸준히|느려도 꾸준하면 이긴다는 걸 기억해.|그냥 기억해|Just remember|느려도 꾸준하면 경주에서 이긴다는 걸|slow and steady wins the race|토끼와 거북이 이야기에서 온 속담입니다.
+All good things come to an end|좋은 일에도 끝이 있다|좋은 일은 모두 언젠가 끝이 나.|모든 좋은 일은|All good things|결국 끝이 나|must come to an end|아쉬운 마지막에 하는 말입니다.
+Cross the finish line|끝까지 해내다|우리는 드디어 함께 결승선을 넘었어.|우리는 드디어 결승선을 넘었어|We finally crossed the finish line|함께|together|긴 도전이나 프로젝트를 마쳤을 때 씁니다.
+Save the best for last|가장 좋은 것을 마지막에 남기다|우리는 너를 위해 최고를 마지막에 남겨 뒀어.|우리는 최고를 마지막에 남겨 뒀어|We saved the best for last|너를 위해|for you|선물이나 순서를 소개할 때 씁니다.
+Start fresh|새로 시작하다|나는 새로운 도시에서 새로 시작하고 싶어.|나는 새로 시작하고 싶어|I want to start fresh|새로운 도시에서|in a new city|과거를 정리하고 다시 시작할 때 씁니다.
+Sky's the limit|한계는 없다|이런 재능이면 한계는 없어.|이런 재능이면|With this talent,|한계는 없어|the sky's the limit|가능성이 무한하다고 격려할 때 씁니다.
+Never look back|뒤돌아보지 않고 나아가다|그녀는 가게를 열고 다시는 뒤돌아보지 않았어.|그녀는 가게를 열었어|She opened her shop|그리고 다시는 뒤돌아보지 않았어|and never looked back|좋은 선택 뒤로 계속 잘 나갈 때 씁니다.
+Proud of how far|여기까지 온 것이 자랑스러운|나는 내가 여기까지 온 게 자랑스러워.|나는 자랑스러워|I'm so proud|내가 여기까지 온 것이|of how far I've come|긴 노력을 돌아보며 스스로에게 해 줄 수 있는 말입니다.
+Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이야.|축하해, 그런데 이건|Congratulations, but this is|시작일 뿐이야|just the beginning|끝이 아니라 새 출발임을 말할 때 씁니다.
+`;
+    IDIOM_ROWS.trim().split('\n').forEach((row, i) => {
+      const [name, meaning, ko, coreKo, core, tailKo, tail, tip] = row.split('|');
+      // 숙어의 단어가 더 많이 든 덩어리에 이름을 붙입니다.
+      const words = name.toLowerCase().split(/[^a-z']+/).filter(w => w.length > 1);
+      const hits = text => words.filter(w => text.toLowerCase().includes(w.slice(0, 4))).length;
+      const inCore = hits(core) > hits(tail);
+      const day = 31 + Math.floor(i / 8);
+      PROBLEMS.push({
+        id: 251 + i, day, cat: `idiom${2 + Math.floor((day - 31) / 30)}`, ko,
+        chunks: [
+          { role: 'core', label: inCore ? `뼈대 · 숙어 (${name})` : '뼈대', ko: coreKo, en: core },
+          { role: 'tail', label: inCore ? '꼬리' : `숙어 (${name})`, ko: tailKo, en: tail }
+        ],
+        hint: `[${name}] ${meaning}`, tip
+      });
+    });
+    const LAST_DAY = PROBLEMS[PROBLEMS.length - 1].day;
+
     // [단어, 발음기호(미국식), 뜻, 헷갈리는 단어 (~로 시작하면 흔한 한국식 발음), 발음 팁, 예문]. level: 1 고급, 2 토익 스피킹
     const PRON_GROUPS = [
       { name: 'R / L', words: [
@@ -3276,6 +4024,7 @@ bitsperframe:             %d
     // 그래서 두 기기에서 서로 다른 문제를 풀어도 한쪽이 지워지지 않습니다. 비운 값은 null로 남겨 삭제도 전달합니다.
     const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused'];
     const SYNC_SHARDS = { aiNotes: 8, examScores: 8, answers: 2, notes: 4 };
+    const PER_PROBLEM = ['answers', 'completed', 'wrong', 'review', 'aiNotes', 'notes'];
     const DAILY = [['pronDaily', 'words'], ['reviewDaily', 'ids']];
     // 하루 목록은 먼저 만든 것이 이겨야 하므로 시각을 뒤집어 씁니다.
     const FIRST_WINS = 2e13;
@@ -3285,9 +4034,11 @@ bitsperframe:             %d
       const [field, id] = key.split('/');
       if (field === 'day') return `day-${id}`;
       const count = SYNC_SHARDS[field] || 1;
-      if (count === 1) return field;
+      // Day 31부터의 문제(251번~)는 문서 하나가 너무 커지지 않게 30일치씩 따로 담습니다.
+      const base = PER_PROBLEM.includes(field) && Number(id) > 250 ? `${field}-m${Math.ceil((id - 250) / 240)}` : field;
+      if (count === 1) return base;
       const sum = [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 0);
-      return `${field}-${sum % count}`;
+      return `${base}-${sum % count}`;
     }
 
     // 지금 기록을 { 항목: 값 }으로 펼칩니다.
@@ -3499,6 +4250,7 @@ bitsperframe:             %d
       return (str || '')
         .toLowerCase()
         .replace(/[\u2018\u2019']/g, "'")
+        .replace(/\b(he|she|it)'s (been|got)\b/g, '$1 has $2')
         .replace(/\bi'm\b/g, 'i am')
         .replace(/\byou're\b/g, 'you are')
         .replace(/\bhe's\b/g, 'he is')
@@ -3524,6 +4276,11 @@ bitsperframe:             %d
         .replace(/\bthat's\b/g, 'that is')
         .replace(/\bwhat's\b/g, 'what is')
         .replace(/\blet's\b/g, 'let us')
+        .replace(/'ve\b/g, ' have')
+        .replace(/'ll\b/g, ' will')
+        .replace(/'d (rather|better|like|be|love)\b/g, (m, w) => ` ${w === 'better' ? 'had' : 'would'} ${w}`)
+        .replace(/\b(could|would|should|had|must)n't\b/g, '$1 not')
+        .replace(/\bthere's\b/g, 'there is')
         .replace(/\bgonna\b/g, 'going to')
         .replace(/\bwanna\b/g, 'want to')
         .replace(/café/g, 'cafe')
@@ -4055,16 +4812,16 @@ bitsperframe:             %d
     function renderStats() {
       const solvedCount = PROBLEMS.filter(isSolved).length;
       let doneDays = 0;
-      for (let d = 1; d <= 30; d++) {
+      for (let d = 1; d <= LAST_DAY; d++) {
         const dayProblems = PROBLEMS.filter(p => p.day === d);
         if (dayProblems.length > 0 && dayProblems.every(isSolved)) {
           doneDays++;
         }
       }
       document.getElementById('statSolved').innerHTML = `${solvedCount}<i>/ ${PROBLEMS.length}</i>`;
-      document.getElementById('statDays').innerHTML = `${doneDays}<i>/ 30일</i>`;
+      document.getElementById('statDays').innerHTML = `${doneDays}<i>/ ${LAST_DAY}일</i>`;
       setGauge('gSolved', solvedCount, PROBLEMS.length);
-      setGauge('gDays', doneDays, 30);
+      setGauge('gDays', doneDays, LAST_DAY);
       setGauge('gAll', solvedCount, PROBLEMS.length);
       document.getElementById('allDoneStat').textContent = `${solvedCount} / ${PROBLEMS.length}`;
       const today = PROBLEMS.filter(p => p.day === currentDay);
@@ -4095,10 +4852,23 @@ bitsperframe:             %d
       });
     }
 
+    // 캘린더는 30일씩 나눠 보여 줍니다. 고른 범위는 보고 있는 Day가 바뀌면 그 Day가 있는 범위로 돌아갑니다.
+    let calPick = { day: 0, month: 0 };
     function renderCalendar() {
       const grid = document.getElementById('dayGrid');
       grid.innerHTML = '';
-      for (let d = 1; d <= 30; d++) {
+      const month = calPick.day === currentDay ? calPick.month : Math.floor((currentDay - 1) / 30);
+      const months = document.getElementById('calMonths');
+      months.innerHTML = '';
+      for (let i = 0; i * 30 < LAST_DAY; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'mode-btn' + (i === month ? ' active' : '');
+        btn.setAttribute('aria-pressed', i === month);
+        btn.textContent = `${i * 30 + 1}~${(i + 1) * 30}`;
+        btn.onclick = () => { calPick = { day: currentDay, month: i }; renderCalendar(); };
+        months.appendChild(btn);
+      }
+      for (let d = month * 30 + 1; d <= Math.min(LAST_DAY, (month + 1) * 30); d++) {
         const dayProblems = PROBLEMS.filter(p => p.day === d);
         const solvedInDay = dayProblems.filter(isSolved).length;
         const isDone = dayProblems.length > 0 && solvedInDay === dayProblems.length;
@@ -4192,7 +4962,7 @@ bitsperframe:             %d
       const dayProblems = PROBLEMS.filter(p => p.day === currentDay);
       const catObj = CATEGORIES.find(c => c.id === (dayProblems[0]?.cat || 'prep'));
       document.getElementById('dayTitle').textContent = `Day ${currentDay}`;
-      document.getElementById('dayDesc').textContent = catObj ? catObj.desc : '';
+      document.getElementById('dayDesc').textContent = currentDay > 30 ? `오늘의 주제: ${IDIOM_THEMES[currentDay - 31]}` : catObj ? catObj.desc : '';
       document.getElementById('tabDayNum').textContent = currentDay;
 
       if (activeSubTab < 0 || activeSubTab >= dayProblems.length) {
@@ -4493,8 +5263,8 @@ bitsperframe:             %d
       const btn = document.getElementById('btnNextStep');
       const last = activeSubTab === PROBLEMS.filter(p => p.day === currentDay).length - 1;
       const solved = isDaySolved(currentDay);
-      btn.disabled = last && currentDay >= 30 && !solved;
-      btn.textContent = !last ? '다음 문제 →' : solved ? 'Day 마치기 →' : currentDay >= 30 ? '마지막 문제예요' : `Day ${currentDay + 1}로 →`;
+      btn.disabled = last && currentDay >= LAST_DAY && !solved;
+      btn.textContent = !last ? '다음 문제 →' : solved ? 'Day 마치기 →' : currentDay >= LAST_DAY ? '마지막 문제예요' : `Day ${currentDay + 1}로 →`;
     }
 
     function renderProblemsSubTabsOnly() {
@@ -6134,9 +6904,9 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
     const ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
     function normalizeSpoken(str) {
-      return normalizeEn(String(str).replace(/\$(\d+)/g, '$1 dollars'))
+      return normalizeEn(String(str).replace(/\$(\d+)/g, '$1 dollars').replace(/(\d)%/g, '$1 percent').replace(/(\d):00\b/g, '$1').replace(/ o['’]clock\b/gi, ''))
         .replace(/\b\d+(st|nd|rd|th)\b/g, n => ORDINALS[parseInt(n, 10)] || n)
-        .replace(/\b\d+\b/g, n => NUMBER_WORDS[n] || (n === '30' ? 'thirty' : n))
+        .replace(/\b\d+\b/g, n => NUMBER_WORDS[n] || ({ 20: 'twenty', 30: 'thirty', 50: 'fifty' }[n] || n))
         .replace(/\bokay\b/g, 'ok');
     }
 
@@ -8907,7 +9677,7 @@ ${items.join('\n\n')}`;
     }
 
     // ==================== 홈 ====================
-    const DEMO = PROBLEMS.filter(p => p.cat !== 'idiom' && p.chunks.length === 2 && getFullSentence(p).length < 42);
+    const DEMO = PROBLEMS.filter(p => !p.cat.startsWith('idiom') && p.chunks.length === 2 && getFullSentence(p).length < 42);
     let demoIdx = 0;
 
     // 뼈대에 꼬리가 붙는 모습을 실제 문제로 보여 줍니다.
@@ -9075,7 +9845,7 @@ ${items.join('\n\n')}`;
       } else if (isDaySolved(currentDay)) {
         showDayDone();
         return;
-      } else if (currentDay < 30) {
+      } else if (currentDay < LAST_DAY) {
         currentDay++;
         activeSubTab = 0;
         saveState();
