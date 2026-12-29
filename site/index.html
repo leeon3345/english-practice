@@ -563,12 +563,16 @@
     .app-dialog::backdrop { background: rgba(10, 18, 32, 0.6); }
     .app-dialog p { margin-bottom: 20px; font-weight: 600; }
     .app-dialog .btn-row { justify-content: flex-end; }
-    #dayDoneDialog { text-align: center; }
+    #dayDoneDialog, #reviewDoneDialog { text-align: center; }
+    .check-row { justify-content: flex-end; }
+    .check-row .speak-btn { margin-right: auto; }
+    .problem-top .problem-num:has(+ .missed-tag) { margin-right: 8px; }
+    .missed-tag { display: inline-block; white-space: nowrap; }
     #myAi { display: flex; margin: 12px 0; }
     #myAi button { flex: 1 1 0; padding: 4px 6px; text-align: center; }
     #myAiNote:empty { display: none; }
     .btn.btn-close { margin-left: auto; background: #d92d20; color: #fff; }
-    #dayDoneTitle { margin-bottom: 10px; font-size: 1.7rem; }
+    #dayDoneTitle, #reviewDoneTitle { margin-bottom: 10px; font-size: 1.7rem; }
     .day-done-btns { display: grid; gap: 10px; }
     .text-btn { min-height: 44px; border: 0; background: none; color: var(--text-soft); font: inherit; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
     .memo-saved { margin-left: 8px; color: var(--tail-text); font-size: 0.86rem; font-weight: 600; }
@@ -620,6 +624,7 @@
       select.btn { max-width: 100%; width: 100%; }
       .problem-card .btn-row .btn, .memo-card .btn-row .btn { flex: 1 1 auto; }
       .btn-row .btn { padding-inline: 14px; }
+      .problem-card .check-row .btn { flex: 0 1 auto; padding-inline: 13px; }
       .day-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
       .day-cell { min-height: 70px; border-radius: 18px; font-size: 1.05rem; }
       .day-cell .mini { font-size: 0.8rem; }
@@ -811,7 +816,7 @@
     <div id="panelReview" class="view-panel">
       <div class="page-head">
         <h2>오늘의 복습</h2>
-        <p>완료한 문장이 1일, 3일, 7일 간격으로 다시 나옵니다. 틀리면 다음 날 또 나와요.</p>
+        <p>완료한 문장이 1일, 3일, 7일 간격으로 다시 나옵니다. 틀리면 다음 날 또 나와요. 맞게 쓰거나 말하면 바로 다음 문장으로 넘어가요.</p>
       </div>
       <div class="gauge-row" id="reviewGauge"><span>오늘 복습한 문장</span><strong id="reviewDoneStat"></strong><span class="gauge" id="gReview"></span></div>
       <button class="btn btn-primary btn-lg pick-start" id="startReview">복습 시작하기</button>
@@ -963,6 +968,14 @@
       <button class="btn btn-primary" id="btnNextDay"></button>
       <button class="btn" id="btnDayFinish">끝내기</button>
       <button class="text-btn" id="btnDayStay">방금 푼 답 더 보기</button>
+    </div>
+  </dialog>
+  <dialog class="app-dialog top-dialog" id="reviewDoneDialog" aria-labelledby="reviewDoneTitle">
+    <h2 id="reviewDoneTitle">오늘의 복습 끝!</h2>
+    <p id="reviewDoneText"></p>
+    <div class="day-done-btns">
+      <button class="btn btn-primary" id="btnReviewFinish">첫 화면으로</button>
+      <button class="text-btn" id="btnReviewStay">방금 푼 답 더 보기</button>
     </div>
   </dialog>
   <div id="listenNote" role="status"></div>
@@ -4286,10 +4299,10 @@ bitsperframe:             %d
           <div class="problem-ko">${escapeHtml(p.ko)}</div>
           ${mode === 'full' ? `<div class="chunk-guide">${chunkGuideHtml}</div>` : ''}
           ${inputsHtml}
-          <div class="btn-row">
-            <button class="btn btn-primary check-btn" data-pid="${p.id}">정답 확인</button>
-            <button class="btn hint-btn" data-pid="${p.id}">힌트 보기</button>
+          <div class="btn-row check-row">
             <button class="btn speak-btn" data-pid="${p.id}"><i class="ic ic-sound"></i>발음 듣기</button>
+            <button class="btn hint-btn" data-pid="${p.id}">힌트 보기</button>
+            <button class="btn btn-primary check-btn" data-pid="${p.id}">정답 확인</button>
           </div>
           ${voicePanelHtml(`p-${currentDay}-${idx}`)}
           <div class="hint-box" id="hint-${p.id}"><strong>핵심 힌트:</strong> ${escapeHtml(p.hint)}</div>
@@ -5435,11 +5448,68 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const before = reviewBefore && reviewBefore.pid === pid ? reviewBefore.entry : state.review[pid] || { step: 0 };
       reviewBefore = { pid, entry: before };
       const step = passed ? before.step + 1 : 0;
-      state.review[pid] = { step, due: step < REVIEW_GAPS.length ? dayAfter(REVIEW_GAPS[step]) : '' };
+      const missed = [...new Set([...(before.missed || []), ...(passed ? [] : [REVIEW_GAPS[before.step] || REVIEW_GAPS.at(-1)])])].sort((a, b) => a - b);
+      state.review[pid] = { step, due: step < REVIEW_GAPS.length ? dayAfter(REVIEW_GAPS[step]) : '', ...(missed.length ? { missed } : {}) };
+      const wasDone = !!state.reviewDaily.done[pid];
       state.reviewDaily.done[pid] = passed ? 'pass' : 'again';
       saveState();
-      const finished = dailyReview().every(p => state.reviewDaily.done[p.id]);
+      const finished = isReviewDone();
       if (passed || finished) playDone(finished);
+      return finished && !wasDone;
+    }
+
+    const isReviewDone = () => dailyReview().every(p => state.reviewDaily.done[p.id]);
+
+    function missedHtml(pid) {
+      const { missed } = state.review[pid] || {};
+      return missed && missed.length ? `<span class="error-type missed-tag">${missed.map(day => `${day}일차`).join(', ')}에 틀린 표현</span>` : '';
+    }
+
+    // 맞힌 문장은 결과를 잠깐 보여 주고 다음 문장으로 넘어갑니다. 그사이 화면을 누르면 그대로 머뭅니다.
+    let advanceTimer = 0;
+    let advanceNow = null;
+    let advanceFrom = 0;
+    function stopAdvance() {
+      clearTimeout(advanceTimer);
+      advanceNow = null;
+    }
+    document.addEventListener('pointerdown', stopAdvance, true);
+
+    function advanceReview(p, delay, typing) {
+      stopAdvance();
+      advanceNow = () => {
+        stopAdvance();
+        if (activeView !== 'review' || reviewPid !== p.id || voice.phase !== 'idle') return;
+        if (isReviewDone()) { showReviewDone(); return; }
+        goToReview(nextReview(p).id);
+        if (typing) document.getElementById('reviewInput').focus();
+      };
+      advanceFrom = Date.now();
+      advanceTimer = setTimeout(advanceNow, delay);
+    }
+
+    // 바로 뒤 문장부터 찾고, 뒤에 남은 문장이 없으면 앞에서 건너뛴 문장으로 갑니다.
+    function nextReview(p) {
+      const list = dailyReview();
+      const at = list.indexOf(p);
+      return [...list.slice(at + 1), ...list.slice(0, at)].find(x => !state.reviewDaily.done[x.id]);
+    }
+
+    function showReviewDone() {
+      const dialog = document.getElementById('reviewDoneDialog');
+      if (dialog.open || activeView !== 'review') return;
+      const list = dailyReview();
+      const again = list.filter(p => state.reviewDaily.done[p.id] === 'again').length;
+      document.getElementById('reviewDoneText').textContent = again
+        ? `${list.length}문장 중 ${list.length - again}문장을 기억했어요. 틀린 ${again}문장은 내일 다시 나와요.`
+        : `${list.length}문장을 모두 기억하고 있어요.`;
+      document.getElementById('btnReviewStay').onclick = () => dialog.close();
+      document.getElementById('btnReviewFinish').onclick = () => {
+        dialog.close();
+        if (drilling) leaveDrill('home');
+        else showView('home');
+      };
+      dialog.showModal();
     }
 
     function reviewNextText(pid) {
@@ -5448,6 +5518,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     }
 
     function goToReview(pid) {
+      stopAdvance();
       reviewPid = pid;
       reviewBefore = null;
       if (phone.matches && !drilling) openDrill('review');
@@ -5499,12 +5570,12 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const at = list.indexOf(p);
       box.innerHTML = `
         <div class="problem-card">
-          <div class="problem-top"><span class="problem-num">Day ${p.day}에서 푼 문장</span></div>
+          <div class="problem-top"><span><span class="problem-num">${done[p.id] ? '' : `${REVIEW_GAPS[(state.review[p.id] || { step: 0 }).step] || REVIEW_GAPS.at(-1)}일차 복습 · `}Day ${p.day}에서 푼 문장</span>${missedHtml(p.id)}</span></div>
           <div class="problem-ko">${escapeHtml(p.ko)}</div>
           <input type="text" class="input-field" id="reviewInput" placeholder="기억나는 대로 영어로 써 보세요..." autocomplete="off" autocapitalize="off" />
-          <div class="btn-row" style="margin-top:14px;">
-            <button class="btn btn-primary" id="btnReviewCheck">정답 확인</button>
+          <div class="btn-row check-row" style="margin-top:14px;">
             <button class="btn" id="btnReviewHint">힌트 보기</button>
+            <button class="btn btn-primary" id="btnReviewCheck">정답 확인</button>
           </div>
           ${voicePanelHtml(key)}
           <div class="hint-box" id="reviewHint"><strong>핵심 힌트:</strong> ${escapeHtml(p.hint)}</div>
@@ -5519,13 +5590,20 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const input = document.getElementById('reviewInput');
       const check = document.getElementById('btnReviewCheck');
       check.onclick = () => checkReview(p, input.value.trim());
-      input.onkeydown = e => { if (e.key === 'Enter' && !check.disabled) check.click(); };
+      input.onkeydown = e => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        // 다 쓰자마자 습관처럼 누른 Enter로 결과가 바로 지나가지 않게 합니다.
+        if (advanceNow) { if (Date.now() - advanceFrom > 400) advanceNow(); }
+        else if (!check.disabled) check.click();
+      };
+      // 모범 문장과 똑같이 쓰면 버튼을 누르지 않아도 맞은 것으로 봅니다.
+      input.oninput = () => { if (!state.reviewDaily.done[p.id] && !check.disabled && normalizeEn(input.value) === normalizeEn(getFullSentence(p))) checkReview(p, input.value.trim()); };
       document.getElementById('btnReviewHint').onclick = () => document.getElementById('reviewHint').classList.toggle('show');
       heardHandlers[key] = heard => {
         const model = normalizeSpoken(getFullSentence(p));
         const exact = heard.some(h => normalizeSpoken(h) === model);
         input.value = exact ? getFullSentence(p) : heard[0];
-        if (!exact) return [`들린 문장: "${heard[0]}" 잘못 들은 부분을 고친 뒤 "정답 확인"을 누르세요.`, ''];
+        if (!exact) return hearReview(p, heard[0], key);
         checkReview(p, input.value);
         return [`"${input.value}" 정확해요!`, 'ok'];
       };
@@ -5535,7 +5613,11 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         btn.onclick = () => { goToReview(to.id); };
       };
       step('btnReviewPrev', list[at - 1]);
-      step('btnReviewNext', list[at + 1]);
+      step('btnReviewNext', list[at + 1] || nextReview(p));
+      const nextBtn = document.getElementById('btnReviewNext');
+      const last = at === list.length - 1 && doneCount === list.length;
+      nextBtn.textContent = last ? '복습 마치기 →' : '다음 문장 →';
+      if (last) { nextBtn.disabled = false; nextBtn.onclick = showReviewDone; }
       if (done[p.id]) showReviewResult(p, done[p.id] === 'pass' ? '기억하고 있어요.' : '한 번 더 볼 문장이에요.');
       syncVoice();
     }
@@ -5562,17 +5644,45 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       });
     }
 
+    // 말한 문장이 모범 문장과 다르면 AI가 뜻이 통하는지 봅니다. 잘못 알아들었을 수 있어서 틀린 것으로 기록하지는 않습니다.
+    function hearReview(p, text, key) {
+      const retry = `들린 문장: "${text}" 다시 말하거나, 잘못 들은 부분을 고친 뒤 "정답 확인"을 누르세요.`;
+      if (needsMyAi()) return [retry, ''];
+      const check = document.getElementById('btnReviewCheck');
+      check.disabled = true;
+      gradeSentence(p, text).then(res => {
+        if (!check.isConnected) return;
+        check.disabled = false;
+        if (voice.key !== key || voice.phase !== 'idle') return;
+        if (res && res.data && res.data.ok) finishReview(p, true, '이 표현도 맞아요!', res.data);
+        else setVoice('idle', retry, '');
+      });
+      return [`들린 문장: "${text}" AI가 뜻이 통하는지 보고 있어요...`, ''];
+    }
+
     function finishReview(p, passed, message, verdict) {
-      const text = document.getElementById('reviewInput').value;
-      recordReview(p.id, passed);
+      const input = document.getElementById('reviewInput');
+      const text = input.value;
+      const typing = document.activeElement === input;
+      const finished = recordReview(p.id, passed);
       renderReview();
       document.getElementById('reviewInput').value = text;
+      if (typing && passed) document.getElementById('reviewInput').focus();
+      // AI가 뉘앙스 차이를 적어 줬으면 읽을 시간을 더 줍니다.
+      const reading = passed && verdict && verdict.note;
       showReviewResult(p, message, verdict);
+      if (reading) document.querySelector('#reviewFeedback .fb-status').textContent += ' 곧 넘어가요. 더 보려면 화면을 누르세요.';
+      if (passed || finished) advanceReview(p, reading ? 4000 : 1200, typing);
     }
 
     async function checkReview(p, answer) {
+      const replay = !!state.reviewDaily.done[p.id] && !(reviewBefore && reviewBefore.pid === p.id);
       if (!answer) { showReviewResult(p, '모범 문장을 보고 기억났는지 골라 주세요.'); return; }
-      if (normalizeEn(answer) === normalizeEn(getFullSentence(p))) { finishReview(p, true, '정확해요!'); return; }
+      if (normalizeEn(answer) === normalizeEn(getFullSentence(p))) {
+        if (replay) showReviewResult(p, '정확해요!');
+        else finishReview(p, true, '정확해요!');
+        return;
+      }
       const check = document.getElementById('btnReviewCheck');
       const fb = document.getElementById('reviewFeedback');
       check.disabled = true;
@@ -5582,7 +5692,8 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const res = await gradeSentence(p, answer);
       check.disabled = false;
       if (!res) return;
-      if (res.data) finishReview(p, res.data.ok, res.data.ok ? '이 표현도 맞아요!' : '조금 고쳐야 해요.', res.data);
+      if (res.data && replay) showReviewResult(p, res.data.ok ? '이 표현도 맞아요!' : '조금 고쳐야 해요.', res.data);
+      else if (res.data) finishReview(p, res.data.ok, res.data.ok ? '이 표현도 맞아요!' : '조금 고쳐야 해요.', res.data);
       else {
         showReviewResult(p, `${res.error || res.off} 모범 문장과 비교해 직접 골라도 돼요.`, differencesOf(p, answer));
       }
