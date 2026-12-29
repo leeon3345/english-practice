@@ -4317,6 +4317,7 @@ bitsperframe:             %d
 
         container.appendChild(card);
         heardHandlers[`p-${currentDay}-${idx}`] = heard => hearProblem(p, heard);
+        heardTargets[`p-${currentDay}-${idx}`] = getFullSentence(p);
       });
       syncVoice();
 
@@ -5599,6 +5600,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       // 모범 문장과 똑같이 쓰면 버튼을 누르지 않아도 맞은 것으로 봅니다.
       input.oninput = () => { if (!state.reviewDaily.done[p.id] && !check.disabled && normalizeEn(input.value) === normalizeEn(getFullSentence(p))) checkReview(p, input.value.trim()); };
       document.getElementById('btnReviewHint').onclick = () => document.getElementById('reviewHint').classList.toggle('show');
+      heardTargets[key] = getFullSentence(p);
       heardHandlers[key] = heard => {
         const model = normalizeSpoken(getFullSentence(p));
         const exact = heard.some(h => normalizeSpoken(h) === model);
@@ -5705,6 +5707,27 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     const MAX_RECORD_MS = 90000;
     const voice = { key: '', phase: 'idle', url: '', msg: '', cls: '', run: 0, stop: null };
     const heardHandlers = {};
+    const heardTargets = {}; // 다 말하면 바로 끝낼 모범 문장
+
+    // 듣기를 끝내는 시점(ms). think: 첫마디를 기다리는 시간, pause: 문장 중간의 쉼, word: 단어 하나를 말한 뒤
+    const LISTEN = { think: 60000, pause: 6000, word: 1500 };
+    const LISTEN_GUIDE = '듣고 있어요. 천천히 생각하고 말해도 돼요. 다 말하면 "말하기 끝"을 누르세요.';
+    const LISTEN_EMPTY = '소리를 듣지 못했어요. 버튼을 다시 누르고 말해 주세요.';
+    const isWordKey = key => key[0] === 'w' && !key.endsWith('-ex');
+    // 생각하면서 낸 "um", "uh"는 답에서 뺍니다.
+    const dropFillers = text => text.replace(/(^|\s)(u+m+|u+h+|e+r+m+|h+m+)[,.]?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+
+    // 모범 문장을 다 말했는지 봅니다. 중간에 고쳐서 처음부터 다시 말한 경우도 마지막 문장으로 판단합니다.
+    function saidTarget(key, list) {
+      const target = heardTargets[key];
+      const model = target ? normalizeSpoken(target) : '';
+      if (!model) return '';
+      const restart = model.split(' ').length >= 3;
+      return list.some(text => {
+        const said = normalizeSpoken(text);
+        return said === model || (restart && said.endsWith(` ${model}`));
+      }) ? target : '';
+    }
     const APP_LINK = location.href.split('#')[0];
     // Claude 앱 안의 화면(wv)과 삼성 인터넷에서는 마이크나 음성 인식이 응답하지 않습니다.
     const WRONG_BROWSER = /; wv\)|SamsungBrowser/.test(navigator.userAgent);
@@ -5900,38 +5923,36 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       if (dictation) { listenByDictation(); return; }
       const run = voice.run;
       const key = voice.key;
-      const rec = new SpeechRec();
-      // 끝 신호를 보내지 않는 브라우저가 있어, 응답이 없으면 직접 끝냅니다.
-      let guard = 0;
-      const giveUpAfter = ms => {
-        clearTimeout(guard);
-        guard = setTimeout(() => {
-          if (run !== voice.run) return;
-          if (!heard.length) error = 'silent';
-          rec.onend();
-          try { rec.abort(); } catch (e) {}
-        }, ms);
-      };
-      rec.onstart = rec.onaudiostart = () => clearTimeout(guard);
-      rec.lang = 'en-US';
-      rec.interimResults = true;
-      rec.maxAlternatives = 5;
-      let heard = [];
+      listenByBrowser();
+    }
+
+    // 브라우저 인식은 잠깐만 조용해도 스스로 끝나므로, 기다리는 시간이 남아 있으면 다시 켜서 이어 듣습니다.
+    function listenByBrowser() {
+      const run = voice.run;
+      const key = voice.key;
+      const single = isWordKey(key);
+      const segments = []; // 앞에서 끝난 말. 말마다 [가장 그럴듯한 것, 다른 후보...]
+      let current = [];
+      let rec = null;
       let error = '';
-      rec.onresult = e => {
-        if (run !== voice.run) return;
-        const results = [...e.results];
-        heard = results.length === 1
-          ? [...results[0]].map(a => a.transcript.trim()).filter(Boolean)
-          : [results.map(r => r[0].transcript.trim()).join(' ')];
-        if (voice.phase === 'listening') setVoice('listening', `듣는 중: ${heard[0] || ''}`);
+      let closing = false;
+      let quickEnds = 0;
+      let guard = 0, limit = 0, again = 0;
+
+      const candidates = () => {
+        const list = (current.length ? [...segments, current] : segments)
+          .reduce((acc, alts) => acc.flatMap(a => alts.map(b => `${a} ${b}`.trim())).slice(0, 60), ['']);
+        return (single ? list : list.map(dropFillers)).filter(Boolean);
       };
-      rec.onerror = e => { error = e.error; };
-      rec.onend = () => {
-        clearTimeout(guard);
+      const finish = said => {
         if (run !== voice.run || !voice.stop) return;
+        [guard, limit, again].forEach(clearTimeout);
         voice.stop = null;
-        if (heard.length && heard[0]) {
+        const heard = said ? [said] : candidates();
+        const old = rec;
+        rec = null;
+        try { old.abort(); } catch (e) {}
+        if (heard.length) {
           const [msg, cls] = heardHandlers[key](heard);
           setVoice('idle', msg, cls);
         } else if (error === 'not-allowed' || error === 'service-not-allowed') {
@@ -5943,23 +5964,80 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         } else if (error === 'audio-capture') {
           setVoice('idle', '마이크를 다른 앱이 쓰고 있거나 찾지 못했어요.', 'err');
         } else {
-          setVoice('idle', '소리를 듣지 못했어요. 버튼을 누르고 바로 말해 주세요.', 'err');
+          setVoice('idle', LISTEN_EMPTY, 'err');
         }
       };
+      // 끝 신호를 보내지 않는 브라우저가 있어, 응답이 없으면 직접 끝냅니다.
+      const giveUpAfter = ms => {
+        clearTimeout(guard);
+        guard = setTimeout(() => {
+          if (!candidates().length) error = 'silent';
+          finish();
+        }, ms);
+      };
+      const waitFor = ms => {
+        clearTimeout(limit);
+        limit = setTimeout(() => { if (run === voice.run && voice.stop && !closing) voice.stop(); }, ms);
+      };
+
+      const open = () => {
+        const mine = rec = new SpeechRec();
+        const opened = Date.now();
+        mine.lang = 'en-US';
+        mine.interimResults = true;
+        mine.maxAlternatives = 5;
+        // 안드로이드는 이어 듣기에서 같은 말을 여러 번 돌려주므로 한 마디씩 다시 켭니다.
+        mine.continuous = !single && !/Android/.test(navigator.userAgent);
+        const live = () => mine === rec && run === voice.run && !!voice.stop;
+        mine.onstart = mine.onaudiostart = () => { if (live() && !closing) clearTimeout(guard); };
+        mine.onresult = e => {
+          if (!live()) return;
+          const results = [...e.results];
+          current = results.length === 1
+            ? [...results[0]].map(a => a.transcript.trim()).filter(Boolean)
+            : [results.map(x => x[0].transcript.trim()).join(' ').trim()].filter(Boolean);
+          if (!current.length) return;
+          quickEnds = 0;
+          const said = single ? '' : saidTarget(key, candidates());
+          if (said) { finish(said); return; }
+          if (closing) return;
+          waitFor(single ? LISTEN.word : LISTEN.pause);
+          setVoice('listening', `듣는 중: ${candidates()[0] || ''}`);
+        };
+        mine.onerror = e => { if (live()) error = e.error; };
+        mine.onend = () => {
+          if (!live()) return;
+          clearTimeout(guard);
+          if (current.length) { segments.push(current); current = []; }
+          const blocked = error && !['no-speech', 'aborted'].includes(error);
+          if (Date.now() - opened < 700) quickEnds++;
+          if (closing || blocked || quickEnds >= 4 || (single && segments.length)) { finish(); return; }
+          error = '';
+          rec = null;
+          again = setTimeout(open, 150);
+        };
+        try {
+          mine.start();
+          giveUpAfter(8000);
+        } catch (e) {
+          error = 'start';
+          finish();
+        }
+      };
+
       voice.stop = discard => {
-        if (discard) { rec.abort(); return; }
+        closing = true;
+        [guard, limit, again].forEach(clearTimeout);
+        if (discard) { const old = rec; rec = null; try { old.abort(); } catch (e) {} return; }
+        // 다시 켜는 사이에 눌렀으면 더 기다릴 말이 없습니다.
+        if (!rec) { finish(); return; }
         setVoice('finishing', '알아듣는 중...');
         giveUpAfter(5000);
-        rec.stop();
+        try { rec.stop(); } catch (e) { finish(); }
       };
-      try {
-        rec.start();
-        giveUpAfter(8000);
-        setVoice('listening', '듣고 있어요. 영어로 말해 주세요.');
-      } catch (e) {
-        voice.stop = null;
-        setVoice('idle', '음성 인식을 시작하지 못했어요. 다시 눌러 주세요.', 'err');
-      }
+      setVoice('listening', single ? '듣고 있어요. 단어를 말해 주세요.' : LISTEN_GUIDE);
+      waitFor(LISTEN.think);
+      open();
     }
 
     const DICTATION_ERRORS = {
@@ -5973,17 +6051,19 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const run = voice.run;
       const key = voice.key;
       const engine = dictation;
+      const single = isWordKey(key);
       let ready = false;
       let text = '';
       let partial = '';
       let quiet = 0;
       const offs = [];
       const close = () => { clearTimeout(quiet); offs.forEach(off => off()); };
-      const finish = reason => {
+      const spoken = () => (single ? (text + partial).trim() : dropFillers(text + partial));
+      const finish = (reason, exact) => {
         if (run !== voice.run || !voice.stop) return;
         voice.stop = null;
         close();
-        const said = (text + partial).trim();
+        const said = exact || spoken();
         if (said) {
           const [msg, cls] = heardHandlers[key]([said]);
           setVoice('idle', msg, cls);
@@ -5993,15 +6073,25 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         } else if (reason === 'not_granted') {
           setVoice('idle', MIC_BLOCKED, 'err mic');
         } else {
-          setVoice('idle', DICTATION_ERRORS[reason] || '소리를 듣지 못했어요. 버튼을 누르고 바로 말해 주세요.', 'err');
+          setVoice('idle', DICTATION_ERRORS[reason] || LISTEN_EMPTY, 'err');
         }
       };
-      const show = () => { if (run === voice.run && voice.phase === 'listening') setVoice('listening', `듣는 중: ${(text + partial).trim()}`); };
+      const waitFor = ms => {
+        clearTimeout(quiet);
+        quiet = setTimeout(() => { if (run === voice.run && voice.phase === 'listening') voice.stop(); }, ms);
+      };
+      const show = () => {
+        if (run !== voice.run || !voice.stop || !spoken()) return;
+        const exact = single ? '' : saidTarget(key, [spoken()]);
+        if (exact) { finish('stopped', exact); engine.stop().catch(() => {}); return; }
+        if (voice.phase !== 'listening') return;
+        setVoice('listening', `듣는 중: ${spoken()}`);
+        waitFor(single && !partial ? LISTEN.word : LISTEN.pause);
+      };
       // 앞선 받아쓰기의 늦은 결과가 섞이지 않도록 준비된 뒤의 말만 받습니다.
       offs.push(engine.onPartial(e => {
         if (!ready) return;
         partial = e.text;
-        if (partial) clearTimeout(quiet);
         show();
       }));
       offs.push(engine.onFinal(e => {
@@ -6009,8 +6099,6 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         text += e.text;
         partial = '';
         show();
-        clearTimeout(quiet);
-        quiet = setTimeout(() => { if (run === voice.run && voice.phase === 'listening') voice.stop(); }, 1500);
       }));
       offs.push(engine.onState(e => { if (ready && e.state === 'idle') finish(e.reason); }));
       voice.stop = discard => {
@@ -6023,7 +6111,9 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       setVoice('listening', '마이크를 켜는 중... 권한 창이 뜨면 허용해 주세요.');
       engine.start({ language: 'en' }).then(() => {
         ready = true;
-        if (run === voice.run && voice.phase === 'listening') setVoice('listening', '듣고 있어요. 영어로 말해 주세요.');
+        if (run !== voice.run || voice.phase !== 'listening') return;
+        setVoice('listening', single ? '듣고 있어요. 단어를 말해 주세요.' : LISTEN_GUIDE);
+        waitFor(LISTEN.think);
       }, e => finish(e.code));
     }
 
@@ -7047,6 +7137,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const realPair = w.vs[0] !== '~';
       const byExample = pronSpeak === 'example';
       const key = `w-${pronIdx}${byExample ? '-ex' : ''}`;
+      heardTargets[key] = byExample ? w.ex : '';
       heardHandlers[key] = heard => (byExample ? hearExample(w, heard) : hearWord(w, heard));
       if (exampleResult && exampleResult.key !== key) exampleResult = null;
       const inReview = !!state.pronWrong[w.word];
