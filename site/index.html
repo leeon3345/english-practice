@@ -563,6 +563,12 @@
     .app-dialog::backdrop { background: rgba(10, 18, 32, 0.6); }
     .app-dialog p { margin-bottom: 20px; font-weight: 600; }
     .app-dialog .btn-row { justify-content: flex-end; }
+    #dayDoneDialog { text-align: center; }
+    #dayDoneTitle { margin-bottom: 10px; font-size: 1.7rem; }
+    .day-done-btns { display: grid; gap: 10px; }
+    .text-btn { min-height: 44px; border: 0; background: none; color: var(--text-soft); font: inherit; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
+    .memo-saved { margin-left: 8px; color: var(--tail-text); font-size: 0.86rem; font-weight: 600; }
+    .memo-saved.bad { color: var(--wrong-text); }
     .top-dialog h2 { margin-bottom: 14px; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.035em; }
     .top-dialog h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 800; }
     .top-dialog p { margin-bottom: 16px; color: var(--text-soft); font-size: 0.96rem; font-weight: 500; }
@@ -944,6 +950,15 @@
       <input type="file" id="importFileInput" accept=".json,application/json" hidden />
       <button class="btn" id="btnReset" style="color:var(--wrong-text);">기록 초기화</button>
       <button class="btn btn-primary" data-close>닫기</button>
+    </div>
+  </dialog>
+  <dialog class="app-dialog top-dialog" id="dayDoneDialog" aria-labelledby="dayDoneTitle">
+    <h2 id="dayDoneTitle"></h2>
+    <p id="dayDoneText"></p>
+    <div class="day-done-btns">
+      <button class="btn btn-primary" id="btnNextDay"></button>
+      <button class="btn" id="btnDayFinish">끝내기</button>
+      <button class="text-btn" id="btnDayStay">방금 푼 답 더 보기</button>
     </div>
   </dialog>
   <div id="listenNote" role="status"></div>
@@ -3229,10 +3244,14 @@ bitsperframe:             %d
       pushSoon();
     }
 
+    let savedLocally = true; // 마지막 저장이 이 브라우저에 남았는지
     function saveLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+        savedLocally = true;
+      } catch (e) {
+        savedLocally = false;
+      }
     }
 
     // ==================== 기기 간 동기화 ====================
@@ -3924,7 +3943,7 @@ bitsperframe:             %d
     function paintDrillBar() {
       const count = (list, isDone) => [list.filter(isDone).length, list.length];
       const counts = {
-        practice: () => count(PROBLEMS.filter(p => p.day === currentDay), p => state.completed[p.id]),
+        practice: () => count(PROBLEMS.filter(p => p.day === currentDay), isSolved),
         review: () => count(dailyReview(), p => state.reviewDaily.done[p.id]),
         mock: () => count(MOCK_EXAMS, m => state.mockCompleted[m.id]),
         pron: () => (pronMode === 'passage' ? [passage.step + (passage.mine ? 1 : 0), PASSAGES[passage.at].lines.length + 1] : count(pronSet ? pronList : PRON_WORDS.filter(w => w.group === PRON_WORDS[pronIdx].group), isWordDone)),
@@ -3977,17 +3996,51 @@ bitsperframe:             %d
       });
     }
 
-    function playProblemDone(pid) {
-      const { day } = PROBLEMS.find(p => p.id === pid);
-      playDone(PROBLEMS.every(p => p.day !== day || state.completed[p.id]));
+    // 푼 문제는 맞힌 문제와 오답으로 체크한 문제를 모두 셉니다. 복습에는 맞힌 문제(completed)만 나옵니다.
+    const isSolved = p => !!(state.completed[p.id] || (state.wrong && state.wrong[p.id]));
+    const isDaySolved = day => PROBLEMS.every(p => p.day !== day || isSolved(p));
+
+    // 처음 푼 문제면 소리를 내고, 그 Day의 마지막 문제였으면 완료 창도 띄웁니다.
+    function celebrate(p, wasSolved, right) {
+      const whole = !wasSolved && isSolved(p) && isDaySolved(p.day);
+      if (whole || right) playDone(whole);
+      // 채점 결과가 먼저 보이도록 조금 뒤에 띄웁니다. 그사이 다른 화면으로 갔으면 띄우지 않습니다.
+      if (whole) setTimeout(() => { if (activeView === 'practice' && currentDay === p.day) showDayDone(); }, 900);
+    }
+
+    function showDayDone() {
+      const dialog = document.getElementById('dayDoneDialog');
+      if (dialog.open || !isDaySolved(currentDay)) return;
+      const list = PROBLEMS.filter(p => p.day === currentDay);
+      const wrong = list.filter(p => state.wrong && state.wrong[p.id]).length;
+      const next = PROBLEMS.find(p => p.day > currentDay && !isSolved(p)) || PROBLEMS.find(p => !isSolved(p));
+      document.getElementById('dayDoneTitle').textContent = `Day ${currentDay} 완료!`;
+      document.getElementById('dayDoneText').textContent = `${list.length}문제를 모두 풀었어요. ${wrong ? `틀린 ${wrong}문제는 오답노트에 담아 뒀어요.` : '틀린 문제가 하나도 없어요.'}${next ? '' : ' 30일을 모두 마쳤어요!'}`;
+      const go = document.getElementById('btnNextDay');
+      go.hidden = !next;
+      if (next) go.textContent = `Day ${next.day}로 넘어가기`;
+      go.onclick = () => {
+        dialog.close();
+        currentDay = next.day;
+        currentCat = 'all';
+        activeSubTab = PROBLEMS.filter(p => p.day === next.day).indexOf(next);
+        openDrill('practice');
+      };
+      document.getElementById('btnDayFinish').onclick = () => {
+        dialog.close();
+        if (drilling) leaveDrill('home');
+        else showView('home');
+      };
+      document.getElementById('btnDayStay').onclick = () => dialog.close();
+      dialog.showModal();
     }
 
     function renderStats() {
-      const solvedCount = Object.keys(state.completed).filter(id => state.completed[id]).length;
+      const solvedCount = PROBLEMS.filter(isSolved).length;
       let doneDays = 0;
       for (let d = 1; d <= 30; d++) {
         const dayProblems = PROBLEMS.filter(p => p.day === d);
-        if (dayProblems.length > 0 && dayProblems.every(p => state.completed[p.id])) {
+        if (dayProblems.length > 0 && dayProblems.every(isSolved)) {
           doneDays++;
         }
       }
@@ -3998,7 +4051,7 @@ bitsperframe:             %d
       setGauge('gAll', solvedCount, PROBLEMS.length);
       document.getElementById('allDoneStat').textContent = `${solvedCount} / ${PROBLEMS.length}`;
       const today = PROBLEMS.filter(p => p.day === currentDay);
-      const todayDone = today.filter(p => state.completed[p.id]).length;
+      const todayDone = today.filter(isSolved).length;
       setGauge('gDay', todayDone, today.length);
       document.getElementById('dayDoneStat').textContent = `${todayDone} / ${today.length}`;
     }
@@ -4008,7 +4061,7 @@ bitsperframe:             %d
       container.innerHTML = '';
       CATEGORIES.forEach(cat => {
         const list = cat.id === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.cat === cat.id);
-        const solved = list.filter(p => state.completed[p.id]).length;
+        const solved = list.filter(isSolved).length;
         const btn = document.createElement('button');
         btn.className = 'cat-btn' + (currentCat === cat.id ? ' active' : '');
         btn.innerHTML = `<span>${cat.name}</span><span class="count">${solved}/${list.length}</span>`;
@@ -4030,7 +4083,7 @@ bitsperframe:             %d
       grid.innerHTML = '';
       for (let d = 1; d <= 30; d++) {
         const dayProblems = PROBLEMS.filter(p => p.day === d);
-        const solvedInDay = dayProblems.filter(p => state.completed[p.id]).length;
+        const solvedInDay = dayProblems.filter(isSolved).length;
         const isDone = dayProblems.length > 0 && solvedInDay === dayProblems.length;
         const matchesCat = currentCat === 'all' || dayProblems.some(p => p.cat === currentCat);
 
@@ -4071,7 +4124,7 @@ bitsperframe:             %d
         dayProblems.forEach((p, idx) => {
           const userAns = getUserAnswerText(p) || '(미입력)';
           const modelAns = getFullSentence(p);
-          const check = state.completed[p.id] ? 'x' : ' ';
+          const check = isSolved(p) ? 'x' : ' ';
           lines.push(`- [${check}] **문제 ${idx + 1}.** ${p.ko}`);
           lines.push(`  - 내 영작: ${userAns}`);
           lines.push(`  - 모범 문장: \`${modelAns}\``);
@@ -4147,7 +4200,7 @@ bitsperframe:             %d
         };
         subTabsEl.appendChild(btn);
       });
-      const nextIdx = dayProblems.findIndex(p => !state.completed[p.id]);
+      const nextIdx = dayProblems.findIndex(p => !isSolved(p));
       const start = document.getElementById('startPractice');
       start.textContent = nextIdx < 0 ? '처음부터 다시 풀기' : nextIdx ? `문제 ${nextIdx + 1}부터 이어서 풀기` : '문제 풀기 시작';
       start.onclick = () => {
@@ -4156,15 +4209,12 @@ bitsperframe:             %d
       };
       // Update footer nav
       const prevBtn = document.getElementById('btnPrevStep');
-      const nextBtn = document.getElementById('btnNextStep');
       const footerLabel = document.getElementById('dayFooterLabel');
 
       footerLabel.textContent = `${activeSubTab + 1} / ${dayProblems.length}`;
       prevBtn.disabled = activeSubTab === 0 && currentDay === 1;
       prevBtn.textContent = activeSubTab === 0 ? (currentDay > 1 ? `← Day ${currentDay - 1}` : '← 이전') : '← 이전 문제';
-      const last = activeSubTab === dayProblems.length - 1;
-      nextBtn.disabled = last && currentDay >= 30;
-      nextBtn.textContent = !last ? '다음 문제 →' : currentDay >= 30 ? '마지막 문제예요' : `Day ${currentDay + 1}로 →`;
+      paintNextStep();
 
       document.getElementById('dayMoreTitle').textContent = `Day ${currentDay} 전체 메모와 내보내기`;
       document.getElementById('dayMemoSlot').innerHTML = memoHtml(`day${currentDay}`, '이 Day 전체에 남길 메모', '오늘 익힌 패턴이나 느낀 점을 적어 두세요.');
@@ -4308,20 +4358,25 @@ bitsperframe:             %d
       container.querySelectorAll('.toggle-done-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const pid = Number(btn.dataset.pid);
+          const p = PROBLEMS.find(x => x.id === pid);
+          const wasSolved = isSolved(p);
           setCompleted(pid, !state.completed[pid]);
           saveState();
-          if (state.completed[pid]) playProblemDone(pid);
           renderAll();
+          if (state.completed[pid]) celebrate(p, wasSolved, true);
         });
       });
 
       container.querySelectorAll('.toggle-wrong-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const pid = Number(btn.dataset.pid);
+          const p = PROBLEMS.find(x => x.id === pid);
+          const wasSolved = isSolved(p);
           if (!state.wrong) state.wrong = {};
           state.wrong[pid] = !state.wrong[pid];
           saveState();
           renderAll();
+          if (state.wrong[pid]) celebrate(p, wasSolved, false);
         });
       });
     }
@@ -4380,20 +4435,30 @@ bitsperframe:             %d
       const isNew = !state.completed[pid];
       fb.querySelector('.fb-status').textContent = message + (isNew ? ' 내일 복습에 다시 나와요.' : '');
       if (!isNew) return;
+      const p = PROBLEMS.find(x => x.id === pid);
+      const wasSolved = isSolved(p);
       setCompleted(pid, true);
       saveState();
-      playProblemDone(pid);
-      renderStats();
-      renderCategories();
-      renderCalendar();
-      renderProblemsSubTabsOnly();
+      celebrate(p, wasSolved, true);
+      paintSolved();
       const btn = document.querySelector(`.toggle-done-btn[data-pid="${pid}"]`);
       btn.classList.add('btn-success');
       btn.textContent = '✓ 완료됨';
       btn.closest('.problem-card').classList.add('completed');
     }
 
+    // 답 아래의 채점 결과는 그대로 두고 숫자와 목록만 다시 그립니다.
+    function paintSolved() {
+      renderStats();
+      renderCategories();
+      renderCalendar();
+      renderProblemsSubTabsOnly();
+      paintNextStep();
+    }
+
     function markWrong(pid) {
+      const p = PROBLEMS.find(x => x.id === pid);
+      const wasSolved = isSolved(p);
       if (!state.wrong) state.wrong = {};
       state.wrong[pid] = true;
       saveState();
@@ -4402,7 +4467,16 @@ bitsperframe:             %d
       btn.classList.add('btn-wrong');
       btn.textContent = '오답 체크됨';
       btn.closest('.problem-card').classList.add('wrong-card');
-      renderProblemsSubTabsOnly();
+      celebrate(p, wasSolved, false);
+      paintSolved();
+    }
+
+    function paintNextStep() {
+      const btn = document.getElementById('btnNextStep');
+      const last = activeSubTab === PROBLEMS.filter(p => p.day === currentDay).length - 1;
+      const solved = isDaySolved(currentDay);
+      btn.disabled = last && currentDay >= 30 && !solved;
+      btn.textContent = !last ? '다음 문제 →' : solved ? 'Day 마치기 →' : currentDay >= 30 ? '마지막 문제예요' : `Day ${currentDay + 1}로 →`;
     }
 
     function renderProblemsSubTabsOnly() {
@@ -4445,14 +4519,31 @@ bitsperframe:             %d
     function paintNotes() {
       document.querySelectorAll('[data-note]').forEach(field => {
         if (field !== document.activeElement && field.value !== noteOf(field.dataset.note)) field.value = noteOf(field.dataset.note);
+        paintSaved(field.parentElement.querySelector('.memo-saved'), field.dataset.note);
       });
     }
 
-    function memoHtml(id, label = '메모하기', hint = '헷갈린 점이나 나만의 예문을 적어 두세요.') {
-      return `<label class="memo-box">${label}<textarea class="input-field" data-note="${id}" rows="2" placeholder="${hint}">${escapeHtml(noteOf(id))}</textarea></label>`;
+    let typingNote = ''; // 지금 쓰고 있는 메모 id
+    let typingTimer = 0;
+    function paintSaved(mark, id) {
+      const bad = !savedLocally && !!noteOf(id).trim();
+      const text = bad ? '저장하지 못했어요' : typingNote === String(id) ? '저장 중...' : noteOf(id).trim() ? '✓ 저장했어요' : '';
+      if (mark.textContent !== text) mark.textContent = text;
+      mark.classList.toggle('bad', bad);
     }
 
-    document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.note) setNote(e.target.dataset.note, e.target.value); });
+    function memoHtml(id, label = '메모하기', hint = '헷갈린 점이나 나만의 예문을 적어 두세요.') {
+      return `<label class="memo-box">${label}<span class="memo-saved" aria-live="polite">${noteOf(id).trim() ? '✓ 저장했어요' : ''}</span><textarea class="input-field" data-note="${id}" rows="2" placeholder="${hint}">${escapeHtml(noteOf(id))}</textarea></label>`;
+    }
+
+    document.addEventListener('input', e => {
+      if (!e.target.dataset || !e.target.dataset.note) return;
+      // 글자마다 바로 저장하고, 표시는 잠깐 멈췄을 때 바꿉니다.
+      typingNote = e.target.dataset.note;
+      setNote(typingNote, e.target.value);
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => { typingNote = ''; paintNotes(); }, 600);
+    });
 
     function setConfused(id, value) {
       if (!state.confused) state.confused = {};
@@ -4751,7 +4842,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         if (noteTab === 'wrong') {
           const row = noteRow({ id: item.id, title: item.ko, tag: `#${item.id}`, body: `${problemBody(item)}<button class="btn btn-sm btn-success wrong-clear-btn">익혔어요, 빼기</button></div>` });
           bindRow(row, item);
-          row.querySelector('.wrong-clear-btn').onclick = () => { delete state.wrong[item.id]; saveState(); renderAll(); };
+          row.querySelector('.wrong-clear-btn').onclick = () => { delete state.wrong[item.id]; if (!state.completed[item.id]) setCompleted(item.id, true); saveState(); renderAll(); };
           box.appendChild(row);
         } else if (noteTab === 'confused') {
           const kinds = `<label class="kind-row">구분 <select class="btn btn-sm" aria-label="헷갈린 이유">${CONFUSED_KINDS.map(k => `<option${k === item.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></label>`;
@@ -8635,13 +8726,13 @@ ${items.join('\n\n')}`;
       count('homeExam', Object.values(state.examDone).filter(Boolean).length, EXAM_PARTS.reduce((n, p) => n + p.sets.length, 0));
       count('homeMock', MOCK_EXAMS.filter(m => state.mockCompleted[m.id]).length, MOCK_EXAMS.length);
       const list = PROBLEMS.filter(p => p.day === currentDay);
-      const left = list.filter(p => !state.completed[p.id]).length;
+      const left = list.filter(p => !isSolved(p)).length;
       document.getElementById('homeDay').textContent = `Day ${currentDay} · ${left ? `${left}문제 남음` : '모두 완료'}`;
 
       // 이어 풀기: 지금 Day에 남은 문제가 없으면 아직 안 끝난 가장 앞 Day로 갑니다.
-      const next = left ? list.find(p => !state.completed[p.id]) : PROBLEMS.filter(p => !state.completed[p.id]).sort((a, b) => a.day - b.day)[0];
+      const next = left ? list.find(p => !isSolved(p)) : PROBLEMS.filter(p => !isSolved(p)).sort((a, b) => a.day - b.day)[0];
       const go = document.getElementById('btnContinue');
-      go.textContent = next ? `Day ${next.day} ${Object.values(state.completed).some(Boolean) ? '이어서 풀기' : '시작하기'}` : '처음부터 다시 풀기';
+      go.textContent = next ? `Day ${next.day} ${PROBLEMS.some(isSolved) ? '이어서 풀기' : '시작하기'}` : '처음부터 다시 풀기';
       go.onclick = () => {
         currentDay = next ? next.day : 1;
         currentCat = 'all';
@@ -8775,6 +8866,9 @@ ${items.join('\n\n')}`;
     document.getElementById('btnNextStep').addEventListener('click', () => {
       if (activeSubTab < PROBLEMS.filter(p => p.day === currentDay).length - 1) {
         activeSubTab++;
+      } else if (isDaySolved(currentDay)) {
+        showDayDone();
+        return;
       } else if (currentDay < 30) {
         currentDay++;
         activeSubTab = 0;
