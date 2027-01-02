@@ -118,10 +118,25 @@
     .ic-play { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Cpath d=%27M7 4.500v15l12-7.500z%27/%3E%3C/svg%3E"); }
     .ic-pause { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Crect x=%276%27 y=%275%27 width=%274.500%27 height=%2714%27 rx=%271.500%27/%3E%3Crect x=%2713.500%27 y=%275%27 width=%274.500%27 height=%2714%27 rx=%271.500%27/%3E%3C/svg%3E"); }
     .ic-close { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5 5l14 14M19 5 5 19%27/%3E%3C/svg%3E"); }
+    .ic-user { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2712%27 cy=%278.500%27 r=%273.800%27/%3E%3Cpath d=%27M4.500 20c1-4 4-6 7.500-6s6.500 2 7.500 6%27/%3E%3C/svg%3E"); }
     .ic-stop { --i: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Crect x=%276%27 y=%276%27 width=%2712%27 height=%2712%27 rx=%272%27/%3E%3C/svg%3E"); }
 
     /* 상단 바와 메뉴 */
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+    .logo { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+    .logo .who { overflow: hidden; text-overflow: ellipsis; }
+    .logo .avatar { margin-right: 9px; }
+    .avatar { display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--text-soft); font-size: 1.1rem; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .name-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .name-row .avatar { width: 64px; height: 64px; font-size: 1.7rem; }
+    .name-row .input-field { flex: 1; min-width: 0; }
+    #profileNote:empty { display: none; }
+    .welcome { position: fixed; z-index: 30; inset: 0; display: grid; overflow-y: auto; padding: 20px; background: var(--bg); }
+    .welcome .hero { width: min(560px, 100%); margin: auto; padding: 0; }
+    .welcome .name-row { width: min(340px, 100%); margin: 12px auto 18px; }
+    .welcome-name { font-weight: 700; }
+    .welcome .btn-lg { width: min(340px, 100%); }
     .logo { border: 0; background: none; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.04em; min-height: 44px; }
     .nav { display: flex; gap: 4px; }
     .nav button {
@@ -179,7 +194,6 @@
     .demo-tail { background: var(--accent); color: var(--on-accent); animation: attach 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) 0.5s both; }
     .demo p { margin-top: 14px; color: var(--text-muted); }
     @keyframes attach { from { transform: translateX(70px) rotate(7deg); opacity: 0; } }
-    .hero .btn-row { justify-content: center; }
     .btn-lg { min-height: 58px; padding: 0 30px; font-size: 1.1rem; }
 
     .home-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
@@ -198,13 +212,16 @@
       transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
     }
     .home-card:hover { transform: translateY(-5px); }
-    .home-card.wide { grid-column: span 3; min-height: 290px; }
-    @media (min-width: 761px) { .home-cards .home-card.c-night { grid-column: span 2; } .home-cards .home-card { min-height: 290px; } .home-cards .home-card:not(.wide) .num, .home-cards .home-card.c-night .num { font-size: 5rem; } }
+    .home-card.wide { grid-column: span 3; }
+    @media (min-width: 761px) { .home-cards .home-card.c-night { grid-column: span 2; } .home-cards .home-card { min-height: 290px; } .home-cards .home-card:not(.wide) .num, .home-cards .home-card.c-night .num { font-size: clamp(3.2rem, 10dvh, 5rem); } }
     .home-card strong { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
     .home-card small { font-size: 0.98rem; font-weight: 500; }
     .home-card .num { margin-top: auto; font-size: 3.4rem; font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
-    .home-card.wide .num { font-size: clamp(4.6rem, 12vw, 7rem); }
+    .home-card.wide .num { font-size: clamp(3.4rem, min(12vw, 13dvh), 7rem); }
     .home-card .num i { margin-left: 0.4em; font-size: 0.32em; font-style: normal; font-weight: 700; letter-spacing: -0.02em; }
+    /* 홈은 스크롤 없이 카드가 한 화면에 들어오도록 남은 높이를 나눠 씁니다. */
+    .home-go { margin: 10px 0 18px; }
+    @media (min-width: 761px) { .home-cards { grid-auto-rows: clamp(190px, calc((100dvh - 250px) / 2), 290px); } .home-cards .home-card { min-height: 0; } }
     /* 진행 막대 */
     .gauge { display: block; width: 100%; height: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .gauge b { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -548,6 +565,8 @@
     .mock-how li + li { margin-top: 4px; }
     .mock-fixed { margin-top: 18px; color: var(--text-soft); font-size: 0.92rem; font-weight: 600; }
     .exam-sub small { display: block; margin-top: 4px; color: var(--text-soft); font-size: 0.96rem; font-weight: 500; letter-spacing: 0; }
+    .mock-rounds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .mock-rounds button { min-height: 46px; padding: 0 4px; white-space: nowrap; }
     .mock-log { display: grid; gap: 8px; margin-top: 18px; }
     .mock-log .btn { display: flex; justify-content: space-between; gap: 12px; width: 100%; }
     .mock-score { margin: 14px 0; padding: 20px 24px; border-radius: var(--radius); background: var(--sky); color: var(--on-color); font-weight: 700; }
@@ -609,14 +628,23 @@
       .badge { white-space: nowrap; position: absolute; top: 2px; left: calc(50% + 7px); min-width: 18px; padding: 0 5px; line-height: 18px; font-size: 0.72rem; }
       .nav .active .badge { background: var(--night); color: #ffffff; }
       .cat-pills-row { flex-wrap: nowrap; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
-      .hero { padding: 26px 0 34px; }
-      .demo { margin: 24px 0 18px; }
-      .hero .btn-lg { width: 100%; }
-      .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .home-card { grid-column: span 1; min-height: 186px; padding: 20px; border-radius: 32px; }
-      .home-card.wide { grid-column: span 2; min-height: 210px; padding: 24px; }
-      .home-card strong { font-size: 1.25rem; }
-      .home-card .num { font-size: 2.9rem; }
+      .demo { margin: 24px 0 10px; }
+      .logo { font-size: 1.15rem; }
+      .app:has(#panelHome.active) { padding-bottom: 88px; }
+      #panelHome.active { display: flex; flex-direction: column; height: clamp(470px, calc(100dvh - 156px), 680px); }
+      .home-go { flex: none; gap: 8px; margin: 2px 0 10px; }
+      .home-go .btn { flex: 1 1 40%; min-height: 48px; padding-inline: 8px; font-size: 1rem; }
+      .home-go .btn-primary { flex-basis: 100%; }
+      .home-cards .home-card.wide:not(.c-accent) { grid-column: span 1; }
+      .home-cards { flex: 1; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1.15fr 1fr 1fr; gap: 10px; }
+      .home-card { grid-column: span 1; gap: 2px; min-height: 0; padding: 15px 18px; border-radius: 28px; }
+      .home-card.c-accent { grid-column: span 2; }
+      .home-card strong { font-size: 1.04rem; white-space: nowrap; }
+      .home-card small { font-size: 0.9rem; }
+      .home-card:not(.c-accent) small { display: none; }
+      .home-card .num, .home-card.wide .num { font-size: 2.3rem; }
+      .home-card .num i { font-size: 0.42em; }
+      .home-card .gauge { height: 8px; margin-top: 8px; }
       .page-head { padding: 16px 4px 16px; }
       .problem-card, .memo-card, .calendar-panel-card { padding: 20px 16px; }
       .sub-tabs { margin-inline: -14px; padding-inline: 14px; }
@@ -698,7 +726,7 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <button class="logo" data-view="home">영키 영작</button>
+      <button class="logo" id="btnProfile"></button>
       <nav class="nav" aria-label="메뉴">
         <button id="navHome" data-view="home"><i class="ic ic-home"></i>홈</button>
         <button id="navWrite" data-view="practice"><i class="ic ic-pen"></i>영작</button>
@@ -722,15 +750,11 @@
 
     <main>
     <div id="panelHome" class="view-panel">
-      <section class="hero">
-        <h1>핵심 먼저,<br>꼬리는 뒤에.</h1>
-        <div class="demo" id="demo"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-lg" id="btnContinue"></button>
-          <button class="btn btn-lg" id="btnHomeToday"></button>
-          <button class="btn btn-lg" id="btnHomeReview"></button>
-        </div>
-      </section>
+      <div class="btn-row home-go">
+        <button class="btn btn-primary btn-lg" id="btnContinue"></button>
+        <button class="btn btn-lg" id="btnHomeToday"></button>
+        <button class="btn btn-lg" id="btnHomeReview"></button>
+      </div>
 
       <section class="home-cards">
         <button class="home-card wide c-accent" data-view="practice">
@@ -944,11 +968,35 @@
     </div>
     </main>
   </div>
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+    <form class="hero" id="welcomeForm">
+      <h1 id="welcomeTitle">핵심 먼저,<br>꼬리는 뒤에.</h1>
+      <div class="demo" id="demo"></div>
+      <label class="welcome-name" for="welcomeName">어떻게 불러 드릴까요?</label>
+      <div class="name-row">
+        <button type="button" class="avatar" data-photo aria-label="프로필 사진 고르기"></button>
+        <input class="input-field" id="welcomeName" maxlength="12" placeholder="이름" autocomplete="off" />
+      </div>
+      <button class="btn btn-primary btn-lg">시작하기</button>
+    </form>
+  </div>
+  <dialog class="app-dialog top-dialog" id="profileDialog" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">프로필</h2>
+    <div class="name-row">
+      <button type="button" class="avatar" data-photo aria-label="프로필 사진 고르기"></button>
+      <input class="input-field" id="profileName" maxlength="12" placeholder="이름" aria-label="이름" autocomplete="off" />
+    </div>
+    <p id="profileNote" role="status"></p>
+    <div class="btn-row"><button class="btn" type="button" data-photo>사진 고르기</button><button class="btn" id="btnPhotoDelete">사진 지우기</button><button class="btn btn-close" data-close>닫기</button></div>
+  </dialog>
+  <input type="file" id="photoInput" accept="image/*" hidden />
   <dialog class="app-dialog top-dialog" id="aiDialog" aria-labelledby="aiTitle">
     <h2 id="aiTitle">AI 연결</h2>
     <h3>Claude</h3>
     <p id="aiStatus" role="status"></p>
     <div class="btn-row" style="margin-bottom:20px;"><button class="btn btn-primary" id="btnConnectAi" hidden></button></div>
+    <h3>앱처럼 쓰기</h3>
+    <p class="install-note"></p>
     <h3>내 AI에게 물어보기</h3>
     <p>Claude를 바로 연결할 수 없을 때 써요. 쓰는 AI를 골라 두고, 문제를 푼 뒤 "내 AI에게 물어보기"를 누르면 문구가 복사되고 그 AI가 열려요. 붙여 넣어 보내면 돼요.</p>
     <div class="mode-switch" id="myAi" role="group" aria-label="내가 쓰는 AI"></div>
@@ -4207,7 +4255,7 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
     // ==================== 기기 간 동기화 ====================
     // 기록을 "항목/번호"마다 [바꾼 시각, 값]으로 나눠 두고, 항목별로 더 늦게 바꾼 쪽을 남깁니다.
     // 그래서 두 기기에서 서로 다른 문제를 풀어도 한쪽이 지워지지 않습니다. 비운 값은 null로 남겨 삭제도 전달합니다.
-    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused'];
+    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused', 'profile'];
     const SYNC_SHARDS = { aiNotes: 8, examScores: 8, answers: 2, notes: 4 };
     const PER_PROBLEM = ['answers', 'completed', 'wrong', 'review', 'aiNotes', 'notes'];
     const DAILY = [['pronDaily', 'words'], ['reviewDaily', 'ids']];
@@ -4357,6 +4405,7 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
       paintNotes();
       paintConfusedButtons();
       renderHome();
+      paintProfile();
     }
 
     function setSyncStatus(status) {
@@ -8251,6 +8300,94 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       ] }
     ];
 
+    // ---- 전체 모의고사 전용 문제 10회분. 파트별 연습에는 나오지 않습니다. 사진 묘사와 문장 읽기는 한 회에 두 개씩 씁니다. ----
+    const MOCK_ONLY = {
+      read: [
+        {"title": "헬스장 안내 방송", "items": [{"prep": 45, "speak": 45, "text": "Attention, members. The Riverside Fitness Center will close at six P.M. tomorrow for regular maintenance. During this time, our technicians will inspect the treadmills, the swimming pool, and the locker rooms. We will reopen on Wednesday morning at the usual time. We apologize for any inconvenience and appreciate your understanding."}]},
+        {"title": "날씨 예보", "items": [{"prep": 45, "speak": 45, "text": "Good evening, and here is your weekend weather forecast. On Saturday, we expect clear skies, mild temperatures, and a gentle breeze. However, heavy rain will arrive early Sunday morning and continue throughout the afternoon. If you are planning an outdoor activity, Saturday will be the better choice. Stay with us for the sports news."}]},
+        {"title": "도서관 안내", "items": [{"prep": 45, "speak": 45, "text": "Welcome to the Oakdale Public Library. Our building has a children's section on the first floor, a computer lab on the second floor, and quiet study rooms on the third floor. To borrow materials, please register for a library card at the information desk. We also offer free workshops every Thursday evening."}]},
+        {"title": "가구점 광고", "items": [{"prep": 45, "speak": 45, "text": "Is it time to update your living room? Visit Carter Furniture on Lincoln Avenue this weekend for our biggest sale of the year. We have comfortable sofas, elegant dining tables, and durable bookshelves, all at half price. Delivery is free for customers who spend more than three hundred dollars. Hurry, because this offer ends on Sunday."}]},
+        {"title": "기내 안내 방송", "items": [{"prep": 45, "speak": 45, "text": "Good afternoon, passengers. This is your captain speaking. We are currently flying at an altitude of thirty thousand feet and expect to land in Seattle in approximately forty minutes. Before we arrive, please return to your seat, fasten your seat belt, and store your personal belongings. Thank you for choosing Pacific Airlines."}]},
+        {"title": "시상식 소개", "items": [{"prep": 45, "speak": 45, "text": "Good evening, and thank you for attending our annual employee awards dinner. Tonight, we will recognize individuals who have shown outstanding creativity, leadership, and dedication. Our first award goes to Michael Torres, who has managed the customer service department for over fifteen years. Please give him a warm round of applause."}]},
+        {"title": "치과 자동 응답", "items": [{"prep": 45, "speak": 45, "text": "You have reached the Brighton Dental Clinic. Our office is currently closed for the national holiday. If you would like to schedule, change, or cancel an appointment, please leave your name and telephone number after the tone. Our receptionist will return your call on Tuesday morning. Thank you, and have a pleasant day."}]},
+        {"title": "지역 축제 소식", "items": [{"prep": 45, "speak": 45, "text": "In local news, the twentieth annual Harbor Festival begins this Friday at Ocean View Park. Visitors can enjoy live music, traditional crafts, and delicious seafood from more than fifty vendors. Because parking is limited, the city encourages everyone to take the free shuttle bus. For a complete schedule of events, visit the festival Web site."}]},
+        {"title": "공장 견학 안내", "items": [{"prep": 45, "speak": 45, "text": "Thank you for joining today's tour of the Sunrise Chocolate Factory. For your safety, you must wear a helmet, protective glasses, and comfortable shoes at all times. We will begin in the packaging area and then move on to the main production line. At the end of the tour, everyone will receive a complimentary gift."}]},
+        {"title": "여행사 광고", "items": [{"prep": 45, "speak": 45, "text": "Do you need a break from your busy schedule? Let Golden Gate Travel plan your perfect vacation. Whether you prefer relaxing beaches, historic cities, or exciting mountain adventures, our experienced agents will find the right package for you. Call us before the end of this month, and you will receive a discount on your hotel."}]},
+        {"title": "기차역 안내 방송", "items": [{"prep": 45, "speak": 45, "text": "Attention, passengers waiting for the nine fifteen express train to Philadelphia. Because of a mechanical problem, this train will depart twenty minutes late from platform seven. Passengers with connecting trains should speak with a ticket agent, check the electronic display, or use our mobile application. We apologize for the delay."}]},
+        {"title": "라디오 프로그램 소개", "items": [{"prep": 45, "speak": 45, "text": "Welcome back to Morning Business Talk. I am your host, Rachel Kim. Our guest today is Steven Clark, the founder of a successful organic food company. He will discuss how he started his business, attracted loyal customers, and expanded into international markets. If you have a question for Mr. Clark, call us now."}]},
+        {"title": "식물원 안내", "items": [{"prep": 45, "speak": 45, "text": "Welcome to the Evergreen Botanical Garden. This morning, we will walk through the rose garden, the tropical greenhouse, and the herb collection. The tour takes about ninety minutes, and there will be a short break near the fountain. Please stay on the path, and remember that picking flowers is strictly prohibited."}]},
+        {"title": "은행 자동 응답", "items": [{"prep": 45, "speak": 45, "text": "Thank you for calling First National Bank. To check your account balance, report a missing card, or apply for a loan, please press one. To speak with a customer service representative, press two. All of our representatives are currently assisting other customers. Your call is important to us, so please remain on the line."}]},
+        {"title": "사내 공지", "items": [{"prep": 45, "speak": 45, "text": "Good morning, everyone. I would like to remind you that our new security system will be installed on Friday. Starting next Monday, all employees will need an identification card to enter the building, the parking garage, and the laboratory. If you have not received your card, please contact the personnel department by Thursday afternoon."}]},
+        {"title": "요리 학원 광고", "items": [{"prep": 45, "speak": 45, "text": "Have you always wanted to cook like a professional? The Downtown Culinary Institute offers classes for beginners, intermediate students, and experienced cooks. You will learn from award-winning chefs in our modern kitchen. Classes are available on weekday evenings and Saturday mornings. Register online today, and your first lesson will be free."}]},
+        {"title": "영화관 안내 방송", "items": [{"prep": 45, "speak": 45, "text": "Good evening, and welcome to the Grand Theater. The movie will begin in just a few minutes. Please turn off your mobile phone, keep the aisles clear, and take note of the nearest emergency exit. Popcorn, soft drinks, and other refreshments are available in the lobby. We hope you enjoy the show."}]},
+        {"title": "도로 공사 소식", "items": [{"prep": 45, "speak": 45, "text": "This is Daniel Foster with your evening traffic update. The Madison Street Bridge will be closed for repairs until the end of the month. Drivers should expect delays on Park Avenue, Central Boulevard, and Highway Nine. City officials recommend leaving at least fifteen minutes early. We will have another update at half past six."}]},
+        {"title": "호텔 환영 인사", "items": [{"prep": 45, "speak": 45, "text": "Welcome to the Silver Lake Resort. Your room includes a private balcony, a refrigerator, and high-speed Internet access. Breakfast is served in the main dining room from seven to ten A.M. If you would like to rent a bicycle, reserve a boat, or book a massage, please contact the front desk. Enjoy your stay."}]},
+        {"title": "신제품 소개", "items": [{"prep": 45, "speak": 45, "text": "Thank you all for coming to our product launch. Today, I am proud to introduce the newest member of our camera family. It is smaller, lighter, and more powerful than any model we have ever produced. After a brief demonstration, our engineers will answer your questions. Then, you will have a chance to try it yourself."}]}
+      ],
+      picture: [
+        {"title": "빵집 계산대", "items": [{"prep": 45, "speak": 30, "img": "exam/m1.jpg", "photo": "9572962769", "scene": "A small bakery. Two men stand at the counter on the left: a taller man in a dark gray jacket and jeans pointing at or using something by the cash register, and an older man with gray hair in a red jacket behind him. A woman with short black hair and glasses behind the counter is holding a paper. A white plastic bag is on the counter. A glass display case with cakes and buns is on the right, and there are jars on a shelf.", "model": "This picture was taken in a small bakery. On the left, two men are standing at the counter. One of them is wearing a dark gray jacket and jeans, and the other is wearing a red jacket. Behind the counter, a woman with glasses is holding a piece of paper. On the right, there is a glass display case full of cakes and buns. I can also see a white plastic bag on the counter. I think the men are paying for their order."}]},
+        {"title": "자전거 출근길", "items": [{"prep": 45, "speak": 30, "img": "exam/m2.jpg", "photo": "2388687688", "scene": "A city intersection with a traffic light showing red and a green arrow. Several cyclists, seen from behind, ride or wait on the road; one wears an orange sweater, one a dark red jacket, one a black hooded top with a backpack, and one farther ahead a yellow safety vest. One bicycle pulls a small trailer. Pedestrians are crossing, and there are tall brick and glass buildings.", "model": "This is a picture of a busy street in a city. In the middle, a group of people are riding bicycles on the road. The man on the right is wearing a black hooded jacket and a backpack, and the person on the left is wearing an orange sweater. There is a traffic light next to them. In the background, some people are crossing the street, and I can see a large red brick building. I think they are on their way to work."}]},
+        {"title": "노트북 회의", "items": [{"prep": 45, "speak": 30, "img": "exam/m3.jpg", "photo": "891206126", "scene": "A meeting room with a very large wooden table. People sit around it working on laptops: three on the left side and several on the right, including a man in glasses and a light green shirt. On the table there are white and black cables, a stapler, water bottles, a mug and snacks. Gray curtains and ceiling lights are in the background.", "model": "This picture shows a large meeting room. Several people are sitting around a long wooden table and working on their laptops. On the right, a man wearing glasses and a light green shirt is looking at his screen. On the table, there are many cables, a stapler, and some bottles of water. In the background, I can see long gray curtains. Nobody is talking, so it seems like everyone is concentrating on their work."}]},
+        {"title": "항구와 자전거", "items": [{"prep": 45, "speak": 30, "img": "exam/m4.jpg", "photo": "7300704464", "scene": "A harbor on a sunny day. An older man with white hair and glasses, in a gray jacket and dark shorts, stands behind a white bicycle with a basket and looks down at something in his hands. Behind him are boats and yachts on the water, a chain fence, and white buildings with cafes across the harbor.", "model": "This picture was taken at a harbor on a sunny day. In the foreground, an older man is standing behind a white bicycle. He has white hair, and he is wearing glasses, a gray jacket, and shorts. He is looking at something in his hands. Behind him, there are several boats on the water. In the background, I can see a row of white buildings, and some of them look like cafes. It seems like a peaceful place to visit."}]},
+        {"title": "공항 대기실", "items": [{"prep": 45, "speak": 30, "img": "exam/m5.jpg", "photo": "6727790815", "scene": "An airport waiting area with a patterned brown carpet. Two men walk to the right: one in a light blue shirt and dark pants with a shoulder bag pulls a suitcase; the other wears a beige shirt, denim shorts and yellow shoes, carries a bag and talks on the phone. Passengers sit on red and black seats in the background. A sign on the left shows the gates.", "model": "This picture was taken at an airport. In the center, two men are walking across the waiting area. The man on the left is wearing a light blue shirt and pulling a suitcase. The other man is wearing shorts and yellow shoes, and he is talking on the phone. In the background, many passengers are sitting on red and black seats. On the left, there is a sign for the gates. I think they are going to board their flight soon."}]},
+        {"title": "길가 식당", "items": [{"prep": 45, "speak": 30, "img": "exam/m6.jpg", "photo": "6402908151", "scene": "A simple outdoor eating place with wooden tables and benches. A man in a brown striped shirt sits with his back to the camera; a person with dark hair in a brown T-shirt looks at a paper on the table; on the right a person with gray shoulder-length hair, glasses and a plaid shirt sits by a green box. There is a green food cart on the left and blue plastic sheets behind them.", "model": "This picture shows a small outdoor restaurant. Three people are sitting at wooden tables. On the left, a man in a striped shirt is sitting with his back to the camera. Across from him, a person in a brown T-shirt is looking at some paper. On the right, a person with gray hair is wearing glasses and a plaid shirt. I can also see a green food cart on the left side. It looks like they are waiting for their food."}]},
+        {"title": "구내식당 배식", "items": [{"prep": 45, "speak": 30, "img": "exam/m7.jpg", "photo": "7974746455", "scene": "A cafeteria serving counter. Five workers stand behind it: a woman with brown hair, an older man in a white paper hat and blue shirt, a woman with blond hair, a bald man in a white T-shirt wearing gloves, and a woman in black leaning forward. They are putting food on blue trays on the counter. Under the glass are metal food containers. A poster is on the wall.", "model": "This picture was taken in a cafeteria. Five people are working behind the counter. They are preparing blue trays of food. The older man in the middle is wearing a white hat and a blue shirt. Behind him, a bald man in a white T-shirt is wearing plastic gloves. In front of them, there are large metal containers of food under the glass. On the wall, I can see a colorful poster. I think they are getting ready for lunchtime."}]},
+        {"title": "철도 작업", "items": [{"prep": 45, "speak": 30, "img": "exam/m8.jpg", "photo": "9293278287", "scene": "Railroad tracks on a sunny day. A large yellow maintenance machine with a big black hose is on the left track. Workers in white helmets and orange safety vests walk beside it; two stand near the middle of the tracks. Stone walls and fences are on both sides, with buildings and white clouds in the background.", "model": "This picture was taken at a railroad track. On the left, there is a large yellow machine with a long black hose. Several workers are walking around it, and all of them are wearing white helmets and orange safety vests. In the middle of the picture, two workers are standing between the tracks, and they seem to be talking. In the background, I can see some buildings and a blue sky with white clouds. I think they are repairing the tracks."}]},
+        {"title": "컴퓨터 강의", "items": [{"prep": 45, "speak": 30, "img": "exam/m9.jpg", "photo": "4911039268", "scene": "A classroom. A woman with short dark hair, glasses and a blue top stands behind a black desk with a laptop, smiling and looking down. Another woman with long blond hair and a gray shirt with a name tag stands on the right holding a paper and smiling at her. A screen on the left says not to eat or drink around your computer. A speaker is on a cabinet.", "model": "This picture shows a classroom or a training room. In the center, a woman in a blue shirt is standing behind a desk. She is wearing glasses, and she is smiling. There is a laptop on the desk. On the right, another woman with long blond hair is holding a piece of paper and looking at her. Both of them are wearing name tags. Behind them, there is a large screen with some text on it. I think they are about to start a computer class."}]},
+        {"title": "서점 앞", "items": [{"prep": 45, "speak": 30, "img": "exam/m10.jpg", "photo": "4182531861", "scene": "Outside an old bookstore with a green front and a large sign. A smiling woman with short curly blond hair in a white T-shirt leans on a wooden box of books, holding a cup. A big black dog sits on the books next to her. A man in a dark jacket stands on the left with his back to us, and another man on the right is reading a book.", "model": "This picture was taken in front of a bookstore. In the middle, a woman with curly blond hair is leaning on a table of books and smiling. She is wearing a white T-shirt and holding a cup. Next to her, a big black dog is sitting on the books, which is very interesting. On the left, a man in a dark jacket is facing her, and on the right, another man is reading a book. Overall, the atmosphere looks friendly and relaxed."}]},
+        {"title": "식당 주방", "items": [{"prep": 45, "speak": 30, "img": "exam/m11.jpg", "photo": "6427400981", "scene": "A commercial kitchen. A cook in a white uniform and a dark blue hat uses tongs to put or arrange food in a metal tray on a steel table. A large jar of yellow sauce or butter is next to the tray, and there is an empty gray container. Cooking tools hang in the foreground out of focus. A sink and notices on the wall are in the background.", "model": "This picture was taken in a restaurant kitchen. In the center, a cook is preparing some food. She is wearing a white uniform and a dark blue hat, and she is using tongs. On the table in front of her, there are two metal trays and a large jar of yellow sauce. In the background, I can see a sink and some papers on the wall. There are also cooking tools hanging from above. She looks very focused on her work."}]},
+        {"title": "버스 정류장 앞 거리", "items": [{"prep": 45, "speak": 30, "img": "exam/m12.jpg", "photo": "9155572868", "scene": "A street with a double-decker bus in blue, white and orange parked at a stop. People stand near the bus or walk on the sidewalk; a man holds a small child, a woman wears a pink top, and a man in a blue shirt and jeans walks past a bus shelter on the right. A large stone building and a big green tree are behind them. The sky is cloudy.", "model": "This is a picture of a street in a town. On the left, a double-decker bus has stopped at the side of the road. Near the bus, several people are standing or walking on the sidewalk. One woman is wearing a bright pink shirt. On the right, a man in a blue shirt and jeans is walking past a bus shelter. In the background, there is a large stone building and a tall green tree. I think some of the people just got off the bus."}]},
+        {"title": "단체 식사", "items": [{"prep": 45, "speak": 30, "img": "exam/m13.jpg", "photo": "9135570933", "scene": "A large restaurant with wooden beams and a stone wall. About eight people sit around a long table with a gray tablecloth and look toward the camera, smiling. A woman in a light blue shirt holds an open menu; an older man has a white mustache and a blue striped shirt; a woman with blond hair wears a green scarf. Three people stand near the bar in the background.", "model": "This picture was taken in a large restaurant. A group of people are sitting around a long table, and most of them are smiling at the camera. On the left, a woman in a light blue shirt is holding a menu. On the right, a woman with blond hair is wearing a green scarf. Next to her, there is an older man in a striped shirt. In the background, a few people are standing near the bar. I think they are about to order their meal."}]},
+        {"title": "공사 현장", "items": [{"prep": 45, "speak": 30, "img": "exam/m14.jpg", "photo": "6130205921", "scene": "A construction site with a lot of dirt. A worker in a yellow helmet, a bright yellow safety vest and jeans stands on the left, looking to the side. A red fire hydrant on a tall black pipe stands in a deep hole in the center. An excavator is on the right. Pipes and parked cars are in the background.", "model": "This picture shows a construction site. On the left, a worker is standing on the dirt. He is wearing a yellow helmet, a safety vest, and jeans. In the center, there is a red fire hydrant in a deep hole. On the right, I can see part of a large machine for digging. In the background, there are some white pipes on the ground and several parked cars. I think the workers are installing new water pipes under the ground."}]},
+        {"title": "꽃집", "items": [{"prep": 45, "speak": 30, "img": "exam/m15.jpg", "photo": "3352122197", "scene": "A flower shop. A woman with her hair tied back, wearing a light top and a black apron, stands between two tables. On the white table in front of her there are glass vases of white roses. On the right, a long table is covered with many colorful flowers, pink, orange, purple and green, in vases. The walls are gray and green.", "model": "This picture was taken in a flower shop. In the middle, a woman is standing between two tables. She is wearing a black apron, so I think she works there. In front of her, there are some white flowers in glass vases on a white table. On the right, there is a long table covered with colorful flowers. Most of them are pink, orange, and green. The shop looks bright and clean, and the flowers are beautiful."}]},
+        {"title": "정원에서 식사", "items": [{"prep": 45, "speak": 30, "img": "exam/m16.jpg", "photo": "9257226710", "scene": "A garden on a sunny day. A man in glasses and a black T-shirt sits at an outdoor table and looks at a plastic bottle in his hands. The table has a blue and white checked tablecloth, two plates of food and glasses. White folding chairs with striped cushions are around it. A yellow house with a white window and deck chairs is behind, along with green bushes.", "model": "This picture was taken in a garden on a sunny day. On the right, a man is sitting at an outdoor table. He is wearing glasses and a black T-shirt, and he is looking at a plastic bottle. On the table, there are two plates of food and some glasses on a checked tablecloth. Around the table, there are white chairs with striped cushions. In the background, I can see a yellow house and a lot of green trees. It looks like a relaxing lunch."}]},
+        {"title": "역의 여행 가방", "items": [{"prep": 45, "speak": 30, "img": "exam/m17.jpg", "photo": "5987221324", "scene": "A large train station. A big pile of suitcases and bags is in the center: black, blue, red and gray suitcases in front and many backpacks on top. Travelers stand around it: a woman with light hair and a pink patterned backpack on the left, a man in a black coat with a backpack on the right, and others in the back. Electronic signs and a glass roof are above.", "model": "This picture was taken at a busy station. In the center, there is a huge pile of luggage. I can see black, blue, and red suitcases, and there are many backpacks on top of them. On the left, a woman with a pink backpack is standing next to the bags. On the right, a man in a black coat is holding a suitcase handle. In the background, a lot of people are waiting, and there are some electronic signs. I think they are traveling as a group."}]},
+        {"title": "마차", "items": [{"prep": 45, "speak": 30, "img": "exam/m18.jpg", "photo": "8523767540", "scene": "A street in a city. A dark brown horse pulls a carriage with large black wheels. A man in a red shirt sits on the carriage with a few other people behind him. The top of the carriage is decorated with a big colorful ornament like a fan of flowers. Two white vans are parked behind it, and there are trees and a tall white building. The ground is wet.", "model": "This picture shows a horse and a carriage on a city street. The horse is dark brown, and it is pulling a carriage with big wheels. A man in a red shirt is sitting on the carriage, and there are some passengers behind him. The top of the carriage is decorated with a colorful ornament. In the background, two white vans are parked, and I can see many trees and a tall building. The ground is wet, so I think it rained earlier."}]},
+        {"title": "직원 교육", "items": [{"prep": 45, "speak": 30, "img": "exam/m19.jpg", "photo": "5696978911", "scene": "A training room. A woman in a yellow sweater and jeans stands at the front speaking and gesturing, next to a man in a striped shirt. A woman in a dark suit stands on the left and another woman sits at a desk with a computer. A projector screen shows a slide, and there is a flip chart. In the foreground people are seen from behind, one in a fluffy blue sweater, with a laptop on the table.", "model": "This picture shows a presentation in a training room. At the front, a woman in a yellow sweater is speaking to the group, and a man in a striped shirt is looking at her. Behind them, there is a large screen with some information on it. On the left, a woman in a dark suit is standing near a desk. In the foreground, I can see the back of a woman wearing a blue sweater. There is a laptop on the table next to her. I think everyone is listening carefully."}]},
+        {"title": "과일 포장 작업", "items": [{"prep": 45, "speak": 30, "img": "exam/m20.jpg", "photo": "4428377680", "scene": "A fruit packing facility. A worker in a white hair net and a yellow apron over a dark T-shirt is handling bunches of green bananas in the foreground. Many bunches of green bananas are lined up in front. Other workers in hair nets and yellow aprons work in the background by water tanks. It is a large open building with a metal roof.", "model": "This picture was taken at a place where fruit is packed. In the foreground, there are a lot of green bananas. Behind them, a worker is handling the bananas carefully. The worker is wearing a hair net, a dark T-shirt, and a yellow apron. In the background, several other people are wearing the same kind of clothes and doing similar work. It looks like a large building with a metal roof. I think they are checking the fruit before it is shipped."}]}
+      ],
+      answer: [
+        {"title": "전화 설문: 영화", "intro": "Imagine that a movie magazine is doing research in your country. You have agreed to participate in a telephone interview about watching movies.", "items": [{"prep": 3, "speak": 15, "q": "How often do you watch movies, and who do you usually watch them with?", "model": "I watch movies about twice a month. I usually watch them with my best friend because we like the same kinds of films."}, {"prep": 3, "speak": 15, "q": "Do you prefer to watch movies at home or at a theater? Why?", "model": "I prefer to watch movies at home. It is cheaper, and I can stop the movie whenever I need a break."}, {"prep": 3, "speak": 30, "q": "When you choose a movie, which is the most important to you: the actors, the story, or the reviews? Why?", "model": "The story is the most important to me. Even if the actors are famous, I get bored easily when the story is weak. For example, last month I watched a movie with my favorite actor, but I almost fell asleep because the plot was too simple. On the other hand, a good story makes me think about the movie for days. So I always read a short summary first."}]},
+        {"title": "전화 설문: 카페", "intro": "Imagine that a beverage company is opening a new business in your area. You have agreed to participate in a telephone interview about coffee shops.", "items": [{"prep": 3, "speak": 15, "q": "When was the last time you went to a coffee shop, and what did you order?", "model": "The last time I went to a coffee shop was yesterday. I ordered an iced latte and a small piece of cheesecake."}, {"prep": 3, "speak": 15, "q": "What do you usually do at a coffee shop?", "model": "I usually study at a coffee shop. The background music helps me concentrate, and there are plenty of outlets for my laptop."}, {"prep": 3, "speak": 30, "q": "What could a new coffee shop do to attract more customers?", "model": "I think a new coffee shop should do two things. First, it should offer a discount for students. Many students visit coffee shops almost every day, so they care about the price. Second, it should have comfortable seats and fast Internet access. For example, I go to one place near my school because I can sit there for hours and finish my homework. If the shop does these things, it will be popular."}]},
+        {"title": "전화 설문: 음악", "intro": "Imagine that a radio station is doing research in your area. You have agreed to participate in a telephone interview about music.", "items": [{"prep": 3, "speak": 15, "q": "What kind of music do you like, and when do you listen to it?", "model": "I like pop music the most. I usually listen to it on the subway on my way to school in the morning."}, {"prep": 3, "speak": 15, "q": "Have you ever been to a concert? If not, would you like to go to one?", "model": "Yes, I have. I went to a small outdoor concert last summer, and it was exciting to hear the songs live."}, {"prep": 3, "speak": 30, "q": "Do you think learning to play a musical instrument is a good use of time? Why or why not?", "model": "Yes, I think it is a good use of time. First, it is a great way to reduce stress. When I was in high school, I learned to play the guitar, and playing it for thirty minutes always made me feel better. Second, it teaches you to be patient, because you have to practice the same part many times. For these reasons, I think everyone should try to learn an instrument."}]},
+        {"title": "지인과 통화: 여행 계획", "intro": "Imagine that a friend from another country is going to visit your city. You are having a telephone conversation about the trip.", "items": [{"prep": 3, "speak": 15, "q": "What is the best season to visit your city, and why?", "model": "The best season is fall. The weather is cool and dry, and the trees in the mountains are really colorful."}, {"prep": 3, "speak": 15, "q": "What is the easiest way to travel around the city?", "model": "The easiest way is to take the subway. It is cheap and clean, and all the signs are written in English too."}, {"prep": 3, "speak": 30, "q": "I have only one day for sightseeing. What do you think I should do?", "model": "If you have only one day, I recommend visiting the old palace in the morning. It is beautiful, and there are free tours in English. After that, you can have lunch at the traditional market nearby, because you can try many kinds of food there. In the evening, you should go up to the tower and see the city at night. All of these places are close to one another, so you will not waste any time."}]},
+        {"title": "전화 설문: 스마트폰", "intro": "Imagine that an electronics company is doing research in your country. You have agreed to participate in a telephone interview about mobile phones.", "items": [{"prep": 3, "speak": 15, "q": "How long have you had your current phone, and how did you choose it?", "model": "I have had my current phone for about two years. I chose it because the camera was good and the price was reasonable."}, {"prep": 3, "speak": 15, "q": "How many hours a day do you use your phone, and what do you use it for?", "model": "I use my phone for about four hours a day. I mostly use it to send messages and watch short videos."}, {"prep": 3, "speak": 30, "q": "What are some disadvantages of using a mobile phone too much?", "model": "There are some serious disadvantages. First, it is bad for your health. If you look at a small screen for a long time, your eyes and neck will hurt. Second, it is hard to concentrate. For example, when I study with my phone on my desk, I check it every ten minutes, and it takes me much longer to finish my work. That is why I put my phone in another room when I have an exam."}]},
+        {"title": "전화 설문: 공원", "intro": "Imagine that the city government is doing research in your area. You have agreed to participate in a telephone interview about parks.", "items": [{"prep": 3, "speak": 15, "q": "How often do you go to a park, and how do you get there?", "model": "I go to a park about once a week. It is only ten minutes from my home, so I usually walk there."}, {"prep": 3, "speak": 15, "q": "What time of day do you like to visit a park? Why?", "model": "I like to visit a park in the evening. It is cooler than in the afternoon, and I can relax after a long day."}, {"prep": 3, "speak": 30, "q": "If the city had extra money to improve your local park, what should it do?", "model": "I think the city should install more lights and benches. Right now, my local park is too dark at night, so people do not feel safe there. If there were more lights, people could exercise after work. Also, many older people visit the park, but there are not enough places to sit down. With more benches, they could rest and talk with their neighbors. These changes would not cost too much, but many people would benefit."}]},
+        {"title": "지인과 통화: 이사", "intro": "Imagine that a coworker is looking for a new apartment. You are having a telephone conversation about places to live.", "items": [{"prep": 3, "speak": 15, "q": "What kind of place do you live in, and how long have you lived there?", "model": "I live in a small apartment on the fifth floor. I have lived there for about three years with my family."}, {"prep": 3, "speak": 15, "q": "What do you like the most about your neighborhood?", "model": "I like that it is very convenient. There is a subway station, a supermarket, and a hospital within five minutes of my apartment."}, {"prep": 3, "speak": 30, "q": "I can choose a small apartment near the office or a large one far from the office. Which do you think is better for me?", "model": "I think you should choose the small apartment near the office. If you live far away, you will spend two or three hours a day commuting, and you will be tired all the time. My brother had a large apartment outside the city, but he was hardly ever at home because of the long trip. If you live close to work, you can sleep more and have free time in the evening. You can always rent some storage space for your things."}]},
+        {"title": "전화 설문: 독서", "intro": "Imagine that a publishing company is doing research in your country. You have agreed to participate in a telephone interview about reading.", "items": [{"prep": 3, "speak": 15, "q": "What was the last book you read, and did you enjoy it?", "model": "The last book I read was a mystery novel. I enjoyed it a lot because I could not guess the ending."}, {"prep": 3, "speak": 15, "q": "Do you prefer paper books or electronic books? Why?", "model": "I prefer paper books. My eyes get tired when I read on a screen, and I like to write notes on the page."}, {"prep": 3, "speak": 30, "q": "What is a good way to encourage people to read more books?", "model": "I think a good way is to start reading clubs at schools and companies. When people read alone, it is easy to give up. But if they have to talk about a book with others, they will try to finish it. For example, I joined a reading club at my university last year. We read one book a month, and I read more that year than ever before. It was also fun to hear different opinions. So I think reading clubs are really effective."}]},
+        {"title": "전화 설문: 선물", "intro": "Imagine that a department store is doing research in your area. You have agreed to participate in a telephone interview about buying gifts.", "items": [{"prep": 3, "speak": 15, "q": "Who did you last buy a gift for, and what was it?", "model": "I last bought a gift for my mother. It was a warm scarf, and I gave it to her on her birthday."}, {"prep": 3, "speak": 15, "q": "Where do you usually go to buy gifts? Why?", "model": "I usually go to a department store near my home. It has many different shops, and they wrap the gifts for free."}, {"prep": 3, "speak": 30, "q": "Is it better to give someone money or a gift that you chose yourself? Why?", "model": "I think it is better to give a gift that you chose yourself. When you choose a gift, you spend time thinking about what the person likes. For example, my friend once gave me a notebook with my name on it. It was not expensive, but I still use it, and I remember her every time I see it. Money is useful, but people usually spend it and forget about it. So I believe a gift has more meaning."}]},
+        {"title": "전화 설문: 통근", "intro": "Imagine that a transportation company is doing research in your country. You have agreed to participate in a telephone interview about your daily travel.", "items": [{"prep": 3, "speak": 15, "q": "How do you get to school or work, and how long does it take?", "model": "I take the subway to school. It takes about forty minutes, and I have to change trains once."}, {"prep": 3, "speak": 15, "q": "What do you usually do while you are traveling?", "model": "I usually listen to an English podcast. It is a good way to study, and the time goes by quickly."}, {"prep": 3, "speak": 30, "q": "Would you consider using a bicycle to go to school or work? Why or why not?", "model": "No, I would not consider using a bicycle. The main reason is that it is too far. It would take more than an hour, and I would be tired before my first class. The weather is another problem. In summer it is hot and humid, and in winter the roads are covered with ice, so it can be dangerous. If I lived closer, I might try it, because it is good exercise. But for now, the subway is the best choice for me."}]}
+      ],
+      info: [
+        {"title": "관광 일정", "table": {"title": "City Walking Tour", "sub": "Saturday, April 18 · Meeting point: Central Station · Price: $35 per person", "rows": [["9:00", "Meet at Central Station"], ["9:30", "Old Town Market"], ["11:00", "National History Museum (ticket included)"], ["12:30", "Lunch at Garden Grill (not included in the price)"], ["2:00", "Riverside Art Gallery (ticket included)"], ["3:30", "Boat ride on the river"]]}, "intro": "Hello, I signed up for the city walking tour, but I lost the schedule. I hope you can answer some questions.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "Where should we meet, and how much does the tour cost?", "model": "You should meet at Central Station at nine A.M. The tour costs thirty-five dollars per person."}, {"prep": 3, "speak": 15, "q": "I heard that lunch is included in the price. Is that correct?", "model": "I am sorry, but that is not correct. Lunch at Garden Grill is not included in the price, so you will need to pay for it yourself."}, {"prep": 3, "speak": 30, "twice": true, "q": "I know that some tickets are included. Can you tell me about the places where a ticket is included?", "model": "Sure. There are two places where the ticket is included. First, you will visit the National History Museum at eleven A.M. Then, at two P.M., you will go to the Riverside Art Gallery. You do not need to pay anything extra at either place."}]},
+        {"title": "요리 강좌", "table": {"title": "Downtown Cooking School: Spring Classes", "sub": "March 2 to May 29 · Fee: $120 per class · Register by February 20", "rows": [["Monday 6:00", "Italian Pasta (Anna Rossi)"], ["Tuesday 7:00", "Basic Baking (Tom Hill)"], ["Wednesday 6:30", "Korean Home Cooking (Jina Lee)"], ["Thursday 7:00", "Healthy Salads (Anna Rossi)"], ["Saturday 10:00", "Chocolate Desserts (Tom Hill)"], ["Saturday 2:00", "Knife Skills (Jina Lee)"]]}, "intro": "Hi, I am interested in taking a class at your cooking school. I would like to ask about the spring schedule.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "How much does each class cost, and when is the last day to register?", "model": "Each class costs one hundred twenty dollars, and the last day to register is February twentieth."}, {"prep": 3, "speak": 15, "q": "I work on weekdays, so I can only come on Sunday. You have classes on Sunday, right?", "model": "Unfortunately, we do not have any classes on Sunday. However, there are two classes on Saturday, at ten A.M. and two P.M."}, {"prep": 3, "speak": 30, "twice": true, "q": "A friend told me that Tom Hill is a great teacher. Can you give me the details of all his classes?", "model": "Of course. Tom Hill teaches two classes. The first one is Basic Baking, and it is on Tuesday at seven P.M. The other one is Chocolate Desserts, and it is on Saturday at ten A.M. Both of them cost one hundred twenty dollars."}]},
+        {"title": "신입 사원 교육", "table": {"title": "New Employee Orientation", "sub": "Monday, September 7 · Conference Room B · Dress code: business casual", "rows": [["9:00", "Welcome speech: Grace Miller, President"], ["9:30", "Company history and goals (video)"], ["10:30", "Employee benefits: Mark Evans, Personnel"], ["12:00", "Lunch with team leaders (cafeteria)"], ["1:30", "Computer security training: Lisa Wong"], ["3:00", "Office tour: Mark Evans"]]}, "intro": "Hello, this is Peter. I am starting work on Monday, and I have a few questions about the orientation.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "What time does the orientation start, and which room is it in?", "model": "The orientation starts at nine A.M. on Monday, September seventh. It will be held in Conference Room B."}, {"prep": 3, "speak": 15, "q": "I think the computer security training is in the morning. Is that right?", "model": "No, actually, it is in the afternoon. The computer security training begins at one thirty P.M., and Lisa Wong will lead it."}, {"prep": 3, "speak": 30, "twice": true, "q": "I need to talk to Mark Evans. Could you tell me about all the sessions he is in charge of?", "model": "Sure. Mark Evans is in charge of two sessions. First, he will talk about employee benefits at ten thirty A.M. Later, he will lead the office tour at three P.M. You can talk to him at either of those times."}]},
+        {"title": "도서 박람회", "table": {"title": "Annual Book Fair", "sub": "October 10 and 11 · Hillside Library · Admission: free", "rows": [["Oct 10, 10:00", "Opening ceremony"], ["Oct 10, 11:00", "Author talk: Helen Brooks, Travel Writing"], ["Oct 10, 2:00", "Workshop: How to Publish Your First Book"], ["Oct 11, 10:30", "Story time for children"], ["Oct 11, 1:00", "Author talk: James Cole, Science Fiction"], ["Oct 11, 3:30", "Used book sale"]]}, "intro": "Hi, I read about the book fair in the newspaper. I am hoping you can give me some information.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "Where is the book fair being held, and how much is the admission?", "model": "The book fair is being held at the Hillside Library, and admission is free for everyone."}, {"prep": 3, "speak": 15, "q": "I want to buy some used books. The sale is on the first day, isn't it?", "model": "No, it is not. The used book sale is on the second day, October eleventh, at three thirty P.M."}, {"prep": 3, "speak": 30, "twice": true, "q": "I really enjoy listening to authors. Can you tell me about the author talks?", "model": "Certainly. There are two author talks. The first one is on October tenth at eleven A.M. Helen Brooks will talk about travel writing. The second one is on October eleventh at one P.M., and James Cole will talk about science fiction."}]},
+        {"title": "행사 준비 일정", "table": {"title": "Company Picnic: Planning Schedule", "sub": "Picnic date: Friday, June 26 · Greenwood Park · Coordinator: Diane Woods", "rows": [["June 1", "Reserve the park (Diane Woods)"], ["June 5", "Send invitations to all employees (Eric Shaw)"], ["June 12", "Order food and drinks (Diane Woods)"], ["June 15", "Confirm the number of guests (Eric Shaw)"], ["June 22", "Rent tables and chairs (Carlos Ruiz)"], ["June 25", "Prepare games and prizes (Carlos Ruiz)"]]}, "intro": "Hi, this is Carlos. I am helping with the company picnic, but I do not have the planning schedule with me.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "When is the picnic, and where will it be held?", "model": "The picnic is on Friday, June twenty-sixth, and it will be held at Greenwood Park."}, {"prep": 3, "speak": 15, "q": "Eric is going to order the food and drinks, right?", "model": "Actually, no. Diane Woods is going to order the food and drinks on June twelfth. Eric will send the invitations and confirm the number of guests."}, {"prep": 3, "speak": 30, "twice": true, "q": "What are all the things that I am responsible for?", "model": "You are responsible for two things. First, you need to rent tables and chairs on June twenty-second. Then, on June twenty-fifth, the day before the picnic, you have to prepare the games and prizes."}]},
+        {"title": "극장 공연 일정", "table": {"title": "Star Theater: July Performances", "sub": "All shows begin at 7:30 · Tickets: $25, students $15", "rows": [["July 3", "The Lost Letter (drama)"], ["July 8", "Summer Jazz Night (concert)"], ["July 14", "Laugh Out Loud (comedy)"], ["July 19", "Canceled: Modern Dance Festival"], ["July 24", "City Youth Orchestra (concert)"], ["July 30", "The Last Train (drama)"]]}, "intro": "Hello, I am thinking about seeing a show at your theater in July. Could you answer a few questions?", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "What time do the shows begin, and how much is a student ticket?", "model": "All of the shows begin at seven thirty P.M. A student ticket is fifteen dollars."}, {"prep": 3, "speak": 15, "q": "I am looking forward to the Modern Dance Festival on July nineteenth. It is still on the schedule, right?", "model": "I am afraid not. The Modern Dance Festival on July nineteenth has been canceled. I am sorry about that."}, {"prep": 3, "speak": 30, "twice": true, "q": "My parents love live music. Can you tell me about all the concerts in July?", "model": "Sure. There are two concerts in July. The first one is Summer Jazz Night on July eighth. The second one is the City Youth Orchestra on July twenty-fourth. Both of them begin at seven thirty P.M., and regular tickets are twenty-five dollars."}]},
+        {"title": "의사 진료 일정", "table": {"title": "Dr. Karen White: Daily Schedule", "sub": "Thursday, November 12 · Lakeside Medical Center, Room 310", "rows": [["8:30", "Staff meeting (Room 105)"], ["9:30", "Patient: Robert King, annual checkup"], ["10:30", "Patient: Sofia Martin, back pain"], ["12:00", "Lunch with Dr. Adams"], ["2:00", "Patient: Henry Scott, annual checkup"], ["4:00", "Telephone conference with City Hospital"]]}, "intro": "Hi, this is Dr. White. I am on my way to the office, and I want to check my schedule for today.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "What is the first thing on my schedule, and where is it?", "model": "The first thing on your schedule is a staff meeting at eight thirty A.M. It will be held in Room 105."}, {"prep": 3, "speak": 15, "q": "I have a telephone conference with City Hospital at two o'clock, don't I?", "model": "No, the telephone conference is at four P.M. At two P.M., you have an appointment with a patient named Henry Scott."}, {"prep": 3, "speak": 30, "twice": true, "q": "Can you give me the details about the patients who are coming in for an annual checkup?", "model": "Of course. Two patients are coming in for an annual checkup. The first one is Robert King, and his appointment is at nine thirty A.M. The second one is Henry Scott, and he will be here at two P.M."}]},
+        {"title": "마라톤 대회", "table": {"title": "Riverside Charity Run", "sub": "Sunday, May 17 · Start: City Hall · Registration fee: $20", "rows": [["6:30", "Registration desk opens"], ["7:30", "Warm-up exercise with trainer Amy Bell"], ["8:00", "10-kilometer race begins"], ["9:00", "5-kilometer race begins"], ["11:00", "Awards ceremony"], ["11:30", "Free lunch for all runners"]]}, "intro": "Hello, I want to take part in the charity run, but I could not find the details on your Web site.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "What is the date of the event, and where does it start?", "model": "The event is on Sunday, May seventeenth, and it starts at City Hall."}, {"prep": 3, "speak": 15, "q": "I think both races begin at eight o'clock. Is that correct?", "model": "Not exactly. The ten-kilometer race begins at eight A.M., but the five-kilometer race begins at nine A.M."}, {"prep": 3, "speak": 30, "twice": true, "q": "What is going to happen after the races are finished?", "model": "After the races, there are two things on the schedule. First, there will be an awards ceremony at eleven A.M. Then, at eleven thirty, a free lunch will be served to all runners. I hope you can stay and enjoy it."}]},
+        {"title": "주문서", "table": {"title": "Order Form: Bright Office Supplies", "sub": "Customer: Nelson Law Firm · Order date: January 14 · Delivery: January 20", "rows": [["Printer paper", "20 boxes · $160"], ["Desk lamps", "5 · $125 (out of stock until February 1)"], ["Ballpoint pens", "100 · $40"], ["Office chairs", "4 · $320"], ["Bookshelves", "2 · $180 (out of stock until February 1)"], ["Delivery fee", "Free"]]}, "intro": "Hi, this is Janet from Nelson Law Firm. I am calling to check some details about our recent order.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "When did we place the order, and when will it be delivered?", "model": "You placed the order on January fourteenth, and it will be delivered on January twentieth."}, {"prep": 3, "speak": 15, "q": "I believe we have to pay ten dollars for delivery. Is that right?", "model": "No, that is not right. Delivery is free for this order, so you do not have to pay anything for it."}, {"prep": 3, "speak": 30, "twice": true, "q": "I heard that some of the items are out of stock. Can you tell me about them in detail?", "model": "Yes, two of the items are out of stock until February first. The first one is the desk lamps. You ordered five of them for one hundred twenty-five dollars. The second one is the bookshelves. You ordered two of them for one hundred eighty dollars."}]},
+        {"title": "주말 강좌", "table": {"title": "Community Center: Weekend Programs", "sub": "August 1 to August 30 · 450 Pine Street · Members: free, nonmembers: $10", "rows": [["Sat 9:00", "Yoga for Beginners (Room 1)"], ["Sat 11:00", "Watercolor Painting (Room 3)"], ["Sat 3:00", "Computer Basics (Room 2)"], ["Sun 10:00", "Photography Walk (meet in the lobby)"], ["Sun 1:00", "Flower Arranging (Room 3)"], ["Sun 4:00", "Guitar for Beginners (Room 1)"]]}, "intro": "Hi, I recently moved to this area, and I would like to know more about the weekend programs at your center.", "items": [{"read": 45, "prep": 3, "speak": 15, "q": "What is the address of the center, and when do the programs begin?", "model": "The center is located at 450 Pine Street, and the weekend programs begin on August first."}, {"prep": 3, "speak": 15, "q": "I am not a member. I can still join the programs for free, right?", "model": "I am sorry, but the programs are free only for members. Nonmembers have to pay ten dollars."}, {"prep": 3, "speak": 30, "twice": true, "q": "I have never tried yoga or played an instrument before. Can you tell me about the programs for beginners?", "model": "Sure. We have two programs for beginners. The first one is Yoga for Beginners, which is on Saturday at nine A.M. The other one is Guitar for Beginners, which is on Sunday at four P.M. Both of them are held in Room 1."}]}
+      ],
+      opinion: [
+        {"title": "팀과 혼자", "items": [{"prep": 45, "speak": 60, "q": "Do you agree or disagree with the following statement? It is better to work in a team than to work alone. Give specific reasons and examples to support your opinion.", "model": "I agree that it is better to work in a team than to work alone. First, team members can share different ideas. For example, when I worked on a class project last semester, I had no idea how to design the main page. One of my teammates suggested a simple layout, and our professor really liked it. Second, people can support one another. If one person is sick or busy, the others can help, so the work does not stop. It is true that a team sometimes argues, but that also helps people find a better answer. For these reasons, I believe working in a team is better."}]},
+        {"title": "신입의 조건", "items": [{"prep": 45, "speak": 60, "q": "Which is more important when a company hires a new employee: work experience or a positive attitude? Give specific reasons and examples to support your opinion.", "model": "I think a positive attitude is more important than work experience. Skills can be learned, but it is very hard to change someone's attitude. For example, when I had a part-time job at a cafe, one new employee had no experience at all. However, she asked many questions and always smiled at the customers. After a month, she was the best worker on our team. Another person had a lot of experience, but he complained all the time, and it was difficult to work with him. So, if I were a manager, I would choose the person with a positive attitude."}]},
+        {"title": "소셜 미디어 광고", "items": [{"prep": 45, "speak": 60, "q": "What are the advantages of using social media to advertise a business? Give specific reasons and examples to support your opinion.", "model": "There are several advantages of using social media to advertise a business. First, it does not cost much. A small shop may not be able to pay for a television commercial, but it can post pictures online for free. For example, my aunt runs a small bakery, and she posts a photo of her bread every morning. Many new customers visit her shop because of those photos. Second, a company can hear from its customers directly. People leave comments, so the owner can find out what they like and improve the service quickly. For these reasons, I think social media is a great tool for any business."}]},
+        {"title": "방학의 일", "items": [{"prep": 45, "speak": 60, "q": "Do you agree or disagree with the following statement? University students should have a part-time job during vacation. Give specific reasons and examples to support your opinion.", "model": "I agree that university students should have a part-time job during vacation. First of all, they can learn skills that are not taught in class. Last summer, I worked at a bookstore, and I learned how to talk to customers and solve problems politely. This experience was very helpful when I had a job interview later. In addition, students can learn the value of money. When I earned my own money, I became more careful about spending it. Some people say students should only study, but vacation is long enough to do both. That is why I think a part-time job is a good idea."}]},
+        {"title": "휴가 방식", "items": [{"prep": 45, "speak": 60, "q": "Would you rather take one long vacation or several short vacations each year? Give specific reasons and examples to support your opinion.", "model": "I would rather take several short vacations each year. First, short vacations help me reduce stress regularly. If I had only one long vacation, I would have to work for many months without a break, and I would be exhausted. For example, last year I took a three-day trip every season, and I always had something to look forward to. Second, short trips are easier to plan and cost less. I can visit a nearby city by train and come back without feeling tired. A long vacation is nice for going abroad, but for my daily life, several short vacations are better."}]},
+        {"title": "문제 해결", "items": [{"prep": 45, "speak": 60, "q": "Do you agree or disagree with the following statement? People learn more from their failures than from their successes. Give specific reasons and examples to support your opinion.", "model": "I agree that people learn more from their failures than from their successes. When we succeed, we usually feel happy and move on. But when we fail, we stop and think about what went wrong. For example, I failed a programming exam in my second year. I was disappointed, but I looked at every mistake and realized that I had only memorized the code without understanding it. After that, I changed the way I studied, and I got an excellent grade the next time. If I had passed the first exam by luck, I would never have changed. For this reason, I believe failure is a better teacher."}]},
+        {"title": "고객 만족", "items": [{"prep": 45, "speak": 60, "q": "Which has the greatest influence on customer satisfaction at a store: low prices, friendly employees, or a wide selection of products? Give specific reasons and examples to support your opinion.", "model": "I think friendly employees have the greatest influence on customer satisfaction. Nowadays, people can easily find low prices and many products online, so they visit a store because they want good service. For example, I once went to an electronics store to buy a laptop. The employee asked how I would use it and recommended a cheaper model that was perfect for me. I was so satisfied that I told all my friends about the store. On the other hand, if the employees are rude, I will not go back even if the prices are low. Therefore, friendly employees matter the most."}]},
+        {"title": "외국어 교육", "items": [{"prep": 45, "speak": 60, "q": "Do you agree or disagree with the following statement? All high school students should be required to learn a foreign language. Give specific reasons and examples to support your opinion.", "model": "I agree that all high school students should be required to learn a foreign language. First, it gives them more opportunities in the future. Many companies work with people in other countries, so they need employees who can communicate with them. For example, my older friend got a job at an international company because she speaks Spanish well. Second, learning a language helps students understand other cultures. When I studied English in high school, I also learned about different holidays and customs, and I became more open-minded. It takes a lot of time, but I believe it is worth it. That is why I agree with the statement."}]},
+        {"title": "대형 마트와 동네 가게", "items": [{"prep": 45, "speak": 60, "q": "What are the disadvantages of shopping at a large shopping mall compared with shopping at small local stores? Give specific reasons and examples to support your opinion.", "model": "There are some disadvantages of shopping at a large shopping mall. First, it takes too much time. A mall is usually crowded, and it is hard to find a parking space on weekends. Last Saturday, my family went to a mall to buy just one pair of shoes, and we spent almost three hours there. Second, people often buy things they do not need. There are so many shops and sales that it is easy to spend more money than planned. At a small local store, I can buy what I need in ten minutes, and the owner remembers me. So I prefer small stores."}]},
+        {"title": "기술과 소통", "items": [{"prep": 45, "speak": 60, "q": "Do you agree or disagree with the following statement? Technology has made it easier for people to have good relationships. Give specific reasons and examples to support your opinion.", "model": "I agree that technology has made it easier for people to have good relationships. The main reason is that we can keep in touch with people who live far away. For example, my best friend moved to Canada three years ago. Without the Internet, we might have lost contact. But we make a video call every weekend, and I still feel close to her. In addition, technology helps us meet people with similar interests. I joined an online study group last year, and some of the members have become good friends of mine. Of course, we should not look at our phones during dinner, but overall, technology helps our relationships."}]}
+      ]
+    };
+    // 연습 세트 뒤에 붙여 두어 이미 저장한 기록의 세트 번호가 바뀌지 않습니다.
+    const practiceCount = Object.fromEntries(EXAM_PARTS.map(p => [p.id, p.sets.length]));
+    EXAM_PARTS.forEach(p => p.sets.push(...MOCK_ONLY[p.id].map(s => ({ ...s, mock: true }))));
+    const practiceSets = p => p.sets.slice(0, practiceCount[p.id]);
+
     const exam = { part: 0, set: 0, item: 0, phase: 'ready', run: 0, timer: 0, note: '', showModel: false, mock: null, answer: null };
 
     const examSet = () => EXAM_PARTS[exam.part].sets[exam.set];
@@ -8342,8 +8479,10 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     const clipPacks = {};
 
     // 목소리마다 파일 하나에 문제 음성이 모두 들어 있습니다. 한 번 받아 두면 시험 중에 끊기지 않습니다.
-    function loadClips() {
-      const name = askVoice;
+    // 모의고사 문제는 회차마다 따로 담아 그 회차만 받습니다.
+    function loadClips(set = exam.set) {
+      const round = set - practiceCount.answer + 1;
+      const name = round > 0 ? `m/${askVoice}-${round}` : askVoice;
       if (!clipPacks[name]) {
         clipPacks[name] = fetch(`exam/${name}.json`).then(res => (res.ok ? res.json() : [])).then(list => Object.fromEntries(list.map(({ id, mp3 }) => [id, `data:audio/mpeg;base64,${mp3}`])))
           .catch(() => { delete clipPacks[name]; return {}; });
@@ -8360,7 +8499,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     async function playClip(id, text) {
       stopClip();
       const audio = clip = new Audio();
-      const url = (await Promise.race([loadClips(), wait(8000)]) || {})[id];
+      const url = (await Promise.race([loadClips(Number(id.split('-')[1])), wait(8000)]) || {})[id];
       if (clip !== audio) return undefined;
       if (!url) return sayAndWait(text);
       audio.src = url;
@@ -8663,30 +8802,32 @@ ${items.join('\n\n')}`;
     }
 
     // ---- 전체 모의고사: 실제 시험처럼 11문항을 쉬지 않고 풉니다. ----
-    const MOCK_COUNT = 3;
+    // 회차 번호는 10부터 씁니다. 0~2는 예전에 연습 문제로 만들었던 1~3회의 기록입니다.
+    const MOCK_ROUNDS = Array.from({ length: 10 }, (_, i) => 10 + i);
+    const mockDone = n => !!state.examDone[`mock-${n}`];
+    const planOf = list => list.flatMap(([id, set]) => {
+      const part = EXAM_PARTS.findIndex(p => p.id === id);
+      return EXAM_PARTS[part].sets[set].items.map((_, item) => ({ part, set, item }));
+    });
+    const MOCK_SHAPE = [['read', 2], ['picture', 2], ['answer', 1], ['info', 1], ['opinion', 1]];
     function mockPlan(n) {
-      const at = id => EXAM_PARTS.findIndex(p => p.id === id);
-      const all = (id, set) => EXAM_PARTS[at(id)].sets[set].items.map((_, item) => ({ part: at(id), set, item }));
-      return [...all('read', n * 2), ...all('read', n * 2 + 1), ...all('picture', n * 2), ...all('picture', n * 2 + 1),
-        ...all('answer', n), ...all('info', n), ...all('opinion', n)];
+      return planOf(MOCK_SHAPE.flatMap(([id, count]) =>
+        Array.from({ length: count }, (_, k) => [id, practiceCount[id] + (n - 10) * count + k])));
     }
 
-    // 파트마다 세트를 무작위로 뽑습니다. 바로 전 시험에 나온 세트는 되도록 빼고 고릅니다.
+    // 아직 안 푼 회차가 있으면 그중에서 뽑고, 모두 풀었으면 10회분의 문제를 섞어 새로 만듭니다.
     const RANDOM_MOCK = -1;
     let lastMock = [];
     function randomPlan() {
       const newest = Object.entries(state.examScores || {}).filter(([, v]) => v).sort(([a], [b]) => b - a)[0];
       const seen = new Set([...lastMock, ...(newest ? newest[1].answers.map(a => `${a.id}/${a.set}`) : [])]);
-      return [['read', 2], ['picture', 2], ['answer', 1], ['info', 1], ['opinion', 1]].flatMap(([id, count]) => {
-        const part = EXAM_PARTS.findIndex(p => p.id === id);
-        const { sets } = EXAM_PARTS[part];
-        const order = shuffled(sets.map((_, set) => set));
+      return planOf(MOCK_SHAPE.flatMap(([id, count]) => {
+        const order = shuffled(MOCK_ONLY[id].map((_, i) => practiceCount[id] + i));
         const fresh = order.filter(set => !seen.has(`${id}/${set}`));
-        return [...fresh, ...order.filter(set => !fresh.includes(set))].slice(0, count)
-          .flatMap(set => sets[set].items.map((_, item) => ({ part, set, item })));
-      });
+        return [...fresh, ...order.filter(set => !fresh.includes(set))].slice(0, count).map(set => [id, set]);
+      }));
     }
-    const mockName = n => (Number(n) < 0 ? '랜덤' : `${Number(n) + 1}회`);
+    const mockName = n => (Number(n) < 0 ? '랜덤' : Number(n) < 10 ? `예전 ${Number(n) + 1}회` : `${Number(n) - 9}회`);
 
     // 문제를 푸는 동안 휴대폰 화면이 꺼지지 않게 합니다.
     let wakeLock = null;
@@ -8696,8 +8837,16 @@ ${items.join('\n\n')}`;
       try { wakeLock = await navigator.wakeLock.request('screen'); return true; } catch (e) { return false; }
     }
 
+    let lastRound = null;
     function startMock(n) {
       if (exam.mock) exam.mock.answers.forEach(a => { if (a.url) URL.revokeObjectURL(a.url); });
+      if (n < 0) {
+        const left = MOCK_ROUNDS.filter(x => !mockDone(x));
+        // 방금 하다 멈춘 회차는 되도록 바로 다시 뽑지 않습니다.
+        const other = left.filter(x => x !== lastRound);
+        n = left.length ? shuffled(other.length ? other : left)[0] : RANDOM_MOCK;
+      }
+      lastRound = n;
       const plan = n < 0 ? randomPlan() : mockPlan(n);
       lastMock = plan.map(x => `${EXAM_PARTS[x.part].id}/${x.set}`);
       goToExam(plan[0].part, plan[0].set, plan[0].item);
@@ -8726,7 +8875,10 @@ ${items.join('\n\n')}`;
       keepAwake(false);
       mock.done = true;
       mock.status = note || '';
-      if (mock.answers.length === mock.plan.length) playDone(true);
+      if (mock.answers.length === mock.plan.length) {
+        playDone(true);
+        if (mock.n >= 10) { state.examDone[`mock-${mock.n}`] = true; saveState(); }
+      }
       leaveDrill('exam');
       renderExam();
       window.scrollTo(0, 0);
@@ -8769,11 +8921,11 @@ ${items.join('\n\n')}`;
       box.innerHTML = `
         <div class="problem-card mock-home">
           <h3>전체 모의고사</h3>
-          <p>실제 시험처럼 11문항이 쉬지 않고 이어져요. 12분쯤 걸리고, 문제는 매번 랜덤으로 나와요.</p>
+          <p>실제 시험처럼 11문항이 쉬지 않고 이어져요. 12분쯤 걸리고, 파트별 연습에 없는 새 문제 10회분이에요.</p>
           <ul class="mock-how"><li>녹음은 답할 시간마다 자동으로 켜지고 문항별로 따로 남아요.</li><li>채점은 다 끝난 뒤 한 번에 받아요. 중간에 멈추면 답한 문항만 채점해요.</li></ul>
           <button class="btn btn-primary btn-lg" data-mock="${RANDOM_MOCK}">랜덤으로 시작</button>
-          <div class="mock-fixed">같은 문제를 다시 풀고 싶을 때</div>
-          <div class="btn-row">${Array.from({ length: MOCK_COUNT }, (_, n) => `<button class="btn" data-mock="${n}">${n + 1}회</button>`).join('')}</div>
+          <div class="mock-fixed">${MOCK_ROUNDS.every(mockDone) ? '10회를 모두 풀었어요. 랜덤은 이제 문제를 섞어서 내요.' : '랜덤은 아직 안 푼 회차에서 나와요. 직접 골라도 돼요.'}</div>
+          <div class="mock-rounds">${MOCK_ROUNDS.map(n => `<button class="btn${mockDone(n) ? ' btn-success' : ''}" data-mock="${n}" aria-label="${n - 9}회${mockDone(n) ? ' 완료' : ''}">${mockDone(n) ? '✓ ' : ''}${n - 9}회</button>`).join('')}</div>
           ${kept.length ? `<div class="mock-log">${kept.map(([id, v]) => {
             const d = new Date(Number(id));
             return `<button class="btn" data-kept="${escapeHtml(id)}"><span>${d.getMonth() + 1}월 ${d.getDate()}일 · ${mockName(v.n)}</span><strong>${v.score === null ? '문항 점수만' : `${Number(v.score)}점 ${levelOf(v.score)}`}</strong></button>`;
@@ -8879,7 +9031,8 @@ ${items.join('\n\n')}`;
       exam.answer = null;
       openAudio();
       const listening = auto ? null : startHearing();
-      if (mock || item.q) loadClips();
+      if (mock) mock.plan.filter(x => ['answer', 'info'].includes(EXAM_PARTS[x.part].id)).forEach(x => loadClips(x.set));
+      else if (item.q) loadClips();
 
       // 시간이 흐르기 전에 마이크 허용부터 받아 둡니다.
       exam.phase = 'mic';
@@ -8966,13 +9119,14 @@ ${items.join('\n\n')}`;
     }
 
     function renderExam() {
+      if (!exam.mock && examSet().mock) Object.assign(exam, { set: 0, item: 0 });
       const part = EXAM_PARTS[exam.part];
       const set = examSet();
       const item = set.items[exam.item];
       const { phase } = exam;
-      const total = EXAM_PARTS.reduce((n, p) => n + p.sets.length, 0);
+      const total = EXAM_PARTS.reduce((n, p) => n + practiceCount[p.id], 0);
       const isDone = (p, s) => !!state.examDone[examSetId(p, s)];
-      const doneSets = EXAM_PARTS.reduce((n, p, pi) => n + p.sets.filter((_, si) => isDone(pi, si)).length, 0);
+      const doneSets = EXAM_PARTS.reduce((n, p, pi) => n + practiceSets(p).filter((_, si) => isDone(pi, si)).length, 0);
       document.getElementById('examDoneStat').textContent =
         `${doneSets} / ${total}`;
       setGauge('gExam', doneSets, total);
@@ -8991,9 +9145,9 @@ ${items.join('\n\n')}`;
         el.scrollLeft = scroll;
       };
       chips('examParts', EXAM_PARTS.map((p, pi) => ({
-        label: p.name, done: p.sets.every((_, si) => isDone(pi, si)), active: pi === exam.part, go: () => goToExam(pi, 0, 0)
+        label: p.name, done: practiceSets(p).every((_, si) => isDone(pi, si)), active: pi === exam.part, go: () => goToExam(pi, 0, 0)
       })));
-      chips('examSets', part.sets.map((s, si) => ({
+      chips('examSets', practiceSets(part).map((s, si) => ({
         label: s.title, done: isDone(exam.part, si), active: si === exam.set, go: () => { goToExam(exam.part, si, 0); if (phone.matches) openDrill('exam'); }
       })));
 
@@ -9693,7 +9847,7 @@ ${items.join('\n\n')}`;
 
     // ---- 문단 발음 ----
     const PASSAGES = [
-      ...EXAM_PARTS[0].sets.map((s, i) => ({ id: `r${i}`, title: s.title, kind: '토익 지문', lines: sentencesOf(s.items[0].text) })),
+      ...practiceSets(EXAM_PARTS[0]).map((s, i) => ({ id: `r${i}`, title: s.title, kind: '토익 지문', lines: sentencesOf(s.items[0].text) })),
       ...MOCK_EXAMS.map(m => ({ id: `m${m.id}`, title: m.title.replace(/^.*\((.*)\)$/, '$1'), kind: '일상 문단', lines: m.sentences.map(s => s.en), ko: m.sentences.map(s => s.ko) }))
     ];
     // step이 문장 수와 같으면 문단 전체입니다. mine은 녹음을 잰 결과로, 다른 문장으로 가면 지웁니다.
@@ -9897,7 +10051,7 @@ ${items.join('\n\n')}`;
         <p>${escapeHtml(p.ko)}</p>`;
     }
     setInterval(() => {
-      if (activeView !== 'home' || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.getElementById('welcome').hidden || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       demoIdx += 7;
       renderDemo();
     }, 4200);
@@ -9908,7 +10062,8 @@ ${items.join('\n\n')}`;
         setGauge(`gH${id.slice(1)}`, done, total);
       };
       count('homePron', PRON_WORDS.filter(w => state.pronDone[w.word]).length, PRON_WORDS.length);
-      count('homeExam', Object.values(state.examDone).filter(Boolean).length, EXAM_PARTS.reduce((n, p) => n + p.sets.length, 0));
+      count('homeExam', EXAM_PARTS.reduce((n, p) => n + practiceSets(p).filter((_, i) => state.examDone[`${p.id}-${i}`]).length, MOCK_ROUNDS.filter(mockDone).length),
+        EXAM_PARTS.reduce((n, p) => n + practiceCount[p.id], MOCK_ROUNDS.length));
       count('homeMock', MOCK_EXAMS.filter(m => state.mockCompleted[m.id]).length, MOCK_EXAMS.length);
       const list = PROBLEMS.filter(p => p.day === currentDay);
       const left = list.filter(p => !isSolved(p)).length;
@@ -9938,7 +10093,88 @@ ${items.join('\n\n')}`;
         pronIdx = PRON_WORDS.indexOf(pronList.find(w => !isWordDone(w)) || pronList[0]);
         openDrill('pron');
       };
-      if (!document.getElementById('demo').firstChild) renderDemo();
+    }
+
+    // ==================== 사용자 이름과 사진 ====================
+    const profile = () => state.profile || (state.profile = {});
+    // 백업 파일이나 동기화로 들어온 값도 그대로 화면에 넣지 않도록 사진 형식을 확인합니다.
+    const photoOf = () => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(profile().photo) ? profile().photo : '');
+    const nameOf = () => String(profile().name || '').trim().slice(0, 12);
+
+    function paintProfile() {
+      const photo = photoOf();
+      const name = nameOf();
+      const face = photo ? `<img src="${photo}" alt="">` : '<i class="ic ic-user"></i>';
+      document.querySelectorAll('.avatar').forEach(a => { a.innerHTML = face; });
+      const logo = document.getElementById('btnProfile');
+      logo.innerHTML = `<span class="avatar">${face}</span>${name ? `<span class="who">${escapeHtml(name)}</span>님` : '영키 영작'}`;
+      logo.setAttribute('aria-label', name ? `${name}님 프로필` : '프로필');
+      const field = document.getElementById('profileName');
+      if (document.activeElement !== field) field.value = name;
+      document.getElementById('btnPhotoDelete').hidden = !photo;
+      const welcome = document.getElementById('welcome');
+      // 다른 기기에서 정한 이름이 동기화로 들어오면 다시 묻지 않습니다.
+      if (name && !welcome.hidden && !document.getElementById('welcomeName').value) closeWelcome();
+    }
+
+    function setProfile(key, value) {
+      if (value) profile()[key] = value;
+      else delete profile()[key];
+      saveState();
+      paintProfile();
+      document.getElementById('profileNote').textContent = savedLocally ? '저장했어요.' : '저장 공간이 부족해서 이 기기에 남기지 못했어요.';
+    }
+
+    // 사진은 가운데를 정사각형으로 잘라 작게 줄여 담습니다. 원본과 촬영 위치 같은 정보는 남지 않습니다.
+    async function shrinkPhoto(file) {
+      const image = await createImageBitmap(file);
+      const side = Math.min(image.width, image.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 192;
+      const pen = canvas.getContext('2d');
+      pen.fillStyle = '#ffffff';
+      pen.fillRect(0, 0, 192, 192);
+      pen.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 192, 192);
+      image.close();
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    const photoInput = document.getElementById('photoInput');
+    document.querySelectorAll('[data-photo]').forEach(b => { b.addEventListener('click', () => photoInput.click()); });
+    photoInput.addEventListener('change', async () => {
+      const file = photoInput.files[0];
+      photoInput.value = '';
+      if (!file) return;
+      try { setProfile('photo', await shrinkPhoto(file)); } catch (e) { showDialog('이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.'); }
+    });
+    document.getElementById('btnPhotoDelete').onclick = () => setProfile('photo', '');
+    document.getElementById('profileName').addEventListener('input', e => setProfile('name', e.target.value.trim()));
+    document.getElementById('profileDialog').addEventListener('close', () => { document.getElementById('profileNote').textContent = ''; });
+
+    // 표어와 이름 묻기는 처음 시작할 때 한 번만 나옵니다.
+    const INSTALL_NOTE = window.claude && window.claude.use
+      ? '휴대폰 크롬의 점 세 개 메뉴에서 "홈 화면에 추가"를 누르면 아이콘으로 바로 열 수 있어요. 크롬에서 Claude에 로그인해 두면 AI도 그대로 써요.'
+      : '휴대폰 크롬의 점 세 개 메뉴에서 "홈 화면에 추가"를 누르면 아이콘으로 바로 열 수 있어요.';
+    document.querySelector('.install-note').textContent = INSTALL_NOTE;
+    const isWelcomed = () => { try { return !!localStorage.getItem('welcomed'); } catch (e) { return false; } };
+    function closeWelcome() {
+      document.getElementById('welcome').hidden = true;
+      document.querySelector('.app').inert = false;
+      try { localStorage.setItem('welcomed', '1'); } catch (e) {}
+    }
+    document.getElementById('welcomeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('welcomeName').value.trim();
+      closeWelcome();
+      if (name) setProfile('name', name);
+      window.scrollTo(0, 0);
+      if (phone.matches) showDialog(INSTALL_NOTE);
+    });
+    function openWelcome() {
+      if (isWelcomed() || nameOf()) return;
+      document.getElementById('welcome').hidden = false;
+      document.querySelector('.app').inert = true;
+      renderDemo();
     }
 
     function paintSoundButton() {
@@ -9952,7 +10188,7 @@ ${items.join('\n\n')}`;
       playDone(false);
       showListenNote(soundOn() ? '완료 효과음을 켰어요.' : '완료 효과음을 껐어요.', 2500);
     });
-    [['btnAi', 'aiDialog'], ['btnBackup', 'backupDialog']].forEach(([id, dialog]) => {
+    [['btnAi', 'aiDialog'], ['btnBackup', 'backupDialog'], ['btnProfile', 'profileDialog']].forEach(([id, dialog]) => {
       const d = document.getElementById(dialog);
       document.getElementById(id).onclick = () => {
         d.showModal();
@@ -10112,6 +10348,7 @@ ${items.join('\n\n')}`;
             aiNotes: nextState.aiNotes || {},
             notes: nextState.notes || {},
             confused: nextState.confused || {},
+            profile: nextState.profile || state.profile || {},
             sync: state.sync
           };
           currentDay = state.currentDay;
@@ -10122,6 +10359,7 @@ ${items.join('\n\n')}`;
           openPronSet('');
           saveState();
           renderAll();
+          paintProfile();
           document.getElementById('backupDialog').close();
           showDialog('백업 기록을 성공적으로 불러왔습니다!');
         } catch (err) {
@@ -10135,7 +10373,7 @@ ${items.join('\n\n')}`;
 
     document.getElementById('btnReset').addEventListener('click', async () => {
       if (await showDialog('모든 영작 입력 내용, 메모, 오답노트, 모의고사, 발음 연습, 토스 실전, 완료 기록을 초기화할까요? 동기화 중이면 다른 기기의 기록도 함께 지워집니다.', true)) {
-        state = { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'calendar', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {}, passageDone: {}, examScores: {}, sync: state.sync };
+        state = { currentDay: 1, currentCat: 'all', mode: 'chunk', activeView: 'calendar', answers: {}, completed: {}, memos: {}, wrong: {}, mockAnswers: {}, mockCompleted: {}, pronDone: {}, pronWrong: {}, pronDaily: null, examDone: {}, passageDone: {}, examScores: {}, sync: state.sync, profile: state.profile };
         currentDay = 1;
         currentCat = 'all';
         mode = 'chunk';
@@ -10148,6 +10386,8 @@ ${items.join('\n\n')}`;
     });
 
     renderAll();
+    paintProfile();
+    openWelcome();
     startSync().catch(() => setSyncStatus('wait'));
   </script>
 </body>
