@@ -385,6 +385,7 @@
     .note-body { padding: 0 20px 20px; }
     .note-body .btn-row { margin-top: 14px; }
     .my-answer { color: var(--text-soft); }
+    .wrong-answer { color: var(--text); }
     .kind-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 600; }
     .kind-row select.btn { width: auto; }
     .add-confused { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-bottom: 14px; }
@@ -536,6 +537,7 @@
     #pronMode { display: flex; margin-bottom: 16px; }
     #pronMode button { flex: 1; }
     #passageContainer { margin-top: 16px; }
+    .passage-play { margin: 12px 0 14px; }
     .compare-notes { display: grid; gap: 8px; margin: 14px 0; padding-left: 20px; font-weight: 600; }
     #pronCompare .btn-row { margin: 14px 0 10px; }
 
@@ -4255,9 +4257,9 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
     // ==================== 기기 간 동기화 ====================
     // 기록을 "항목/번호"마다 [바꾼 시각, 값]으로 나눠 두고, 항목별로 더 늦게 바꾼 쪽을 남깁니다.
     // 그래서 두 기기에서 서로 다른 문제를 풀어도 한쪽이 지워지지 않습니다. 비운 값은 null로 남겨 삭제도 전달합니다.
-    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused', 'profile'];
-    const SYNC_SHARDS = { aiNotes: 8, examScores: 8, answers: 2, notes: 4 };
-    const PER_PROBLEM = ['answers', 'completed', 'wrong', 'review', 'aiNotes', 'notes'];
+    const SYNC_FIELDS = ['answers', 'completed', 'memos', 'wrong', 'mockAnswers', 'mockCompleted', 'pronDone', 'pronWrong', 'examDone', 'passageDone', 'examScores', 'review', 'aiNotes', 'notes', 'confused', 'profile', 'wrongNotes'];
+    const SYNC_SHARDS = { aiNotes: 8, wrongNotes: 8, examScores: 8, answers: 2, notes: 4 };
+    const PER_PROBLEM = ['answers', 'completed', 'wrong', 'review', 'aiNotes', 'notes', 'wrongNotes'];
     const DAILY = [['pronDaily', 'words'], ['reviewDaily', 'ids']];
     // 하루 목록은 먼저 만든 것이 이겨야 하므로 시각을 뒤집어 씁니다.
     const FIRST_WINS = 2e13;
@@ -5442,12 +5444,13 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
       const res = await gradeSentence(p, userText.replace(/\s+/g, ' ').trim());
       checkBtn.disabled = false;
       if (!res) return;
+      if (!res.error && !(res.data && res.data.ok)) keepFeedback(pid, res.data || differencesOf(p, userText), userText);
       showVerdict(aiSlot, p, res.data || differencesOf(p, userText), userText.replace(/\s+/g, ' ').trim());
       if (res.data && res.data.ok) markCorrect(pid, '이 표현도 맞아요!');
       else if (res.error) statusEl.textContent = res.error;
       else {
         markWrong(pid);
-        statusEl.textContent = res.off || '조금 고쳐야 해요. 틀린 곳을 확인해 보세요. 오답노트에도 담아 뒀어요.';
+        statusEl.textContent = res.off || '조금 고쳐야 해요. 틀린 곳을 확인해 보세요. 이 피드백은 오답 노트에 메모와 함께 담아 뒀어요.';
       }
     }
 
@@ -5476,6 +5479,20 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
       renderCalendar();
       renderProblemsSubTabsOnly();
       paintNextStep();
+    }
+
+    // 가장 최근에 틀린 답과 그때 받은 피드백입니다. 나중에 답을 고쳐도 남습니다.
+    function keepFeedback(pid, verdict, answer) {
+      const { title = '', fixed = '', errors = [], note = '' } = verdict || {};
+      if (!state.wrongNotes) state.wrongNotes = {};
+      state.wrongNotes[pid] = { answer: answer.replace(/\s+/g, ' ').trim(), title, fixed, errors, note };
+      saveState();
+    }
+
+    // 이 기능이 생기기 전에 틀린 문제는 저장돼 있던 AI 첨삭을 씁니다.
+    function feedbackOf(p) {
+      const old = (state.aiNotes || {})[p.id];
+      return (state.wrongNotes || {})[p.id] || (old && !old.ok ? old : null);
     }
 
     function markWrong(pid) {
@@ -5575,7 +5592,11 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
     }
 
     function verdictText(v) {
-      return [`[${v.title || 'AI 첨삭'}] ${v.answer}${v.ok ? ' (맞는 표현)' : ''}`, v.fixed ? `고친 문장: ${v.fixed}` : '',
+      return [`[${v.title || 'AI 첨삭'}] ${v.answer}${v.ok ? ' (맞는 표현)' : ''}`, feedbackText(v)].filter(Boolean).join('\n');
+    }
+
+    function feedbackText(v) {
+      return [v.fixed ? `고친 문장: ${v.fixed}` : '',
         ...(v.errors || []).map(e => `- ${e.type}: ${[e.wrong, e.right].filter(Boolean).join(' → ')}${e.why ? ` (${e.why})` : ''}`), v.note].filter(Boolean).join('\n');
     }
 
@@ -5601,7 +5622,7 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
     // 첨삭 결과 아래에 저장 버튼과 뉘앙스 설명 버튼을 붙입니다.
     function showVerdict(slot, p, verdict, answer) {
       slot.innerHTML = verdict ? aiNoteHtml(verdict) : '';
-      const row = noteActions(p.id, verdict ? verdictText({ ...verdict, answer: verdict.answer || answer }) : '');
+      const row = noteActions(p.id, verdict && verdict.ok ? verdictText({ ...verdict, answer: verdict.answer || answer }) : '');
       const keep = document.createElement('button');
       keep.className = 'btn btn-sm';
       const paintKeep = () => { keep.textContent = (state.confused || {})[p.id] ? '✓ 헷갈린 표현에 담음' : '헷갈린 표현에 담기'; };
@@ -5795,13 +5816,16 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     }
 
     function problemBody(p) {
-      const answer = getUserAnswerText(p);
+      const answer = getUserAnswerText(p).replace(/\s+/g, ' ').trim();
+      const wrong = feedbackOf(p);
       const aiNote = state.aiNotes && state.aiNotes[p.id];
-      return `<div class="my-answer"><strong>내 영작:</strong> ${escapeHtml(answer || '(미입력)')}</div>
-        ${aiNote && aiNote.answer === answer.replace(/\s+/g, ' ') ? aiNoteHtml(aiNote) : ''}
+      const told = wrong && (wrong.fixed || wrong.note || (wrong.errors || []).length);
+      return `${wrong ? `<div class="my-answer wrong-answer"><strong>틀린 답:</strong> ${escapeHtml(wrong.answer)}</div>${told ? aiNoteHtml(wrong) : ''}` : ''}
+        ${wrong && (!answer || answer === wrong.answer) ? '' : `<div class="my-answer"><strong>${wrong ? '지금 답' : '내 영작'}:</strong> ${escapeHtml(answer || '(미입력)')}</div>
+        ${aiNote && aiNote !== wrong && aiNote.answer === answer ? aiNoteHtml(aiNote) : ''}`}
+        ${memoHtml(p.id)}
         <div class="model-sentence">${modelHtml(p)}</div>
         <div class="tip-box"><strong>영키 포인트:</strong> ${escapeHtml(p.tip)}</div>
-        ${memoHtml(p.id)}
         <div class="btn-row">
           <button class="btn btn-sm" data-row="listen"><i class="ic ic-sound"></i>발음 듣기</button>
           <button class="btn btn-sm wrong-goto-btn" data-row="goto">다시 풀기</button>`;
@@ -5917,7 +5941,12 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
         const head = p ? `Day ${p.day} #${p.id}${kind ? ` · ${kind}` : ''}` : kind || `Day ${day} 전체 메모`;
         lines.push(forMarkdown ? `- **${head}** ${text || (p ? p.ko : '')}` : `■ ${head}${text || p ? `\n${sub}${text || p.ko}` : ''}`);
         if (p) {
-          lines.push(`${sub}내 영작: ${getUserAnswerText(p) || '(미입력)'}`);
+          const wrong = feedbackOf(p);
+          if (wrong) {
+            const told = feedbackText(wrong);
+            lines.push(`${sub}틀린 답: ${wrong.answer}`);
+            if (told) lines.push(`${sub}피드백: ${told.replace(/\n/g, `\n${forMarkdown ? '    ' : sub}`)}`);
+          } else lines.push(`${sub}내 영작: ${getUserAnswerText(p) || '(미입력)'}`);
           lines.push(`${sub}모범 문장: ${forMarkdown ? `\`${getFullSentence(p)}\`` : getFullSentence(p)}`);
         }
         const note = noteOf(id).trim();
@@ -6710,6 +6739,7 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
       const res = await gradeSentence(p, answer);
       check.disabled = false;
       if (!res) return;
+      if (res.data && !res.data.ok) keepFeedback(p.id, res.data, answer);
       if (res.data && replay) showReviewResult(p, res.data.ok ? '이 표현도 맞아요!' : '조금 고쳐야 해요.', res.data);
       else if (res.data) finishReview(p, res.data.ok, res.data.ok ? '이 표현도 맞아요!' : '조금 고쳐야 해요.', res.data);
       else {
@@ -9601,7 +9631,7 @@ ${items.join('\n\n')}`;
         panel.drawnFor = box.clientWidth;
         const buttons = [...panel.querySelectorAll('.eq-word')];
         panel.replaceChildren(...buttons);
-        const sizes = buttons.map(b => b.getBoundingClientRect().width);
+        const sizes = buttons.map(b => b.getBoundingClientRect().width + parseFloat(getComputedStyle(b).marginRight));
         // 한 줄에 다 들어가지 않으면 되도록 끊어 읽는 곳에서 줄을 바꿉니다.
         const rows = [[]];
         let used = 0;
@@ -9953,13 +9983,13 @@ ${items.join('\n\n')}`;
       const ready = native && passageWords();
       box.innerHTML = `<div class="problem-card">
         <div class="problem-top"><span class="problem-num">${escapeHtml(p.title)} · ${whole ? '문단 전체' : `문장 ${step + 1} / ${total}`}</span></div>
+        <div class="btn-row passage-play"><button class="btn btn-primary" data-play="native" ${ready ? '' : 'disabled'}><i class="ic ic-sound"></i>원어민</button>
+          ${mine ? '<button class="btn" data-play="mine"><i class="ic ic-play"></i>내 발음</button>' : ''}${mine && !whole ? '<button class="btn" data-play="both">번갈아 듣기</button>' : ''}<button class="btn" data-play="stop">멈춤</button></div>
         ${ready ? `${equalizerHtml(ready.words, ready.groups, mine)}${gapHtml(ready.words, mine)}`
           : `<div class="exam-text">${escapeHtml(whole ? p.lines.join(' ') : p.lines[step])}</div>`}
         ${p.ko ? `<div class="pron-ex">${escapeHtml(whole ? p.ko.join(' ') : p.ko[step])}</div>` : ''}
         ${note ? `<div class="voice-status" role="status">${escapeHtml(note)}</div>` : ''}
         ${mine ? `<ul class="compare-notes">${pictureNotes(ready.words, ready.groups, mine)}</ul>` : ''}
-        <div class="btn-row"><button class="btn btn-primary" data-play="native" ${ready ? '' : 'disabled'}><i class="ic ic-sound"></i>원어민</button>
-          ${mine ? '<button class="btn" data-play="mine"><i class="ic ic-play"></i>내 발음</button>' : ''}${mine && !whole ? '<button class="btn" data-play="both">번갈아 듣기</button>' : ''}<button class="btn" data-play="stop">멈춤</button></div>
         ${voicePanelHtml(`t-${p.id}-${step}`)}
         <div class="tip-box" style="margin-top:14px;">${mine ? '단어를 누르면 원어민과 내 소리를 번갈아 들려줘요. 자동으로 잰 값이라 틀릴 수 있으니 귀로도 확인해 주세요.' : whole ? '원어민을 듣고 문단 전체를 이어서 읽어 보세요. 끝까지 읽으면 완료로 표시돼요.' : '파란 선이 높으면 높은 소리예요. 처음을 높게 시작해 계단처럼 내려오고, 밝고 굵은 글자를 크고 길게 읽어 보세요. 세로줄이 있는 곳에서 살짝 쉬어요. 녹음하면 내 목소리가 주황색으로 겹쳐져요. 원어민 목소리가 잠겨 잴 수 없는 문장 끝은 어림해서 그렸어요.'}</div>
       </div>`;
@@ -10359,6 +10389,7 @@ ${items.join('\n\n')}`;
             reviewDaily: nextState.reviewDaily || null,
             aiNotes: nextState.aiNotes || {},
             notes: nextState.notes || {},
+            wrongNotes: nextState.wrongNotes || {},
             confused: nextState.confused || {},
             profile: nextState.profile || state.profile || {},
             sync: state.sync
