@@ -453,10 +453,17 @@
       #wordPane, #passagePane { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
       .pron-pick { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
       #wordPane #pronContainer, #passagePane #passageContainer { margin-top: 0; }
-      .pron-pick #pronLevels { display: flex; }
-      .pron-pick #pronLevels button { flex: 1; padding: 0 8px; }
     }
     #pronLevels { margin-bottom: 14px; }
+    .pron-pick #pronLevels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 24px; }
+    .pron-pick #pronLevels button { padding: 0 4px; white-space: nowrap; }
+    .pron-search { position: relative; margin-bottom: 14px; }
+    .pron-search .input-field { width: 100%; margin: 0; }
+    .search-hit b { font-weight: 800; }
+    .search-hit small { max-width: 55%; text-align: right; }
+    .search-new { padding: 16px 18px; }
+    .search-new .btn-row { margin-top: 10px; }
+    .searching > :not(.pron-search, #pronFound) { display: none !important; }
     #pronContainer, #examContainer { margin-top: 16px; }
     .pron-word { font-size: clamp(2.5rem, 10vw, 4.6rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
     .pron-word.phrase { font-size: clamp(2.1rem, 8.6vw, 3.8rem); }
@@ -492,11 +499,16 @@
     /* 이퀄라이저: 밝은 화면에서도 검은 바탕을 씁니다. */
     .eq, .wave { --eq-back: #05070d; --eq-line: #7fd6ff; --eq-bar: #2f6bff; --eq-mine: #ffb060; background: var(--eq-back); border-radius: 18px; }
     .eq { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin: 10px 0 14px; padding: 8px 0 14px; overflow: hidden; }
-    /* 문단: 한 줄로 길게 그리고 옆으로 밀어 봅니다. */
-    .eq-track { position: relative; margin: 10px 0 12px; border-radius: 18px; background: #05070d; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+    /* 문단: 한 쪽씩 보이고 옆으로 밀어 넘깁니다. */
+    .eq-track { position: relative; margin: 10px 0 12px; border-radius: 18px; background: #05070d; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .eq-track::-webkit-scrollbar { display: none; }
-    .eq-track .eq { position: relative; margin: 0; border-radius: 0; }
-    .eq-track .eq.lighting::after { content: ''; position: absolute; left: var(--read-x, 0); top: 0; bottom: 0; width: 2px; background: #fff; opacity: 0.55; pointer-events: none; }
+    .eq-track .eq { flex-direction: row; gap: 0; margin: 0 auto; border-radius: 0; }
+    .eq-track .eq-row { flex: none; width: var(--page, 100%); scroll-snap-align: start; }
+    .eq-track .eq-word { padding-inline: 3px; font-size: 1.05rem; }
+    .eq-dots { display: flex; justify-content: center; gap: 7px; margin: -2px 0 10px; }
+    .eq-dots[hidden] { display: none; }
+    .eq-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+    .eq-dots i.on { background: var(--accent); }
     .read-text { margin: 0 2px 12px; font-size: 1.12rem; line-height: 1.6; }
     .read-text.long { font-size: 1rem; line-height: 1.5; }
     .read-word { margin: 0 -1px; padding: 0 1px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: color 0.15s; }
@@ -917,7 +929,9 @@
         <button data-pron="passage">문단</button>
       </div>
       <div id="wordPane">
-      <div class="pron-pick">
+      <div class="pron-pick" id="wordPick">
+        <div class="pron-search"><input class="input-field" type="search" id="pronSearch" placeholder="단어 검색 (영어 또는 뜻)" aria-label="발음 단어 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></div>
+        <div id="pronFound" aria-live="polite" hidden></div>
         <div class="gauge-row"><span id="pronGaugeLabel"></span><strong id="pronDoneStat"></strong><span class="gauge" id="gPron"></span></div>
         <div class="quick-row">
           <button id="btnPronToday"></button>
@@ -3523,7 +3537,7 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
     });
     const LAST_DAY = PROBLEMS[PROBLEMS.length - 1].day;
 
-    // [단어, 발음기호(미국식), 뜻, 헷갈리는 단어 (~로 시작하면 흔한 한국식 발음), 발음 팁, 예문]. level: 1 고급, 2 토익 스피킹, 3 schwa(약한 모음 ə), 4 구동사(이어 말하기)
+    // [단어, 발음기호(미국식), 뜻, 헷갈리는 단어 (~로 시작하면 흔한 한국식 발음), 발음 팁, 예문]. level: 1 고급, 2 토익 스피킹, 3 schwa(약한 모음 ə), 4 구동사(이어 말하기), 5 헷갈리는 짝(vs가 짝)
     const PRON_GROUPS = [
       { name: 'R / L', words: [
         ['right', 'raɪt', '오른쪽, 맞는', 'light', 'R은 혀끝이 입천장에 닿지 않아요. 입술을 살짝 모으고 시작하세요.', 'You are right.'],
@@ -4184,6 +4198,114 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
         ['catch up on', 'ˌkætʃˈʌpɑːn', '밀린 것을 하다', '~캐치 업 온', 'ch를 up에 붙여 "캐첩-안"처럼 이으세요.', 'I need to catch up on sleep.'],
         ['get along with', 'ˌɡetəˈlɔːŋwɪð', '~와 잘 지내다', '~겟 어롱 위드', '"게러롱" 뒤에 with를 가볍게 붙이세요.', 'I get along with my roommate.'],
         ['hang out with', 'ˌhæŋˈaʊtwɪð', '~와 놀다', '~행 아웃 위드', '"아웃"에 힘을 주고 with는 약하게 지나갑니다.', 'I hang out with my friends.']
+      ]},
+      { name: '첫소리 R과 L', level: 5, words: [
+        ['rate', 'reɪt', '비율, 요금', 'late', '입술을 둥글게 모으고 혀끝을 어디에도 대지 않은 채 시작하세요.', 'The hotel has a good rate.'],
+        ['late', 'leɪt', '늦은', 'rate', '혀끝을 윗니 뒤에 꾹 댔다가 떼면서 시작하세요.', 'Sorry, I am late.'],
+        ['rock', 'rɑːk', '바위, 록 음악', 'lock', '혀를 뒤로 당겨 아무 데도 닿지 않게 하고 "롹"처럼 시작하세요.', 'He sat on a big rock.'],
+        ['lock', 'lɑːk', '잠그다, 자물쇠', 'rock', '혀끝을 윗니 뒤에 붙였다가 떼며 시작하세요. 입술은 둥글게 모으지 않습니다.', 'Please lock the door.'],
+        ['crowd', 'kraʊd', '군중', 'cloud', 'K 다음에 바로 입술을 모으고 혀를 띄워 R로 넘어가세요.', 'There was a big crowd.'],
+        ['cloud', 'klaʊd', '구름', 'crowd', 'K를 낼 때 이미 혀끝을 윗니 뒤에 대 두면 L이 또렷해집니다.', 'I see a dark cloud.'],
+        ['royal', 'ˈrɔɪəl', '왕실의', 'loyal', '첫소리에서 혀끝이 닿지 않게 하세요. 끝의 L만 혀끝을 댑니다.', 'They visited the royal palace.'],
+        ['loyal', 'ˈlɔɪəl', '충성스러운, 단골의', 'royal', '첫소리와 끝소리 모두 혀끝을 윗니 뒤에 댑니다.', 'She is a loyal customer.'],
+        ['free', 'friː', '무료의, 자유로운', 'flee', 'F 다음에 혀를 띄운 채 입술을 모아 R을 내세요.', 'The parking is free.'],
+        ['flee', 'fliː', '달아나다', 'free', '윗니를 아랫입술에 댄 채 혀끝도 미리 윗니 뒤에 대 두세요.', 'They had to flee the city.']
+      ]},
+      { name: '가운데와 끝의 R과 L', level: 5, words: [
+        ['order', 'ˈɔːrdər', '주문, 주문하다', 'older', '"오" 다음에 혀를 뒤로 말아 R을 내고 d로 가세요. 혀끝이 닿지 않습니다.', 'Are you ready to order?'],
+        ['older', 'ˈoʊldər', '나이가 더 많은', 'order', '"오우" 다음에 혀끝을 윗니 뒤에 꾹 대고 L을 낸 뒤 d로 가세요.', 'My brother is older than me.'],
+        ['arrive', 'əˈraɪv', '도착하다', 'alive', '가운데에서 혀끝이 닿지 않게 입술을 모아 "롸이브"로 넘어가세요.', 'What time did you arrive?'],
+        ['alive', 'əˈlaɪv', '살아 있는', 'arrive', '가운데에서 혀끝을 윗니 뒤에 확실히 대고 "라이브"로 넘어가세요.', 'The old tree is still alive.'],
+        ['pirate', 'ˈpaɪrət', '해적', 'pilot', '"파이" 다음에 혀를 말아 R을 내고 끝은 짧게 "럿"으로 닫으세요.', 'He dressed up as a pirate.'],
+        ['pilot', 'ˈpaɪlət', '조종사', 'pirate', '"파이" 다음에 혀끝을 윗니 뒤에 댔다가 짧게 "럿"으로 닫으세요.', 'The pilot made an announcement.'],
+        ['store', 'stɔːr', '가게', 'stole', '끝에서 혀를 뒤로 말며 마치세요. 혀끝은 닿지 않습니다.', 'The store opens at ten.'],
+        ['stole', 'stoʊl', '훔쳤다', 'store', '"오우"로 입술을 오므렸다가 끝에 혀끝을 윗니 뒤에 대고 마치세요.', 'Someone stole my bike.'],
+        ['war', 'wɔːr', '전쟁', 'wall', '끝에서 혀를 뒤로 말고 입술은 둥글게 둡니다.', 'The movie is about the war.'],
+        ['wall', 'wɔːl', '벽', 'war', '끝에서 혀끝을 윗니 뒤에 대고 마치세요.', 'There is a map on the wall.']
+      ]},
+      { name: '"오우"와 "오", "아"', level: 5, words: [
+        ['pose', 'poʊz', '자세, 포즈', 'pause', '"포우"로 입술을 오므린 뒤 Z로 목을 울리며 마치세요.', 'Hold that pose, please.'],
+        ['pause', 'pɔːz', '잠시 멈추다', 'pose', '입을 벌린 채 "포-"를 길게 끌고 Z로 마치세요.', 'Please pause the video.'],
+        ['low', 'loʊ', '낮은', 'law', '"로"에서 멈추지 말고 입술을 오므리며 "로우"로 끝내세요.', 'The price is very low.'],
+        ['law', 'lɔː', '법', 'low', '입을 벌린 채 "로어"처럼 소리를 그대로 길게 끕니다.', 'He studied law in college.'],
+        ['boat', 'boʊt', '배', 'bought', '"보우"로 입술을 오므린 뒤 t로 닫으세요.', 'We took a boat to the island.'],
+        ['bought', 'bɔːt', '샀다', 'boat', '입을 벌린 채 "보-"를 길게 끌고 t로 닫으세요. gh는 소리가 없습니다.', 'I bought a new phone.'],
+        ['hole', 'hoʊl', '구멍', 'hall', '"호우"로 입술을 오므린 뒤 L로 마치세요.', 'There is a hole in my sock.'],
+        ['hall', 'hɔːl', '복도, 홀', 'hole', '입을 벌린 채 "호-"를 길게 끌고 L로 마치세요.', 'The room is down the hall.'],
+        ['bone', 'boʊn', '뼈', 'born', '"보우" 다음에 바로 n으로 닫으세요. 혀를 말지 않습니다.', 'The dog has a bone.'],
+        ['born', 'bɔːrn', '태어난', 'bone', '"보" 다음에 혀를 뒤로 말아 R을 낸 뒤 n으로 닫으세요.', 'I was born in Korea.']
+      ]},
+      { name: '긴 "이"와 짧은 "이"', level: 5, words: [
+        ['reach', 'riːtʃ', '닿다, 도달하다', 'rich', '입꼬리를 옆으로 당겨 "이-"를 길게 끄세요.', 'I can not reach the shelf.'],
+        ['rich', 'rɪtʃ', '부유한', 'reach', '입에 힘을 빼고 "이"와 "에" 사이 소리를 짧게 내세요.', 'He wants to be rich.'],
+        ['deep', 'diːp', '깊은', 'dip', '입꼬리를 당기고 "디-"를 길게 끈 뒤 입술을 닫으세요.', 'The lake is very deep.'],
+        ['dip', 'dɪp', '살짝 담그다', 'deep', '입에 힘을 빼고 짧게 "딥"으로 끊으세요.', 'Dip the bread in the soup.'],
+        ['steal', 'stiːl', '훔치다', 'still', '"스티-"를 길게 끌고 끝에 L을 붙이세요.', 'Do not steal my idea.'],
+        ['still', 'stɪl', '아직, 여전히', 'steal', '"스틸"의 "이"를 힘 빼고 짧게 내세요.', 'I am still working.'],
+        ['leaving', 'ˈliːvɪŋ', '떠나는 중인', 'living', '"리-"를 길게 끌고 V는 윗니를 아랫입술에 댑니다.', 'We are leaving at noon.'],
+        ['living', 'ˈlɪvɪŋ', '살고 있는', 'leaving', '첫 "리"를 힘 빼고 짧게 내세요.', 'I am living with my family.'],
+        ['wheel', 'wiːl', '바퀴', 'will', '입술을 모았다가 "위-"를 길게 끌고 L로 마치세요.', 'The front wheel is broken.'],
+        ['will', 'wɪl', '~할 것이다', 'wheel', '입술을 모았다가 짧고 힘 빠진 "월"에 가깝게 내세요.', 'I will call you later.']
+      ]},
+      { name: '"애", "에", "어"', level: 5, words: [
+        ['dead', 'ded', '죽은, 방전된', 'dad', '입을 조금만 벌리고 짧게 "데드"라고 하세요.', 'My phone battery is dead.'],
+        ['dad', 'dæd', '아빠', 'dead', '턱을 아래로 많이 내리고 입을 옆으로 벌려 "애"를 길게 내세요.', 'My dad likes fishing.'],
+        ['guess', 'ɡes', '추측하다', 'gas', '입을 조금만 벌려 짧은 "에"를 내세요.', 'Can you guess my age?'],
+        ['gas', 'ɡæs', '가스, 휘발유', 'guess', '턱을 내려 "애"를 길게 내고 끝은 S로 바람만 냅니다.', 'We need to stop for gas.'],
+        ['track', 'træk', '선로, 추적하다', 'truck', '턱을 내려 "애"를 넓게 내세요.', 'You can track your package.'],
+        ['truck', 'trʌk', '트럭', 'track', '입을 살짝만 벌리고 짧은 "어"를 내세요.', 'The truck is full of boxes.'],
+        ['uncle', 'ˈʌŋkəl', '삼촌', 'ankle', '입을 살짝만 벌린 짧은 "엉"으로 시작하세요.', 'My uncle lives in Busan.'],
+        ['ankle', 'ˈæŋkəl', '발목', 'uncle', '입을 옆으로 크게 벌린 "앵"으로 시작하세요.', 'I hurt my ankle yesterday.'],
+        ['lunch', 'lʌntʃ', '점심', 'launch', '입을 살짝만 벌리고 짧게 "런치"라고 하세요.', 'Let us have lunch together.'],
+        ['launch', 'lɔːntʃ', '출시하다', 'lunch', '입을 더 크게 벌리고 "론-치"처럼 길게 끄세요.', 'We will launch the app soon.']
+      ]},
+      { name: '"에"와 "에이"', level: 5, words: [
+        ['pepper', 'ˈpepər', '후추', 'paper', '첫 "페"를 짧게 끊고 바로 "퍼"로 가세요.', 'Could you pass the pepper?'],
+        ['paper', 'ˈpeɪpər', '종이', 'pepper', '"페이"로 입꼬리를 당기며 길게 낸 뒤 "퍼"로 가세요.', 'We ran out of paper.'],
+        ['test', 'test', '시험', 'taste', '"테"를 짧게 내고 바로 "스트"로 닫으세요.', 'I passed the test.'],
+        ['taste', 'teɪst', '맛, 맛이 나다', 'test', '"테이"로 길게 미끄러진 뒤 "스트"로 닫으세요.', 'This soup has a great taste.'],
+        ['letter', 'ˈletər', '편지', 'later', '"레"를 짧게 내고 t는 굴려 "레러"처럼 말하세요.', 'I got a letter from the bank.'],
+        ['later', 'ˈleɪtər', '나중에', 'letter', '"레이"를 길게 내고 t는 굴려 "레이러"처럼 말하세요.', 'See you later.'],
+        ['wet', 'wet', '젖은', 'wait', '입술을 모았다가 짧게 "웻"으로 끊으세요.', 'My shoes are wet.'],
+        ['wait', 'weɪt', '기다리다', 'wet', '"웨이"로 길게 미끄러진 뒤 t로 닫으세요.', 'Please wait here.'],
+        ['sell', 'sel', '팔다', 'sale', '"세"를 짧게 내고 L로 마치세요.', 'They sell fresh bread.'],
+        ['sale', 'seɪl', '판매, 할인', 'sell', '"세이"로 길게 미끄러진 뒤 L로 마치세요.', 'These shoes are on sale.']
+      ]},
+      { name: '숫자 -teen과 -ty', level: 5, words: [
+        ['thirteen', 'ˌθɜːrˈtiːn', '13', 'thirty', '뒤쪽 "틴-"에 힘을 주고 길게 끄세요. 끝은 n입니다.', 'The meeting is in room thirteen.'],
+        ['thirty', 'ˈθɜːrti', '30', 'thirteen', '앞쪽 "써-ㄹ"에 힘을 주고 뒤는 짧게 "리"로 굴리세요.', 'The bus leaves in thirty minutes.'],
+        ['fourteen', 'ˌfɔːrˈtiːn', '14', 'forty', '뒤쪽 "틴-"을 세고 길게 내세요.', 'There are fourteen people here.'],
+        ['forty', 'ˈfɔːrti', '40', 'fourteen', '앞쪽 "포-ㄹ"을 세게, 뒤는 짧게 "리"로 굴리세요.', 'It costs forty dollars.'],
+        ['fifteen', 'ˌfɪfˈtiːn', '15', 'fifty', '뒤쪽 "틴-"을 세고 길게 내세요. F는 두 번 모두 윗니를 댑니다.', 'I will be there in fifteen minutes.'],
+        ['fifty', 'ˈfɪfti', '50', 'fifteen', '앞쪽 "피프"를 세게, 뒤는 짧게 "티"로 끝내세요.', 'The bag was fifty dollars.'],
+        ['sixteen', 'ˌsɪksˈtiːn', '16', 'sixty', '뒤쪽 "틴-"을 세고 길게 내세요.', 'My cousin is sixteen years old.'],
+        ['sixty', 'ˈsɪksti', '60', 'sixteen', '앞쪽 "씩스"를 세게, 뒤는 짧게 "티"로 끝내세요.', 'The ticket is sixty dollars.'],
+        ['eighteen', 'ˌeɪˈtiːn', '18', 'eighty', '"에이" 다음 "틴-"을 세고 길게 내세요.', 'She just turned eighteen.'],
+        ['eighty', 'ˈeɪti', '80', 'eighteen', '앞쪽 "에이"를 세게, 뒤는 짧게 "리"로 굴리세요.', 'My grandmother is eighty.']
+      ]},
+      { name: '글자가 비슷한 단어', level: 5, words: [
+        ['angel', 'ˈeɪndʒəl', '천사', 'angle', '"에인절"처럼 "에이"로 시작하고 g는 "ㅈ" 소리입니다.', 'She sings like an angel.'],
+        ['angle', 'ˈæŋɡəl', '각도', 'angel', '"앵글"처럼 입을 벌린 "애"로 시작하고 g는 "ㄱ" 소리입니다.', 'Take the photo from this angle.'],
+        ['collar', 'ˈkɑːlər', '옷깃', 'color', '입을 크게 벌려 "칼-러"처럼 시작하세요.', 'The collar of my shirt is dirty.'],
+        ['color', 'ˈkʌlər', '색', 'collar', '입을 살짝만 벌린 짧은 "컬러"입니다.', 'What color do you like?'],
+        ['staff', 'stæf', '직원', 'stuff', '턱을 내려 "애"를 넓게 내고 F는 윗니를 댑니다.', 'The staff was very kind.'],
+        ['stuff', 'stʌf', '물건, 것들', 'staff', '입을 살짝만 벌린 짧은 "어"를 내세요.', 'I have a lot of stuff to do.'],
+        ['message', 'ˈmesɪdʒ', '메시지', 'massage', '앞쪽 "메"에 힘을 주고 뒤는 짧게 "시지"로 흘리세요.', 'I left you a message.'],
+        ['massage', 'məˈsɑːʒ', '마사지', 'message', '앞은 약하게, 뒤쪽 "싸-쥐"에 힘을 주고 길게 내세요.', 'I need a back massage.'],
+        ['advice', 'ədˈvaɪs', '조언', 'advise', '끝을 바람 소리 S로 짧게 끊으세요. 명사입니다.', 'Thank you for your advice.'],
+        ['advise', 'ədˈvaɪz', '조언하다', 'advice', '끝에서 목을 울려 Z로 마치고 앞 모음을 더 길게 내세요. 동사입니다.', 'I advise you to book early.']
+      ]},
+      { name: '업무와 일상에서 헷갈리는 말', level: 5, words: [
+        ['contract', 'ˈkɑːntrækt', '계약서', 'contact', '가운데에서 혀를 말아 "트뢕트"로 R을 꼭 넣으세요.', 'Please sign the contract.'],
+        ['contact', 'ˈkɑːntækt', '연락, 연락하다', 'contract', 'R 없이 "칸택트"로 바로 넘어가세요.', 'You can contact me by email.'],
+        ['walking', 'ˈwɔːkɪŋ', '걷는 중인', 'working', '입을 벌려 "워-"를 내고 혀를 말지 마세요. L은 소리가 없습니다.', 'I like walking in the park.'],
+        ['working', 'ˈwɜːrkɪŋ', '일하는 중인', 'walking', '입을 거의 벌리지 않고 혀를 말아 "월-"을 내세요.', 'She is working from home.'],
+        ['diary', 'ˈdaɪəri', '일기, 수첩', 'dairy', '"다이어리"처럼 "아이"로 시작합니다.', 'I write in my diary every night.'],
+        ['dairy', 'ˈderi', '유제품의', 'diary', '"데어리"처럼 짧은 "에"로 시작하고 두 박자에 끝냅니다.', 'I do not eat dairy products.'],
+        ['coast', 'koʊst', '해안', 'cost', '"코우"로 입술을 오므린 뒤 "스트"로 닫으세요.', 'We drove along the coast.'],
+        ['cost', 'kɔːst', '비용, 비용이 들다', 'coast', '입을 벌린 채 "코-"를 내고 "스트"로 닫으세요.', 'How much does it cost?'],
+        ['tour', 'tʊr', '관광, 견학', 'tower', '입술을 모은 "투어"를 한 박자로 짧게 내세요.', 'The tour starts at nine.'],
+        ['tower', 'ˈtaʊər', '탑', 'tour', '"타우"로 입을 크게 벌렸다가 오므린 뒤 "어"로 이으세요.', 'You can see the tower from here.']
       ]}
     ];
     const PRON_WORDS = PRON_GROUPS.flatMap((g, gi) =>
@@ -4191,6 +4313,9 @@ Just the beginning|시작일 뿐인|축하해, 그런데 이건 시작일 뿐이
 
     // 소리가 같아서 음성 인식이 다른 철자로 적을 수 있는 단어
     const HOMOPHONES = {
+      flee: ['flea'], lock: ['loch'], war: ['wore'], hole: ['whole'], hall: ['haul'], pause: ['paws'], steal: ['steel'],
+      wait: ['weight'], sell: ['cell'], sale: ['sail'], color: ['colour'],
+      thirteen: ['13'], fourteen: ['14'], fifteen: ['15'], sixteen: ['16'], eighteen: ['18'], forty: ['40'], sixty: ['60'], eighty: ['80'],
       'write it down': ['right it down'], 'wait up': ['weight up'],
       right: ['write', 'rite'], read: ['reed'], road: ['rode', 'rowed'], pray: ['prey'], fry: ['frye'],
       very: ['vary'], veil: ['vale'], clothes: ['close'], prize: ['pries'], eyes: ['i s'], raise: ['rays'],
@@ -8058,11 +8183,12 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
 
     let pronList = PRON_WORDS;
     let pronMode = 'word';
-    const PRON_LEVELS = ['기본 단어', '고급 단어', '토익 스피킹 단어', 'schwa 단어', '구동사'];
-    const PRON_TABS = ['기본', '고급', '토익', 'schwa', '구동사'];
+    const PRON_LEVELS = ['기본 단어', '고급 단어', '토익 스피킹 단어', 'schwa 단어', '구동사', '헷갈리는 짝'];
+    const PRON_TABS = ['기본', '고급', '토익', 'schwa', '구동사', '헷갈리는 짝'];
     const PRON_NOTES = {
       3: '<b>ə</b>(schwa)는 입에 힘을 빼고 아주 짧게 내는 "어"예요. 강세가 없는 자리에서 a, e, i, o, u가 모두 이 소리로 바뀔 수 있어요.',
-      4: '앞 단어의 끝소리를 뒤 단어에 붙여 한 단어처럼 말해요. 대개 up, out, off 같은 뒤쪽 단어가 더 세요.'
+      4: '앞 단어의 끝소리를 뒤 단어에 붙여 한 단어처럼 말해요. 대개 up, out, off 같은 뒤쪽 단어가 더 세요.',
+      5: '소리가 비슷한 두 단어를 붙여 뒀어요. "번갈아 듣기"로 차이를 먼저 듣고 따라 말해 보세요.'
     };
     let topicShut = false; // 펼친 주제를 다시 눌러 접었는지
     let exampleResult = null;
@@ -8246,7 +8372,8 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
           <div class="pron-ex ${byExample ? 'big' : ''}">${exampleHtml}</div>
           <div class="btn-row">
             <button class="btn btn-primary" data-say="${escapeHtml(w.word)}"><i class="ic ic-sound"></i>${escapeHtml(w.word)}</button>
-            ${realPair ? `<button class="btn" data-say="${escapeHtml(w.vs)}"><i class="ic ic-sound"></i>${escapeHtml(w.vs)}</button>` : ''}
+            ${realPair ? `<button class="btn" data-say="${escapeHtml(w.vs)}"><i class="ic ic-sound"></i>${escapeHtml(w.vs)}</button>
+            <button class="btn" data-say="${escapeHtml(`${w.word}. ${w.vs}. ${w.word}. ${w.vs}.`)}"><i class="ic ic-sound"></i>번갈아 듣기</button>` : ''}
             <button class="btn" data-say="${escapeHtml(w.ex)}"><i class="ic ic-sound"></i>예문</button>
           </div>
           <div class="mode-switch" id="pronSpeak">
@@ -8285,6 +8412,70 @@ ${JSON.stringify({ 한국어: p.ko, 모범문장: getFullSentence(p), 학습자�
     }
 
     if (pronSet) openPronSet(pronSet);
+
+    // ---- 단어 검색 ----
+    // 앞부분이 같은 단어, 중간에 든 단어, 짝이나 뜻에 든 단어 순서로 보여 줍니다.
+    function searchWords(query) {
+      const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!q) return [];
+      const rank = w => {
+        const word = w.word.toLowerCase();
+        if (word === q) return 0;
+        if (word.startsWith(q)) return 1;
+        if (w.vs === q) return 2;
+        if (q.length > 1 && word.includes(q)) return 3;
+        if (/[가-힣]/.test(q) && w.ko.replace(/\s/g, '').includes(q.replace(/\s/g, ''))) return 4;
+        return 9;
+      };
+      return PRON_WORDS.map(w => [rank(w), w]).filter(([n]) => n < 9).sort(([a], [b]) => a - b).map(([, w]) => w);
+    }
+
+    // 목록에 없는 단어는 발음 사전에서 기호를 만들어 들려줍니다.
+    async function ipaOf(text) {
+      const dict = await loadDictionary();
+      return readWords(dict, text).map(w => {
+        const marks = new Map(w.syllables.length > 1 ? w.syllables.map(x => [x.from, { 1: 'ˈ', 2: 'ˌ' }[x.stress] || '']) : []);
+        return w.units.map((u, i) => (marks.get(i) || '') + u).join('');
+      }).join(' ');
+    }
+
+    function renderFound() {
+      const field = document.getElementById('pronSearch');
+      const box = document.getElementById('pronFound');
+      const query = field.value.trim();
+      document.getElementById('wordPick').classList.toggle('searching', !!query);
+      box.hidden = !query;
+      if (!query) { box.replaceChildren(); return; }
+      const all = searchWords(query);
+      const rows = all.slice(0, 30).map(w => {
+        const row = document.createElement('button');
+        row.className = 'topic-row search-hit';
+        row.innerHTML = `<span><b>${escapeHtml(w.word)}</b></span><small>${state.pronDone[w.word] ? '✓ ' : ''}${escapeHtml(w.ko)}</small>`;
+        row.onclick = () => { openPronSet(''); topicShut = false; goToWord(PRON_WORDS.indexOf(w)); if (phone.matches) openDrill('pron'); };
+        return row;
+      });
+      const list = document.createElement('div');
+      list.className = 'topic-list';
+      list.append(...rows);
+      const english = /^[a-z][a-z' -]*$/i.test(query) && query.length > 1 && query.length < 40;
+      if (english && !all.some(w => w.word.toLowerCase() === query.toLowerCase())) {
+        const card = document.createElement('div');
+        card.className = 'search-new';
+        card.innerHTML = `<b>${escapeHtml(query)}</b> <span class="pron-ipa"></span><div class="voice-status">연습 목록에는 없지만 발음은 들을 수 있어요.</div><div class="btn-row"><button class="btn btn-sm"><i class="ic ic-sound"></i>발음 듣기</button></div>`;
+        bindListen(card.querySelector('button'), query);
+        ipaOf(query).then(ipa => { if (ipa) card.querySelector('.pron-ipa').textContent = `/${ipa}/`; }).catch(() => {});
+        list.append(card);
+      } else if (!rows.length) {
+        list.innerHTML = '<div class="search-new">찾는 단어가 없어요. 영어 철자나 다른 뜻으로 찾아보세요.</div>';
+      }
+      box.replaceChildren(list);
+    }
+    document.getElementById('pronSearch').oninput = renderFound;
+    document.getElementById('pronSearch').onkeydown = e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      const first = document.querySelector('#pronFound .search-hit, #pronFound .listen-btn');
+      if (first) { e.target.blur(); first.click(); }
+    };
 
     // ==================== 토익 스피킹 실전 ====================
     // 준비/답변 시간(초)은 실제 시험과 같습니다. scene은 AI가 채점할 때 보는 사진 설명입니다.
@@ -9622,8 +9813,12 @@ ${items.join('\n\n')}`;
         const lit = lightTo(svg, who, points[0][1], x);
         const track = row.closest('.eq-track');
         if (track) {
-          track.scrollLeft = x - track.clientWidth / 2;
-          row.parentElement.style.setProperty('--read-x', `${x}px`);
+          if (n < 0) return;
+          // 그림이 계속 움직이면 눈이 아파서, 한 쪽을 다 읽었을 때만 바꿉니다.
+          if (Math.abs(track.scrollLeft - row.offsetLeft) > 2) {
+            track.scrollLeft = row.offsetLeft;
+            row.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+          }
         }
         if (n < 0) return;
         // 지금 읽는 줄이 가려져 있으면 보이는 곳으로 옮깁니다.
@@ -9657,16 +9852,25 @@ ${items.join('\n\n')}`;
           const at = a - groups[g][0];
           const phrase = buttons.slice(at, at + b - a);
           const need = sizes.slice(at, at + b - a).reduce((n, v) => n + v, 0);
-          if (!track && used && used + need > width) { rows.push([]); used = 0; }
+          if (used && used + need > width) { rows.push([]); used = 0; }
           phrase.forEach((button, n) => {
-            if (!track && used && used + sizes[at + n] > width) { rows.push([]); used = 0; }
+            if (used && used + sizes[at + n] > width) { rows.push([]); used = 0; }
             rows[rows.length - 1].push(button);
             used += sizes[at + n];
           });
         });
         // 짧은 문장을 넓은 화면에 늘이면 물결이 찌그러져서, 글자 너비에 맞춰 줄입니다.
         if (rows.length === 1 && used * 1.8 < width) { panel.style.maxWidth = `${Math.max(280, Math.round(used * 1.8))}px`; width = panel.clientWidth; }
-        if (track && used * 1.15 > width) { width = Math.ceil(used * 1.15); panel.style.width = `${width}px`; }
+        if (track) {
+          panel.style.width = `${width * rows.length}px`;
+          panel.style.setProperty('--page', `${width}px`);
+          const dots = track.nextElementSibling;
+          dots.innerHTML = '<i></i>'.repeat(rows.length);
+          dots.hidden = rows.length < 2;
+          const paint = () => { const at = Math.round(track.scrollLeft / width); [...dots.children].forEach((d, n) => d.classList.toggle('on', n === at)); };
+          track.onscroll = paint;
+          paint();
+        }
         panel.replaceChildren(...rows.map(list => {
           const row = document.createElement('div');
           row.className = 'eq-row';
@@ -9994,20 +10198,25 @@ ${items.join('\n\n')}`;
 
     const readTextHtml = (words, long) => `<div class="read-text${long ? ' long' : ''}">${words.map((w, i) => `<button class="read-word" data-read="${i}">${escapeHtml(w.parts.join(''))}</button>`).join(' ')}</div>`;
 
-    // 그림은 문장 하나만 길게 보여 주고, 아래 글에서는 지금 읽는 단어를 표시합니다.
+    // 그림은 문장 하나를 화면 너비의 쪽으로 나눠 한 쪽씩 보여 주고, 아래 글에서는 지금 읽는 단어를 표시합니다.
     function setReading(box, groups) {
       const tracks = [...box.querySelectorAll('.eq')].map(panel => {
         const track = document.createElement('div');
         track.className = 'eq-track';
         panel.before(track);
         track.append(panel);
+        const dots = document.createElement('div');
+        dots.className = 'eq-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        track.after(dots);
         return track;
       });
       const text = box.querySelector('.read-text');
       const words = [...text.children];
       let line = 0;
       let at = -1;
-      tracks.forEach((track, g) => { track.hidden = g !== line; });
+      const show = () => tracks.forEach((track, g) => { track.hidden = g !== line; if (track.hidden) track.nextElementSibling.hidden = true; else track.nextElementSibling.hidden = track.nextElementSibling.children.length < 2; });
+      show();
       box.readAt = (i, all) => {
         if (i === at) return;
         at = i;
@@ -10017,7 +10226,7 @@ ${items.join('\n\n')}`;
         const g = groups.findIndex(([a, b]) => i >= a && i < b);
         if (g !== line) {
           line = g;
-          tracks.forEach((track, n) => { track.hidden = n !== line; });
+          show();
           box.drawLine();
         }
         if (all && words[i].getBoundingClientRect().bottom > innerHeight - 90) words[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
