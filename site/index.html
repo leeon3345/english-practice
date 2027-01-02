@@ -6209,22 +6209,28 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
     let aiBlocked = '';
     let aiRequest = null;
     let aiState = 'wait'; // wait: 확인 중, none: 이 주소에서는 안 됨, ask: 연결 전, busy: 연결 중, on: 연결됨, fail: 실패
+    const inClaude = !!(window.claude && window.claude.use);
+    const wasConnected = () => { try { return localStorage.getItem('ai_connected') === '1'; } catch (e) { return false; } };
+    function rememberConnected(yes) {
+      try { if (yes) localStorage.setItem('ai_connected', '1'); else localStorage.removeItem('ai_connected'); } catch (e) {}
+    }
     function setAiState(next, message = '') {
       aiState = next;
+      if (next === 'on') rememberConnected(true);
       const connect = document.getElementById('btnConnectAi');
       const canOpenLink = next === 'none' && APP_LINK.startsWith('https://claude.ai/');
       document.getElementById('btnAi').classList.toggle('on', next === 'on');
       document.getElementById('btnAi').setAttribute('aria-label', next === 'on' ? 'AI 연결됨' : 'AI 연결');
       document.getElementById('aiStatus').textContent = message || {
         wait: '연결할 수 있는지 확인하고 있어요.',
-        none: '이 주소에서는 Claude를 연결할 수 없어요. 모범 문장과 비교, 녹음, 시험 연습은 그대로 돼요. AI 첨삭은 아래에서 쓰는 AI를 골라 받아 보세요.',
+        none: inClaude ? 'Claude 로그인이 확인되지 않아요. 이 브라우저에서 Claude에 로그인한 뒤 새로고침해 주세요.' : '이 주소에서는 Claude를 연결할 수 없어요. 모범 문장과 비교, 녹음, 시험 연습은 그대로 돼요. AI 첨삭은 아래에서 쓰는 AI를 골라 받아 보세요.',
         ask: '연결하면 AI 첨삭과 채점을 쓸 수 있어요. 지금 로그인한 Claude 계정의 사용량을 써요.',
         busy: 'Claude에 연결하고 있어요. 허용할지 묻는 창이 뜨면 허용을 눌러 주세요.',
         on: '연결됐어요. AI 첨삭과 채점은 지금 로그인한 Claude 계정의 사용량을 써요.'
       }[next];
       connect.hidden = !['ask', 'busy', 'fail'].includes(next) && !canOpenLink;
       connect.disabled = next === 'busy';
-      connect.textContent = canOpenLink ? 'Claude 링크로 열기' : next === 'busy' ? '연결하는 중' : next === 'fail' ? '다시 연결하기' : 'Claude 연결하기';
+      connect.textContent = canOpenLink ? (inClaude ? 'Claude 로그인하기' : 'Claude 링크로 열기') : next === 'busy' ? '연결하는 중' : next === 'fail' ? '다시 연결하기' : 'Claude 연결하기';
     }
 
     // 짧은 질문을 한 번 보내서 허용 창을 띄우고, 실제로 답이 오는지 확인합니다.
@@ -6237,6 +6243,8 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
         aiBlocked = '';
         setAiState('on');
       } catch (e) {
+        // 허용을 거절했으면 다음에 열 때 다시 묻지 않습니다.
+        if (AI_OFF_CODES.includes(e.code)) rememberConnected(false);
         setAiState('fail', AI_OFF_CODES.includes(e.code) ? 'Claude 사용이 허용되지 않았어요. 새로고침한 뒤 다시 연결하고 허용을 눌러 주세요.'
           : e.code === 'rate_limited' ? 'Claude 사용량을 다 썼어요. 잠시 뒤에 다시 연결해 주세요.'
           : e.code === 'session_expired' ? 'Claude 로그인이 풀렸어요. 다시 로그인한 뒤 연결해 주세요.'
@@ -6247,8 +6255,12 @@ ${JSON.stringify({ 문장: exam.sentences.map(x => ({ 한국어: x.ko, 모범문
     // 다른 상수들이 준비된 뒤 상태를 그립니다.
     queueMicrotask(() => {
       setAiState('wait');
-      aiReady.then(sample => { if (aiState === 'wait') setAiState(sample ? 'ask' : 'none'); });
-      document.getElementById('btnConnectAi').onclick = () => (aiState === 'none' ? openExternal(APP_LINK) : connectAi());
+      aiReady.then(sample => { if (aiState !== 'wait') return;
+        setAiState(sample ? 'ask' : 'none');
+        // 이 기기에서 연결한 적이 있으면 아이콘을 누르지 않아도 이어서 연결합니다.
+        if (sample && wasConnected()) connectAi();
+      });
+      document.getElementById('btnConnectAi').onclick = () => (aiState === 'none' ? openExternal(inClaude ? 'https://claude.ai/login' : APP_LINK) : connectAi());
     });
 
     function stopAi() {
